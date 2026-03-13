@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0004 - الواجهة وتجربة المستخدم (C)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; color: #e0e0e0; max-width: 900px; margin: 40px auto; padding: 0 30px; line-height: 2; }
+  h1 { color: #00d2ff; border-bottom: 2px solid #00d2ff; padding-bottom: 10px; }
+  h2 { color: #7fdbca; margin-top: 30px; }
+  h3 { color: #c792ea; }
+  .card { background: #16213e; border-radius: 10px; padding: 20px 25px; margin: 15px 0; border-right: 4px solid #00d2ff; }
+  .highlight { background: #0f3460; padding: 3px 10px; border-radius: 5px; color: #00d2ff; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  th { background: #0f3460; color: #00d2ff; padding: 12px; text-align: right; }
+  td { padding: 10px 12px; border-bottom: 1px solid #2a2a4a; vertical-align: top; }
+  tr:hover { background: #16213e; }
+  .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #2a2a4a; }
+  .nav a { color: #00d2ff; text-decoration: none; padding: 8px 20px; border: 1px solid #00d2ff; border-radius: 5px; }
+  .nav a:hover { background: #00d2ff; color: #1a1a2e; }
+</style>
+</head>
+<body>
+
+<h1>C) الواجهة وتجربة المستخدم &mdash; Frontend & UX</h1>
+<p>الهدف: التأكد أن المستخدم <strong>يفهم ما يحدث</strong> ولا يقع في خداع (سعر / ثقة / حالة طلب).</p>
+
+<div class="card">
+<h2>C1 &mdash; واجهة تدفق الطلب (Order UX)</h2>
+<table>
+<tr><th style="width:30%">البند</th><th style="width:70%">المطلوب</th></tr>
+<tr><td>وضوح حالة الطلب</td><td>كل حالة لها label مفهوم + timeline واضح</td></tr>
+<tr><td>واجهة التفاوض</td><td>عروض واضحة على مستوى البند + قبول/رفض لكل بند + سجل العروض</td></tr>
+<tr><td>القبول الجزئي</td><td>يوضح أي بنود اتقبلت وأيها اترفضت + إنشاء الطلب الفرعي واضح</td></tr>
+<tr><td>واجهة الدفع</td><td>رفع إثبات التحويل واضح + انتظار تأكيد المصنع مع رسائل SLA</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>C2 &mdash; شفافية التسعير (Pricing Transparency)</h2>
+<ul>
+<li><strong>كرت المنتج:</strong> "يبدأ من" + كمية الوصول + MOQ وسعره + تنسيق العملة</li>
+<li><strong>صفحة التفاصيل:</strong> جدول الشرائح + توضيح نوع السعر (relationship/seasonal)</li>
+<li><strong>عند الإرسال:</strong> السعر المثبت (Snapshot) واضح + أي تغيير عبر تفاوض يظهر كمقترح جديد</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>C3 &mdash; واجهة الثقة (Trust Visibility)</h2>
+<table>
+<tr><th style="width:30%">البند</th><th style="width:70%">المطلوب</th></tr>
+<tr><td>ملف البائع العام</td><td>Trust score + تفصيل + حد أدنى للبيانات / "تحت التقييم"</td></tr>
+<tr><td>واجهة التقييمات</td><td>أبعاد مناسبة + تقييم لكل بند طلب + نشر ثم بلاغ</td></tr>
+<tr><td>واجهة الشكاوى</td><td>فصل Support عن Complaint + مؤشر "شكوى محققة"</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>C4 &mdash; واجهة الأخطاء (Error & Edge UX)</h2>
+<ul>
+<li>حالات فارغة (Empty States) + حالات التحميل (Loading)</li>
+<li>رسائل التحقق: MOQ، سعر مفقود</li>
+<li>انتهاء نافذة الدفع + إعادة المحاولة</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>C5 &mdash; الاتساق والتغذية الراجعة (Consistency)</h2>
+<ul>
+<li>أنماط مكونات موحدة</li>
+<li>نوافذ تأكيد للإجراءات التدميرية</li>
+<li>سياسة Toast/Snackbar</li>
+<li>أساسيات إمكانية الوصول (Focus, Labels)</li>
+</ul>
+</div>
+
+<div class="nav">
+  <a href="0003.html">&rarr; السابق: المتانة التقنية (B)</a>
+  <a href="0005.html">التالي: الجاهزية التشغيلية (D) &larr;</a>
+</div>
+
+</body>
+</html>

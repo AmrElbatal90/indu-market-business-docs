@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0002-03 — A1.5–A1.6 منطق الموافقة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="a-index.html">A) صحة منطق الأعمال</a> / الجزء الثالث — A1.5–A1.6 منطق الموافقة
+</div>
+
+<!-- ──────────────── الجزء الثالث — منطق الموافقة ──────────────── -->
+<div style="background: #0f3460; padding: 15px 25px; border-radius: 10px; margin: 40px 0 20px; text-align: center;">
+<h2 style="color: #00d2ff; margin: 0; font-size: 1.3em;">الجزء الثالث — منطق الموافقة</h2>
+</div>
+
+<!-- ==================== A1.5 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> <span class="new-tag">جديد</span> A1.5 &mdash; منطق الموافقة على الطلب</h2>
+
+<h3>تقييم كل بند عند الـ Checkout</h3>
+<table>
+<tr><th style="width:55%">الشرط</th><th style="width:45%">نتيجة البند</th></tr>
+<tr><td><code>product.requires_approval = false</code></td><td>AUTO_APPROVED</td></tr>
+<tr><td>المنتج متفاوض عليه + <code>seller.auto_approve_negotiated = true</code></td><td>AUTO_APPROVED</td></tr>
+<tr><td><code>product.requires_approval = true</code> (غير متفاوض، أو auto_approve مطفي)</td><td>PENDING_REVIEW</td></tr>
+</table>
+
+<h3>النتيجة على مستوى الطلب</h3>
+<table>
+<tr><th style="width:50%">نتائج البنود</th><th style="width:50%">حالة الطلب</th></tr>
+<tr><td>كل البنود AUTO_APPROVED</td><td>← APPROVED ← AWAITING_PAYMENT (يتخطى مراجعة البائع)</td></tr>
+<tr><td>أي بند PENDING_REVIEW</td><td>← SUBMITTED (البائع يراجع كل البنود)</td></tr>
+</table>
+
+<h3>مثال &mdash; 5 منتجات في طلب واحد لبائع:</h3>
+<table>
+<tr><th>البند</th><th>متفاوض؟</th><th>requires_approval</th><th>auto_approve_negotiated</th><th>النتيجة</th></tr>
+<tr><td>منتج 1</td><td>نعم، متفق</td><td>true</td><td>true</td><td>AUTO_APPROVED</td></tr>
+<tr><td>منتج 2</td><td>نعم، متفق</td><td>true</td><td>true</td><td>AUTO_APPROVED</td></tr>
+<tr><td>منتج 3</td><td>لا</td><td>false</td><td>&mdash;</td><td>AUTO_APPROVED</td></tr>
+<tr><td>منتج 4</td><td>لا</td><td>true</td><td>&mdash;</td><td><strong>PENDING_REVIEW</strong></td></tr>
+<tr><td>منتج 5</td><td>لا</td><td>true</td><td>&mdash;</td><td><strong>PENDING_REVIEW</strong></td></tr>
+</table>
+<ol>
+<li>الطلب يحتوي على بنود بانتظار المراجعة (<code>PENDING_REVIEW</code>) &larr; يُرسل للبائع (<code>SUBMITTED</code>)</li>
+<li>البائع يشوف: 3 بنود موافق عليها تلقائياً (مع شارة)، و2 تحتاج قراره</li>
+<li>البائع يوافق على منتج 4، ويرفض منتج 5</li>
+<li>الطلب ينتقل إلى حالة بانتظار قرار المشتري (<code>AWAITING_BUYER_DECISION</code>) — موافقة جزئية</li>
+<li>المشتري يقبل جزئياً &larr; الطلب ينتقل إلى موافَق عليه (<code>APPROVED</code>)</li>
+</ol>
+
+<h3>شاشة مراجعة البائع</h3>
+<p>لما الطلب في حالة مُرسَل (<code>SUBMITTED</code>) أو قيد المراجعة (<code>UNDER_REVIEW</code>) مع بنود مختلطة:</p>
+<ul>
+<li><strong>كل البنود مرئية</strong> &mdash; الموافق عليها تلقائياً والمعلقة</li>
+<li><strong>البنود الموافق تلقائياً:</strong> تظهر بشارة <strong>"موافق تلقائياً"</strong>. البائع <strong>يقدر</strong> يغير الحالة إلى مرفوض (<code>REJECTED</code>) — ليست مقفلة</li>
+<li><strong>البنود المعلقة:</strong> قابلة للتعديل &mdash; البائع لازم يوافق أو يرفض كل واحدة</li>
+<li><strong>رفض بند موافق تلقائياً = علامة سلبية على البائع</strong> &mdash; البائع ضبط الموافقة التلقائية، المشتري وثق فيها، البائع خالف الثقة. أسوأ من رفض بند بانتظار المراجعة (<code>PENDING_REVIEW</code>). يغذي محرك الثقة A4</li>
+<li><strong>ليش نسمح بذلك؟</strong> الأفضل يرفض مبكراً عند مرحلة المراجعة (<code>UNDER_REVIEW</code>) من إنه يلغي الطلب كاملاً لاحقاً عند حالة موافَق عليه (<code>APPROVED</code>) أو بانتظار الدفع (<code>AWAITING_PAYMENT</code>) &mdash; ضرر أقل للمشتري، وقت أقل مضيّع</li>
+<li>لو البائع رفض بنود موافقة تلقائياً &larr; النتيجة ممكن تكون قبول جزئي &larr; نفس تدفق بانتظار قرار المشتري (<code>AWAITING_BUYER_DECISION</code>)</li>
+</ul>
+
+<h3>التدفق البسيط العادي (أغلب الطلبات)</h3>
+<ol>
+<li>المشتري يرسل السلة.</li>
+<li>كل البنود تُوافق تلقائياً (<code>AUTO_APPROVED</code>).</li>
+<li>الطلب ينتقل مباشرة إلى بانتظار الدفع (<code>AWAITING_PAYMENT</code>).</li>
+<li>المشتري يدفع ← الطلب يكتمل.</li>
+</ol>
+<p>بدون خطوات إضافية. منطق الموافقة يشتغل فقط لما يكون مطلوب.</p>
+</div>
+<!-- ==================== A1.6 ==================== -->
+<div class="decided" id="a16">
+<h2><span class="decided-tag">تم الاعتماد</span> A1.6 &mdash; القبول الجزئي (نهج الطلب الواحد)</h2>
+
+<h3>كيف يعمل</h3>
+<ol>
+<li>البائع يراجع الطلب ويشوف البنود المعلقة</li>
+<li>البائع يوافق على بعضها ويرفض الباقي</li>
+<li>حالة الطلب تنتقل إلى بانتظار قرار المشتري (<code>AWAITING_BUYER_DECISION</code>)</li>
+<li>المشتري يرى: "X من Y بنود موافق عليها. قبول جزئي أو رفض الكل؟"</li>
+<li><strong>إذا قبل جزئياً:</strong> البنود الموافق عليها تبقى بحالة موافَق عليه (<code>APPROVED</code>) في <strong>نفس الطلب</strong>، والبنود المرفوضة تُعلّم كمرفوضة (<code>REJECTED</code>) وتبقى في الطلب للتدقيق. الدفع يُحسب للبنود الموافَق عليها (<code>APPROVED</code>) والموافَق عليها تلقائياً (<code>AUTO_APPROVED</code>) فقط</li>
+<li><strong>إذا رفض الكل:</strong> الطلب كاملاً ينتقل إلى حالة ملغي (<code>CANCELLED</code>)</li>
+<li><strong>إذا ما رد المشتري</strong> خلال مهلة قرار المشتري (<code>buyer_decision_timeout_hours</code>) — البائع يحدد المدة، الحد الأدنى = S10: 48 ساعة:
+  <ul>
+  <li>إلغاء تلقائي بسبب انتهاء المهلة (<code>BUYER_DECISION_TIMEOUT</code>) — يُعامل كرفض ضمني</li>
+  <li>المخزون يتحرر، الطرفين يتبلّغون</li>
+  <li>راجع قواعد الإلغاء في A1.7 والمهل في A1.8</li>
+  </ul>
+</li>
+</ol>
+
+<h3>لماذا ليس طلب فرعي (Child Order)؟</h3>
+<ul>
+<li>رقم طلب واحد طوال دورة الحياة</li>
+<li>البنود المرفوضة تبقى مرئية (سجل تدقيق كامل)</li>
+<li>واجهة أبسط &mdash; المشتري والبائع يشوفون طلب واحد</li>
+<li>استعلامات وتقارير أبسط</li>
+<li>سجل التفاوض محفوظ عبر رابط <code>quotation_id</code></li>
+</ul>
+
+<div class="note">
+<strong>قواعد:</strong> البنود المرفوضة لا تُحذف أبداً &mdash; تبقى بحالة مرفوض (<code>REJECTED</code>). إجمالي الدفع = مجموع البنود الموافَق عليها (<code>APPROVED</code>) والموافَق عليها تلقائياً (<code>AUTO_APPROVED</code>) فقط. المشتري لازم يقبل أو يرفض القبول الجزئي صراحة (لا قبول تلقائي).
+</div>
+
+<h3>فحص الحد الأدنى لمبلغ الطلب (<code>min_order_amount</code>) عند القبول الجزئي من البائع</h3>
+<p>لما البائع يرسل قبول جزئي (يوافق على بعض ويرفض الباقي)، النظام يفحص:</p>
+<ul>
+<li>حساب إجمالي الموافق عليه = مجموع البنود الموافق عليها فقط</li>
+<li>لو الإجمالي الموافق عليه أقل من الحد الأدنى لمبلغ الطلب (<code>min_order_amount</code>) للبائع:
+  <ul>
+  <li>تحذير للبائع: <strong>"الإجمالي الموافق عليه (8,000) أقل من الحد الأدنى لمبلغ الطلب (10,000). متابعة القبول الجزئي؟"</strong></li>
+  <li>البائع <strong>يأكد</strong> &rarr; يتابع إلى حالة بانتظار قرار المشتري (<code>AWAITING_BUYER_DECISION</code>) — البائع اتخذ قرار واعي</li>
+  <li>البائع <strong>يرجع</strong> &rarr; يعود لشاشة المراجعة لتعديل الموافقات</li>
+  </ul>
+</li>
+<li>لو الإجمالي أكبر من أو يساوي الحد الأدنى (<code>min_order_amount</code>) &rarr; بدون تحذير، يتابع عادي</li>
+<li>تأكيد البائع الصريح يتجاوز الحد الأدنى الخاص به &mdash; الحد الأدنى يمنع الطلبات التافهة عند الدفع، لكن البائع راجع وقرر</li>
+</ul>
+
+<h3>شاشة القبول الجزئي للمشتري</h3>
+<p>عندما يدخل الطلب حالة بانتظار قرار المشتري (<code>AWAITING_BUYER_DECISION</code>)، المشتري يشوف:</p>
+<ul>
+<li><strong>البنود الموافق عليها:</strong> المنتج، الكمية، سعر الوحدة، إجمالي السطر &mdash; عرض عادي</li>
+<li><strong>البنود المرفوضة:</strong> المنتج، الكمية، سعر الوحدة &mdash; رمادي/مشطوب، مع سبب رفض البائع لكل سطر</li>
+<li><strong>مقارنة الإجمالي:</strong> "الإجمالي الأصلي: X &rarr; الإجمالي الموافق عليه: Y" &mdash; يظهر بشكل بارز</li>
+<li>المشتري يضغط <strong>قبول جزئي</strong> أو <strong>رفض الكل</strong></li>
+<li>بدون حسابات مخفية &mdash; المشتري يقرر بوضوح تام عن المبلغ اللي بيدفعه</li>
+</ul>
+</div>
+
+<div class="page-nav">
+  <a href="a1-part2.html">&rarr; السابق: A1.2–A1.4 السلة والطلب</a>
+  <a href="a1-part4.html">التالي: A1.7–A1.11 القواعد والحمايات &larr;</a>
+</div>
+</div>
+</div>
+<script src="sidebar.js"></script>
+</body>
+</html>

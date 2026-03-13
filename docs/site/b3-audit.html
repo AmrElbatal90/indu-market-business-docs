@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0003-B3 — التتبع والمحاسبة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="b-index.html">B) المتانة التقنية</a> / B3 — التتبع والمحاسبة
+</div>
+
+<h1>B3) التتبع والمحاسبة &mdash; Auditability &amp; Traceability</h1>
+
+<!-- ──────────────── B3.0 ──────────────── -->
+<div class="card" id="b30">
+<h2>B3.0 &mdash; الهدف</h2>
+<p>أي قرار مهم في المنصة لازم يكون <strong>قابل للتفسير</strong> و<strong>قابل للتتبع</strong>.</p>
+</div>
+
+<!-- ──────────────── B3.1 ──────────────── -->
+<div class="decided" id="b31">
+<h2><span class="decided-tag">تم الاعتماد</span> B3.1 &mdash; سجل أحداث الطلب (Order Events Log)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>كل Transition يولد Event</td></tr>
+<tr><td>&#x2713;</td><td><code>actor_type</code> / <code>actor_id</code> محفوظين</td></tr>
+<tr><td>&#x2713;</td><td>Payload فيه old/new values + أسباب</td></tr>
+<tr><td>&#x2713;</td><td>Idempotency keys عند الحاجة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B3.2 ──────────────── -->
+<div class="decided" id="b32">
+<h2><span class="decided-tag">تم الاعتماد</span> B3.2 &mdash; تتبع قرارات التسعير (Pricing Decision Trace)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td><code>price_source</code> (LISTED/NEGOTIATED) + <code>price_resolution_source</code> (CONTRACT/PROMOTIONAL/RELATIONSHIP/DEFAULT/NEGOTIATED) محفوظ &mdash; حسب A3.5 وA1.4</td></tr>
+<tr><td>&#x2713;</td><td><code>matched_range_id</code> محفوظ</td></tr>
+<tr><td>&#x2713;</td><td>Snapshot يمنع تذبذب الأسعار بعد الإرسال</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B3.3 ──────────────── -->
+<div class="decided" id="b33">
+<h2><span class="decided-tag">تم الاعتماد</span> B3.3 &mdash; تتبع حسابات الثقة (Trust Calculation Trace)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td><code>metrics_json</code> محفوظة</td></tr>
+<tr><td>&#x2713;</td><td><code>trust_daily</code> snapshots</td></tr>
+<tr><td>&#x2713;</td><td>القدرة على شرح تفصيل النقاط</td></tr>
+</table>
+
+<blockquote>
+<strong>عقد قابلية التفسير من A4:</strong>
+<ul>
+<li><strong>إعادة حساب الثقة:</strong> يجب تسجيل: الإشارات المدخلة، الأوزان المطبقة، النقاط السابقة، النقاط الجديدة، سبب الفرق</li>
+<li><strong>التحقق من الشكوى (A4.4):</strong> يجب تسجيل: الأدلة المُراجعة، رد البائع، تبرير قرار المدير، تبرير علامة الشدة</li>
+<li><strong>إنشاء المخالفة (A4.5):</strong> يجب تسجيل: مصدر المحفز (معرف شكوى / ملاحظة إدارية)، الشدة، الأدلة المرتبطة</li>
+<li><strong>تغييرات سلم الإيقاف (A4.6):</strong> يجب تسجيل: المستوى الحالي، المستوى الجديد، المخالفة(ات) المُفعِّلة، إجراءات التأثير على الطلبات النشطة</li>
+<li><strong>قرارات الاستئناف (A4.4):</strong> يجب تسجيل: القرار الأصلي، تبرير الاستئناف، المراجع المختلف، النتيجة</li>
+</ul>
+</blockquote>
+</div>
+
+<!-- ──────────────── B3.4 ──────────────── -->
+<div class="decided" id="b34">
+<h2><span class="decided-tag">تم الاعتماد</span> B3.4 &mdash; نسبة الفعل للفاعل (Actor Attribution)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>كل تعديل حساس مرتبط بمستخدم</td></tr>
+<tr><td>&#x2713;</td><td>Admin overrides موثقة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B3.5 ──────────────── -->
+<div class="decided" id="b35">
+<h2><span class="decided-tag">تم الاعتماد</span> B3.5 &mdash; إعادة التشغيل والتحقيق (Replay &amp; Forensics)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>القدرة على بناء Timeline كامل لأي طلب</td></tr>
+<tr><td>&#x2713;</td><td>القدرة على إثبات "لماذا تعلق هذا المصنع"</td></tr>
+<tr><td>&#x2713;</td><td>القدرة على إثبات "لماذا هذا السعر اتحسب بهذا الشكل"</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="b2-data-model.html">&rarr; B2 البيانات</a>
+<a href="b4-code-quality.html">B4 جودة الكود &larr;</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

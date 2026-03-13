@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0007 - Sprint Details</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content" dir="ltr" style="text-align:left;">
+<div class="breadcrumb">
+<a href="sprints-index.html">Sprints</a> / Sprint Details
+</div>
+
+<h1>Sprint Details &mdash; InduMarket</h1>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 0 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s0">
+<h2><span class="decided-tag">PLANNED</span> Sprint 0 &mdash; Foundation Baseline</h2>
+<p><strong>Goal:</strong> Establish auth, permissions, database foundation, and audit logging skeleton.</p>
+<p><strong>Duration:</strong> Weeks 1&ndash;2</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>User authentication (JWT issue/validate/refresh)</td><td>B5.1</td><td>MUST</td></tr>
+<tr><td>2</td><td>Token expiry &amp; rotation policy</td><td>B5.1</td><td>MUST</td></tr>
+<tr><td>3</td><td>RBAC framework: Super Admin, Admin, Owner, Sub-user, Customer</td><td>B5.2, B5.P</td><td>MUST</td></tr>
+<tr><td>4</td><td>Tenant isolation middleware (<code>organization_id</code> scoping)</td><td>B5.3, P4</td><td>MUST</td></tr>
+<tr><td>5</td><td>Base DB: users, organizations, roles, permissions</td><td>B2</td><td>MUST</td></tr>
+<tr><td>6</td><td>Audit event table + logging skeleton</td><td>B3.1, B3.4</td><td>MUST</td></tr>
+<tr><td>7</td><td>Consistent API error format</td><td>B4.3</td><td>MUST</td></tr>
+<tr><td>8</td><td>Health check endpoint</td><td>D1.1</td><td>SHOULD</td></tr>
+<tr><td>9</td><td>Project structure, CI skeleton</td><td>&mdash;</td><td>SHOULD</td></tr>
+</table>
+
+<h3>API Endpoints</h3>
+<table>
+<tr><th style="width:15%">Method</th><th style="width:35%">Path</th><th style="width:50%">Description</th></tr>
+<tr><td>POST</td><td><code>/auth/login</code></td><td>Authenticate, return JWT</td></tr>
+<tr><td>POST</td><td><code>/auth/refresh</code></td><td>Refresh token</td></tr>
+<tr><td>POST</td><td><code>/auth/logout</code></td><td>Invalidate token</td></tr>
+<tr><td>GET</td><td><code>/auth/me</code></td><td>Current user + permissions</td></tr>
+<tr><td>GET</td><td><code>/health</code></td><td>Health check</td></tr>
+</table>
+
+<h3>Database Tables</h3>
+<table>
+<tr><th style="width:30%">Table</th><th style="width:70%">Description</th></tr>
+<tr><td><code>users</code></td><td>All user accounts (buyers, sellers, admins)</td></tr>
+<tr><td><code>organizations</code></td><td>Companies / factories / merchants</td></tr>
+<tr><td><code>roles</code></td><td>Role definitions</td></tr>
+<tr><td><code>user_roles</code></td><td>User-to-role assignments (org-scoped)</td></tr>
+<tr><td><code>permissions</code></td><td>Screen + action level permissions</td></tr>
+<tr><td><code>audit_events</code></td><td>Immutable event log</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>User can register and login, receives valid JWT</td></tr>
+<tr><td>&#x25CB;</td><td>Expired tokens are rejected on protected endpoints</td></tr>
+<tr><td>&#x25CB;</td><td>Super Admin accesses all; domain admin restricted to their domain</td></tr>
+<tr><td>&#x25CB;</td><td>Owner sees only their organization's data</td></tr>
+<tr><td>&#x25CB;</td><td>Sub-user cannot exceed owner permissions</td></tr>
+<tr><td>&#x25CB;</td><td>Every API mutation creates audit event record</td></tr>
+<tr><td>&#x25CB;</td><td>API errors follow consistent format</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 1 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s1">
+<h2><span class="decided-tag">PLANNED</span> Sprint 1 &mdash; Product Catalog &amp; Admin Approval</h2>
+<p><strong>Goal:</strong> Factory owners create products, platform admin approves/rejects, merchants browse approved catalog.</p>
+<p><strong>Duration:</strong> Weeks 3&ndash;4 &nbsp;|&nbsp; <strong>Depends on:</strong> Sprint 0</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Product CRUD (factory owner)</td><td>A0</td><td>MUST</td></tr>
+<tr><td>2</td><td>Product lifecycle: DRAFT &rarr; PENDING_REVIEW &rarr; APPROVED / REJECTED</td><td>A0, P1</td><td>MUST</td></tr>
+<tr><td>3</td><td>Admin product review queue</td><td>B5.P P1</td><td>MUST</td></tr>
+<tr><td>4</td><td>Category &amp; attribute management</td><td>P1</td><td>MUST</td></tr>
+<tr><td>5</td><td>Product listing API (approved only, tenant-scoped)</td><td>B5.3</td><td>MUST</td></tr>
+<tr><td>6</td><td>Product detail API</td><td>&mdash;</td><td>MUST</td></tr>
+<tr><td>7</td><td>Basic product search (category, keyword)</td><td>&mdash;</td><td>SHOULD</td></tr>
+<tr><td>8</td><td>Sub-user permission management</td><td>P2</td><td>SHOULD</td></tr>
+</table>
+
+<h3>Out of Scope</h3>
+<table>
+<tr><th style="width:40%">Item</th><th style="width:30%">Reason</th><th style="width:30%">Planned</th></tr>
+<tr><td>Pricing engine</td><td>Products first</td><td>Sprint 3</td></tr>
+<tr><td>Product images/media</td><td>Enhancement</td><td>Backlog</td></tr>
+<tr><td>Trust scores on display</td><td>Non-core</td><td>Backlog</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>Factory owner creates product &rarr; DRAFT status</td></tr>
+<tr><td>&#x25CB;</td><td>Submit for review &rarr; PENDING_REVIEW</td></tr>
+<tr><td>&#x25CB;</td><td>Admin approves &rarr; APPROVED, appears in merchant listing</td></tr>
+<tr><td>&#x25CB;</td><td>Admin rejects &rarr; REJECTED with reason</td></tr>
+<tr><td>&#x25CB;</td><td>Merchant sees only APPROVED products (all factories)</td></tr>
+<tr><td>&#x25CB;</td><td>Factory owner sees only own products (tenant isolation)</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 2 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s2">
+<h2><span class="decided-tag">PLANNED</span> Sprint 2 &mdash; Order Submission &amp; State Machine</h2>
+<p><strong>Goal:</strong> Merchant submits multi-line order, factory approves/rejects/counter-offers, state machine enforced.</p>
+<p><strong>Duration:</strong> Weeks 5&ndash;6 &nbsp;|&nbsp; <strong>Depends on:</strong> Sprint 0, 1</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Order creation: header + line items</td><td>A1.1, B2.1</td><td>MUST</td></tr>
+<tr><td>2</td><td>State machine: DRAFT &rarr; SUBMITTED &rarr; PENDING_APPROVAL</td><td>A1.3, B1.1</td><td>MUST</td></tr>
+<tr><td>3</td><td>Factory approval &rarr; APPROVED</td><td>A1.5</td><td>MUST</td></tr>
+<tr><td>4</td><td>Factory rejection &rarr; REJECTED (with reason)</td><td>A1.5</td><td>MUST</td></tr>
+<tr><td>5</td><td>Line-level negotiation (counter-offer, accept, reject)</td><td>A1.5, A1.6</td><td>MUST</td></tr>
+<tr><td>6</td><td>Partial approval &rarr; child order creation</td><td>A1.6</td><td>MUST</td></tr>
+<tr><td>7</td><td>Offer versioning (history)</td><td>B2.1, B2.5</td><td>MUST</td></tr>
+<tr><td>8</td><td>Order events log (every transition)</td><td>B3.1</td><td>MUST</td></tr>
+<tr><td>9</td><td>Idempotency key on order submission</td><td>B4.2</td><td>MUST</td></tr>
+<tr><td>10</td><td>Optimistic locking on order updates</td><td>B4.4</td><td>SHOULD</td></tr>
+</table>
+
+<h3>Out of Scope</h3>
+<table>
+<tr><th style="width:40%">Item</th><th style="width:30%">Reason</th><th style="width:30%">Planned</th></tr>
+<tr><td>Pricing engine integration</td><td>Simple listed prices for now</td><td>Sprint 3</td></tr>
+<tr><td>Payment flow</td><td>Not built yet</td><td>Sprint 4</td></tr>
+<tr><td>Inventory reservation</td><td>Deferred</td><td>Sprint 5</td></tr>
+<tr><td>Cancellation rules</td><td>Deferred</td><td>Sprint 6</td></tr>
+<tr><td>Timeouts/expirations</td><td>Deferred</td><td>Sprint 6</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>Buyer creates order with 3 lines &rarr; DRAFT</td></tr>
+<tr><td>&#x25CB;</td><td>Submit &rarr; SUBMITTED, factory notified</td></tr>
+<tr><td>&#x25CB;</td><td>Factory approves all &rarr; APPROVED</td></tr>
+<tr><td>&#x25CB;</td><td>Factory counter-offers 2 lines &rarr; buyer sees counters</td></tr>
+<tr><td>&#x25CB;</td><td>Buyer accepts 1, rejects 1 &rarr; child order created</td></tr>
+<tr><td>&#x25CB;</td><td>All transitions in order_events with actor attribution</td></tr>
+<tr><td>&#x25CB;</td><td>Duplicate submit returns same result (idempotent)</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 3 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s3">
+<h2><span class="decided-tag">PLANNED</span> Sprint 3 &mdash; Pricing Engine v1</h2>
+<p><strong>Goal:</strong> Correct price resolution &mdash; quantity-based tiers, MOQ enforcement, price locking at submission.</p>
+<p><strong>Duration:</strong> Weeks 7&ndash;8 &nbsp;|&nbsp; <strong>Depends on:</strong> Sprint 2</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Price list management (factory)</td><td>A3.1</td><td>MUST</td></tr>
+<tr><td>2</td><td>Price list &rarr; product association</td><td>A3.1</td><td>MUST</td></tr>
+<tr><td>3</td><td>Quantity-based price ranges (tiers)</td><td>A3.2</td><td>MUST</td></tr>
+<tr><td>4</td><td>MOQ enforcement at order submission</td><td>A1.2, A3.2</td><td>MUST</td></tr>
+<tr><td>5</td><td>Price resolution: correct range for quantity</td><td>A3.3</td><td>MUST</td></tr>
+<tr><td>6</td><td>Price locking (snapshot) at submission</td><td>A3.5, B2.5</td><td>MUST</td></tr>
+<tr><td>7</td><td>"Starts from" + MOQ on product card</td><td>C2.1</td><td>MUST</td></tr>
+<tr><td>8</td><td>Price tiers table on product detail</td><td>C2.2</td><td>SHOULD</td></tr>
+<tr><td>9</td><td><code>price_source</code> + <code>matched_range_id</code> tracking</td><td>B3.2</td><td>MUST</td></tr>
+<tr><td>10</td><td><code>min_order_amount</code> enforcement</td><td>A1.2</td><td>SHOULD</td></tr>
+</table>
+
+<h3>Out of Scope</h3>
+<table>
+<tr><th style="width:40%">Item</th><th style="width:30%">Reason</th><th style="width:30%">Planned</th></tr>
+<tr><td>Buyer relationships &amp; relationship pricing</td><td>v2</td><td>Sprint 7</td></tr>
+<tr><td>Negotiated price overrides</td><td>v2</td><td>Sprint 7</td></tr>
+<tr><td>Bulk discounts</td><td>v2</td><td>Sprint 7</td></tr>
+<tr><td>Seasonal/promotional pricing</td><td>Enhancement</td><td>Backlog</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>Factory creates price list with 3 tiers</td></tr>
+<tr><td>&#x25CB;</td><td>Buyer sees "Starts from X" on product card</td></tr>
+<tr><td>&#x25CB;</td><td>50 units &rarr; resolves to correct tier price</td></tr>
+<tr><td>&#x25CB;</td><td>Order submission locks price snapshot on order_line</td></tr>
+<tr><td>&#x25CB;</td><td>Quantity below MOQ &rarr; rejected with clear error</td></tr>
+<tr><td>&#x25CB;</td><td><code>price_source = LISTED</code>, <code>matched_range_id</code> saved</td></tr>
+<tr><td>&#x25CB;</td><td>Price change after submission does not affect locked price</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 4 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s4">
+<h2><span class="decided-tag">PLANNED</span> Sprint 4 &mdash; Payment Flow (Phase X)</h2>
+<p><strong>Goal:</strong> End-to-end bank transfer payment &mdash; buyer uploads proof, factory verifies, timeouts enforced.</p>
+<p><strong>Duration:</strong> Weeks 9&ndash;10 &nbsp;|&nbsp; <strong>Depends on:</strong> Sprint 2</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Payment entity (independent from order)</td><td>A2.1, B2.1</td><td>MUST</td></tr>
+<tr><td>2</td><td>Payment states: AWAITING &rarr; PROOF_SUBMITTED &rarr; VERIFIED / REJECTED</td><td>A2.2</td><td>MUST</td></tr>
+<tr><td>3</td><td>Buyer uploads transfer proof</td><td>A2.1</td><td>MUST</td></tr>
+<tr><td>4</td><td>Factory reviews and approves/rejects payment</td><td>A2.3</td><td>MUST</td></tr>
+<tr><td>5</td><td>Payment timeout (<code>payment_window_hours</code> S11)</td><td>A1.8, A2.2</td><td>MUST</td></tr>
+<tr><td>6</td><td>Max payment attempts (S13)</td><td>A2.2</td><td>MUST</td></tr>
+<tr><td>7</td><td>Rejection &rarr; retry within limits</td><td>A2.2</td><td>MUST</td></tr>
+<tr><td>8</td><td>SLA messaging for factory verification</td><td>A2.3</td><td>SHOULD</td></tr>
+<tr><td>9</td><td>Payment confirmation idempotency</td><td>B4.2</td><td>MUST</td></tr>
+<tr><td>10</td><td>Order state: APPROVED &rarr; AWAITING_PAYMENT &rarr; PAID</td><td>A1.3</td><td>MUST</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>After APPROVED, buyer sees payment instructions</td></tr>
+<tr><td>&#x25CB;</td><td>Upload proof &rarr; PROOF_SUBMITTED</td></tr>
+<tr><td>&#x25CB;</td><td>Factory approves &rarr; VERIFIED, order &rarr; PAID</td></tr>
+<tr><td>&#x25CB;</td><td>Factory rejects &rarr; buyer can retry (within limits)</td></tr>
+<tr><td>&#x25CB;</td><td>Max attempts exceeded &rarr; escalated/cancelled</td></tr>
+<tr><td>&#x25CB;</td><td>Payment window expires &rarr; order auto-expires</td></tr>
+<tr><td>&#x25CB;</td><td>Duplicate confirm &rarr; same result (idempotent)</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 5 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s5">
+<h2><span class="decided-tag">PLANNED</span> Sprint 5 &mdash; Inventory &amp; Availability Protection</h2>
+<p><strong>Goal:</strong> Stock tracking, reservation at submission, release on cancel/expire, concurrent order protection.</p>
+<p><strong>Duration:</strong> Weeks 11&ndash;12 &nbsp;|&nbsp; <strong>Depends on:</strong> Sprint 2</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Inventory tracking per product per factory</td><td>A1.9</td><td>MUST</td></tr>
+<tr><td>2</td><td>Stock reservation at order submission</td><td>A1.9</td><td>MUST</td></tr>
+<tr><td>3</td><td>Stock release on cancellation/expiration</td><td>A1.9</td><td>MUST</td></tr>
+<tr><td>4</td><td>Available = total &minus; reserved</td><td>A1.9</td><td>MUST</td></tr>
+<tr><td>5</td><td>MOQ validation against available stock</td><td>A1.2</td><td>MUST</td></tr>
+<tr><td>6</td><td>Concurrent order protection (row-level locking)</td><td>B4.4</td><td>MUST</td></tr>
+<tr><td>7</td><td>Inventory update on fulfillment</td><td>A1.10</td><td>SHOULD</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>Stock 100, order 30 &rarr; reserved=30, available=70</td></tr>
+<tr><td>&#x25CB;</td><td>Second buyer orders 80 &rarr; rejected (only 70 available)</td></tr>
+<tr><td>&#x25CB;</td><td>First order cancelled &rarr; available back to 100</td></tr>
+<tr><td>&#x25CB;</td><td>Two simultaneous orders for 60 each &rarr; only one succeeds</td></tr>
+<tr><td>&#x25CB;</td><td>Expiration releases reserved stock</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 6 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s6">
+<h2><span class="decided-tag">PLANNED</span> Sprint 6 &mdash; Cancellations &amp; Responsibility</h2>
+<p><strong>Goal:</strong> Complete cancellation rules per state, reason codes, line withdrawal, blame attribution, timeout handling.</p>
+<p><strong>Duration:</strong> Weeks 13&ndash;14 &nbsp;|&nbsp; <strong>Depends on:</strong> Sprint 4, 5</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Cancellation rules per order state</td><td>A1.7</td><td>MUST</td></tr>
+<tr><td>2</td><td>Unified reason codes (buyer/seller/system)</td><td>A1.7</td><td>MUST</td></tr>
+<tr><td>3</td><td>Line-level withdrawal by factory</td><td>A1.7</td><td>MUST</td></tr>
+<tr><td>4</td><td>Approval timeout &rarr; APPROVAL_TIMEOUT</td><td>A1.8</td><td>MUST</td></tr>
+<tr><td>5</td><td>Payment timeout &rarr; PAYMENT_TIMEOUT</td><td>A1.8</td><td>MUST</td></tr>
+<tr><td>6</td><td>Buyer decision timeout on partial approval</td><td>A1.8</td><td>MUST</td></tr>
+<tr><td>7</td><td>Responsibility tracking (blame attribution)</td><td>A1.11</td><td>MUST</td></tr>
+<tr><td>8</td><td>Inventory release on all cancel/expire paths</td><td>A1.9</td><td>MUST</td></tr>
+<tr><td>9</td><td>Quotation reactivation on withdrawal</td><td>A1.7</td><td>SHOULD</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>Buyer cancels before approval &rarr; CANCELLED + CHANGED_MIND</td></tr>
+<tr><td>&#x25CB;</td><td>Factory cancels &rarr; blame on seller</td></tr>
+<tr><td>&#x25CB;</td><td>Approval timeout fires &rarr; EXPIRED + APPROVAL_TIMEOUT</td></tr>
+<tr><td>&#x25CB;</td><td>Payment timeout fires &rarr; EXPIRED + PAYMENT_TIMEOUT</td></tr>
+<tr><td>&#x25CB;</td><td>Factory withdraws 1 of 3 lines &rarr; totals recalculated</td></tr>
+<tr><td>&#x25CB;</td><td>All cancel/expire paths release inventory</td></tr>
+<tr><td>&#x25CB;</td><td>Responsibility correctly attributed in events</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 7 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s7">
+<h2><span class="decided-tag">PLANNED</span> Sprint 7 &mdash; Pricing v2 &amp; Negotiation</h2>
+<p><strong>Goal:</strong> Merchant-specific pricing through buyer relationships, negotiation overrides, bulk discounts.</p>
+<p><strong>Duration:</strong> Weeks 15&ndash;16 &nbsp;|&nbsp; <strong>Depends on:</strong> Sprint 3, 2</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Buyer relationships (factory assigns tier)</td><td>A3.4</td><td>MUST</td></tr>
+<tr><td>2</td><td>Relationship-based pricing (tier &rarr; price list)</td><td>A3.4</td><td>MUST</td></tr>
+<tr><td>3</td><td>Priority: Contract &gt; Relationship &gt; Default</td><td>A3.3</td><td>MUST</td></tr>
+<tr><td>4</td><td>Negotiated price override</td><td>A3.6</td><td>MUST</td></tr>
+<tr><td>5</td><td><code>price_resolution_source</code> tracking</td><td>A3.5, B3.2</td><td>MUST</td></tr>
+<tr><td>6</td><td>Bulk discount rules</td><td>A3.8</td><td>SHOULD</td></tr>
+<tr><td>7</td><td><code>compare_at_price</code> display</td><td>A3.8</td><td>SHOULD</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>Factory assigns "Gold" tier &rarr; buyer sees Gold prices</td></tr>
+<tr><td>&#x25CB;</td><td>Relationship price chosen over default</td></tr>
+<tr><td>&#x25CB;</td><td>Counter-offer &rarr; <code>price_resolution_source = NEGOTIATED</code></td></tr>
+<tr><td>&#x25CB;</td><td>Bulk discount applied when quantity qualifies</td></tr>
+<tr><td>&#x25CB;</td><td><code>compare_at_price</code> shows original vs discounted</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 8 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s8">
+<h2><span class="decided-tag">PLANNED</span> Sprint 8 &mdash; Notifications &amp; Escalation</h2>
+<p><strong>Goal:</strong> System notifications, timeout warnings, escalation flows, admin operational tools.</p>
+<p><strong>Duration:</strong> Weeks 17&ndash;18 &nbsp;|&nbsp; <strong>Depends on:</strong> Sprint 6</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Notification system (in-app + email)</td><td>A2.4</td><td>MUST</td></tr>
+<tr><td>2</td><td>Order state transition notifications</td><td>A2.4</td><td>MUST</td></tr>
+<tr><td>3</td><td>Payment reminders before timeout</td><td>A2.4</td><td>MUST</td></tr>
+<tr><td>4</td><td>Seller no-response escalation</td><td>A1.11, A2.5</td><td>MUST</td></tr>
+<tr><td>5</td><td>Admin escalation queue</td><td>A2.5</td><td>MUST</td></tr>
+<tr><td>6</td><td>Admin order management tools</td><td>D2</td><td>MUST</td></tr>
+<tr><td>7</td><td>Admin dashboard (order stats)</td><td>D2</td><td>SHOULD</td></tr>
+<tr><td>8</td><td>Payment dispute basic flow (T-30a/b/c)</td><td>A2.5</td><td>SHOULD</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>Buyer notified on factory approve/reject</td></tr>
+<tr><td>&#x25CB;</td><td>Seller notified on new order submission</td></tr>
+<tr><td>&#x25CB;</td><td>Payment reminder 24h before timeout</td></tr>
+<tr><td>&#x25CB;</td><td>No-response after SLA &rarr; auto-escalation to admin</td></tr>
+<tr><td>&#x25CB;</td><td>Admin views and acts on escalated orders</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SPRINT 9 -->
+<!-- ══════════════════════════════════════ -->
+<div class="decided" id="s9">
+<h2><span class="decided-tag">PLANNED</span> Sprint 9 &mdash; Hardening &amp; Production Readiness</h2>
+<p><strong>Goal:</strong> Production-grade security, monitoring, disaster recovery, feature flag infrastructure.</p>
+<p><strong>Duration:</strong> Weeks 19&ndash;20 &nbsp;|&nbsp; <strong>Depends on:</strong> All previous sprints</p>
+
+<h3>Scope</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:60%">Item</th><th style="width:15%">Ref</th><th style="width:20%">Priority</th></tr>
+<tr><td>1</td><td>Rate limiting on sensitive endpoints</td><td>B5.5</td><td>MUST</td></tr>
+<tr><td>2</td><td>Checkout rate limiting (10/10min, 50/day)</td><td>B5.5</td><td>MUST</td></tr>
+<tr><td>3</td><td>Monitoring dashboards (errors, latency, metrics)</td><td>D1.1</td><td>MUST</td></tr>
+<tr><td>4</td><td>Structured logging review</td><td>D1.1</td><td>MUST</td></tr>
+<tr><td>5</td><td>Backup verification</td><td>D5</td><td>MUST</td></tr>
+<tr><td>6</td><td>Restore procedure test</td><td>D5</td><td>MUST</td></tr>
+<tr><td>7</td><td>Feature flag infrastructure (Phase Y OFF)</td><td>D3, B1.5</td><td>MUST</td></tr>
+<tr><td>8</td><td>Terms &amp; policies pages</td><td>D4</td><td>SHOULD</td></tr>
+<tr><td>9</td><td>OWASP top 10 review</td><td>B5</td><td>SHOULD</td></tr>
+<tr><td>10</td><td>Load testing on critical paths</td><td>B4.5</td><td>SHOULD</td></tr>
+</table>
+
+<h3>Acceptance Criteria</h3>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">Criterion</th></tr>
+<tr><td>&#x25CB;</td><td>Rate limiting blocks excessive requests (429)</td></tr>
+<tr><td>&#x25CB;</td><td>Monitoring shows real-time error rates and latency</td></tr>
+<tr><td>&#x25CB;</td><td>Backup restored to clean environment successfully</td></tr>
+<tr><td>&#x25CB;</td><td>Phase Y feature flag OFF, system works without it</td></tr>
+<tr><td>&#x25CB;</td><td>No critical OWASP vulnerabilities</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- BACKLOG -->
+<!-- ══════════════════════════════════════ -->
+<div class="card" id="backlog">
+<h2>Backlog &mdash; Post-Core (Sprint 10+)</h2>
+<table>
+<tr><th style="width:40%">Item</th><th style="width:20%">Reference</th><th style="width:20%">Est. Sprints</th><th style="width:20%">Status</th></tr>
+<tr><td>Trust Engine (signals, scoring)</td><td>A4.0, A4.1</td><td>1&ndash;2</td><td>DEFERRED</td></tr>
+<tr><td>Ratings &amp; Reviews</td><td>A4.2</td><td>1</td><td>DEFERRED</td></tr>
+<tr><td>Complaints &amp; Support Routing</td><td>A4.3, A4.4</td><td>1&ndash;2</td><td>DEFERRED</td></tr>
+<tr><td>Violations &amp; Suspension</td><td>A4.5, A4.6</td><td>1&ndash;2</td><td>DEFERRED</td></tr>
+<tr><td>New Seller Fairness</td><td>A4.7</td><td>1</td><td>DEFERRED</td></tr>
+<tr><td>Shipping &amp; Fulfillment</td><td>A1.10</td><td>1</td><td>DEFERRED</td></tr>
+<tr><td>Phase Y (Online Payment)</td><td>A2.6</td><td>2</td><td>DEFERRED</td></tr>
+<tr><td>Advanced Search &amp; Ranking</td><td>B1.5</td><td>1</td><td>DEFERRED</td></tr>
+<tr><td>Admin Analytics Dashboards</td><td>D1.2</td><td>1</td><td>DEFERRED</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="sprints-index.html">&rarr; Sprint Overview</a>
+<a href="sprints-index.html">Roadmap</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

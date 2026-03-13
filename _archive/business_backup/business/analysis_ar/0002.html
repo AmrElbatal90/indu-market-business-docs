@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0002 - صحة منطق الأعمال (A)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; color: #e0e0e0; max-width: 900px; margin: 40px auto; padding: 0 30px; line-height: 2; }
+  h1 { color: #00d2ff; border-bottom: 2px solid #00d2ff; padding-bottom: 10px; }
+  h2 { color: #7fdbca; margin-top: 30px; }
+  h3 { color: #c792ea; }
+  h4 { color: #ffcb6b; }
+  .card { background: #16213e; border-radius: 10px; padding: 20px 25px; margin: 15px 0; border-right: 4px solid #00d2ff; }
+  .decided { background: #16213e; border-radius: 10px; padding: 20px 25px; margin: 15px 0; border-right: 4px solid #00e676; }
+  .highlight { background: #0f3460; padding: 3px 10px; border-radius: 5px; color: #00d2ff; font-weight: bold; }
+  .decided-tag { background: #1b3d1b; padding: 3px 10px; border-radius: 5px; color: #00e676; font-weight: bold; }
+  .warn { background: #3d1f00; padding: 3px 10px; border-radius: 5px; color: #ffb347; font-weight: bold; }
+  .removed { text-decoration: line-through; color: #888; }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  th { background: #0f3460; color: #00d2ff; padding: 12px; text-align: right; }
+  td { padding: 10px 12px; border-bottom: 1px solid #2a2a4a; vertical-align: top; }
+  tr:hover { background: #16213e; }
+  .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #2a2a4a; }
+  .nav a { color: #00d2ff; text-decoration: none; padding: 8px 20px; border: 1px solid #00d2ff; border-radius: 5px; }
+  .nav a:hover { background: #00d2ff; color: #1a1a2e; }
+  .flow { background: #0f3460; padding: 10px 20px; border-radius: 8px; margin: 10px 0; text-align: center; direction: ltr; letter-spacing: 1px; color: #7fdbca; font-family: monospace; white-space: pre-line; }
+  .note { background: #2d2d1b; border-right: 4px solid #ffb347; padding: 10px 20px; border-radius: 8px; margin: 10px 0; }
+  .new-tag { background: #1b1b3d; padding: 3px 10px; border-radius: 5px; color: #82aaff; font-weight: bold; }
+  code { background: #0f3460; padding: 2px 8px; border-radius: 4px; color: #7fdbca; }
+  .gap { background: #3d1b1b; border-right: 4px solid #ff5370; padding: 10px 20px; border-radius: 8px; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<h1>A) صحة منطق الأعمال &mdash; Business Correctness</h1>
+
+<!-- ==================== A1.1 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A1.1 &mdash; إنشاء الطلب وتدفق السلة</h2>
+
+<h3>من ينشئ الطلب؟</h3>
+<p><strong>المشتري</strong> (تاجر، مصنع، أو عميل) ينشئ الطلب عبر إرسال السلة.</p>
+
+<h3>مدخلان للسلة</h3>
+<table>
+<tr><th style="width:30%">المسار</th><th style="width:70%">التدفق</th></tr>
+<tr><td>شراء مباشر</td><td>المشتري يضيف المنتج <strong>بالسعر المعلن</strong> ← السلة</td></tr>
+<tr><td>بعد التفاوض</td><td>المشتري يتفاوض ← يتفقون على السعر ← يضيف المنتج <strong>بالسعر المتفاوض عليه</strong> ← السلة</td></tr>
+</table>
+<p>كلا المسارين ينتجان نفس السلة &mdash; جميع العناصر لها <strong>أسعار نهائية معروفة</strong> عند الدفع.</p>
+
+<h3>تدفق السلة ← الطلب</h3>
+<ol>
+<li>المشتري يضيف منتجات من <strong>عدة بائعين</strong> للسلة</li>
+<li>المشتري يرسل السلة كاملة (Checkout)</li>
+<li>النظام <strong>يقسّم</strong> السلة إلى طلبات منفصلة &mdash; واحد لكل بائع</li>
+<li>كل طلب يحصل على <strong>رقم طلب خاص</strong></li>
+<li>المشتري يشوف كل الطلبات مجمعة تحت <code>checkout_batch_id</code> (تجميع مرئي فقط)</li>
+</ol>
+
+<h3>التفاوض من السلة</h3>
+<ul>
+<li>منتج فيه <code>negotiation_enabled = true</code> موجود في السلة بالسعر المعلن ← السلة تعرض زر <strong>"تفاوض"</strong></li>
+<li>المشتري يضغط تفاوض ← <strong>نفس نظام الاستفسار/التسعير</strong> كصفحة المنتج (راجع A1.4)</li>
+<li><strong>لو اتفقوا:</strong> النظام يحوّل العنصر الموجود في السلة (ما يضيفه مرة ثانية &mdash; موجود أصلا):
+  <ul>
+  <li><code>price</code> ← السعر المتفاوض عليه</li>
+  <li><code>quantity</code> ← الكمية المتفاوض عليها (<strong>مقفلة</strong>، التعديل معطّل)</li>
+  <li><code>price_source</code> ← <code>NEGOTIATED</code></li>
+  <li><code>quotation_id</code> ← مربوط بعرض السعر المتفق عليه</li>
+  <li>زر تعديل الكمية ← <strong>معطّل/مخفي</strong> (نفس قواعد أي بند متفاوض)</li>
+  </ul>
+</li>
+<li><strong>لو انتهى/أُلغي:</strong> زر التفاوض <strong>يتعطّل</strong> (فترة الانتظار تبدأ)، السعر يبقى المعلن</li>
+<li><strong>فترة انتظار بعد الفشل:</strong> المشتري <strong>ما يقدر</strong> يعيد التفاوض على نفس متغير المنتج مع نفس البائع لمدة <code>negotiation_cooldown_days</code> (مثلا 3 أيام). يفرض تفاوض جاد ويحمي البائع من السبام.</li>
+<li><strong>أثناء فترة الانتظار:</strong> زر "تفاوض" <strong>معطّل</strong> (رمادي) مع تلميح: "التفاوض متاح مرة ثانية بعد X يوم". يظهر في صفحة المنتج والسلة</li>
+<li><strong>بعد انتهاء فترة الانتظار:</strong> الزر <strong>يتفعّل تلقائيا</strong>. المشتري يقدر يحاول مرة ثانية</li>
+<li>نطاق الانتظار: لكل <strong>متغير منتج</strong> لكل مشتري لكل بائع (متسق مع نطاق حد التفاوض)</li>
+</ul>
+
+<h3>سلوك السلة</h3>
+<ul>
+<li><strong>تعديل الكمية:</strong>
+  <ul>
+  <li><strong>منتجات بالسعر المعلن:</strong> المشتري يقدر يغير الكمية بحرية. السعر يُعاد حسابه حسب شرائح الكمية (كأنه يضيف من الكتالوج لأول مرة)</li>
+  <li><strong>منتجات متفاوض عليها:</strong> الكمية <strong>مقفلة</strong>. زر تعديل الكمية <strong>معطل/مخفي</strong>. لو المشتري يبي كمية مختلفة:
+    <ul>
+    <li><strong>خيار أ</strong> &mdash; يضيف المزيد بالسعر المعلن: ينشئ <strong>بند منفصل جديد</strong> (مثلا: 500 بـ $8 متفاوض + 100 بـ $10 سعر معلن)</li>
+    <li><strong>خيار ب</strong> &mdash; يحذف البند المتفاوض عليه: يخسر السعر المتفاوض، فترة الانتظار <code>negotiation_cooldown_days</code> تبدأ (ما يقدر يتفاوض لمدة X أيام)، <strong>وعلامة ثقة سلبية</strong> على المشتري لحذفه تفاوض معتمد (البائع استثمر وقته). لو تفاوض لاحقا، يبدأ من <code>negotiation_min_quantity</code> من جديد &mdash; قد يوصل لنفس الكمية</li>
+    </ul>
+  </li>
+  <li><strong>مثال:</strong> المشتري تفاوض 400 ← لا، 450 ← لا، 500 ← موافق. الكمية مقفلة على 500. يبي 600 إجمالي؟ خيار أ: يضيف 100 بالسعر المعلن. خيار ب: يحذف البند المتفاوض (يخسر السعر + انتظار + علامة ثقة)</li>
+  </ul>
+</li>
+<li><strong>إضافة منتج مكرر:</strong> قاعدة عدم التكرار تعمل <strong>حسب مصدر السعر</strong>:
+  <ul>
+  <li><strong>معلن + معلن (نفس المنتج):</strong> النظام يعرض رسالة "هذا المنتج موجود في سلتك" و<strong>يستبدل</strong> الكمية بالجديدة (يشيل القديمة ويحط الجديدة)، ثم <strong>يعيد حساب</strong> السعر. بند واحد فقط</li>
+  <li><strong>متفاوض + معلن (نفس المنتج):</strong> ينشئ <strong>بند منفصل جديد</strong> (مصدر سعر مختلف). البند المتفاوض ما يتأثر (الكمية مقفلة). مثال: بند 1 = 500 وحدة بـ $8 (متفاوض) + بند 2 = 100 وحدة بـ $10 (معلن) &mdash; ما يندمجون</li>
+  <li><strong>متفاوض + معلن موجودين، المشتري يضيف معلن ثاني:</strong> <strong>يستبدل البند المعلن فقط</strong>. البند المتفاوض ما يتأثر. مثال: 500 متفاوض + 100 معلن ← يضيف 200 معلن ← يصير 500 متفاوض + 200 معلن</li>
+  </ul>
+</li>
+<li><strong>التحقق من المخزون:</strong> المشتري ما يقدر يضيف أكثر من المخزون المتاح. لو المخزون نقص بعد الإضافة ← يُتحقق قبل الـ Checkout</li>
+<li><strong>إشعار نفاد المخزون:</strong> لو فحص المخزون فشل عند الـ Checkout، <strong>النظام تلقائيا</strong> يرسل إشعار للبائع (مثلا "المشتري يريد 500 وحدة، فقط 300 متاحة"). لما البائع يضيف مخزون، <strong>النظام تلقائيا</strong> يرسل إشعار للمشتري إن المنتج متاح مرة ثانية</li>
+<li><strong>منتج غير متاح/معطل:</strong> يبقى في السلة مُعلّم <strong>"غير متاح"</strong>. يُتحقق مع السعر والكمية</li>
+<li><strong>أنواع المنتج (Variants):</strong> كل نوع (حجم، لون) = <strong>بند منفصل</strong> في السلة بسعره وكميته وتفاوضه الخاص</li>
+<li><strong>إعادة حساب الأسعار:</strong> الأسعار <strong>حية</strong> حتى الـ Checkout. فتح السلة ← إعادة حساب. تغير الأسعار أثناء التصفح ← إعادة حساب قبل الـ Checkout. <strong>بعد الإرسال (Checkout) ← السعر مقفل</strong></li>
+<li><strong>انتهاء السلة:</strong> لا تنتهي. السلة تبقى حتى المشتري يفرّغها</li>
+<li><strong>الحد الأدنى للطلب:</strong> <code>min_order_quantity</code> لكل منتج (MOQ). <code>min_order_amount</code> لكل بائع (اختياري). يُمنع الـ Checkout لو ما تحقق</li>
+<li><strong>بعد الـ Checkout:</strong> العناصر اللي اتشرت <strong>تُزال من السلة</strong> (صارت طلبات). العناصر اللي ما اتختارت أو لسه في التفاوض <strong>تبقى في السلة</strong></li>
+</ul>
+
+<h3>الدفع الجزئي من السلة</h3>
+<ul>
+<li>المشتري <strong>يختار</strong> العناصر الجاهزة للشراء (خانات اختيار) &mdash; مش مجبور يشتري الكل</li>
+<li>العناصر اللي تفاوضها لسه شغال أو انتهى <strong>تبقى في السلة</strong></li>
+<li>النظام يعرض تحذير: "سيتم شراء العناصر الجاهزة فقط. المنتج X لا يزال في التفاوض وسيبقى في السلة."</li>
+<li>لما التفاوض يخلص بعدين ← المشتري يعمل Checkout تاني ← <strong>طلب جديد</strong></li>
+</ul>
+
+<h3>التحقق قبل الـ Checkout (النظام يفحص قبل إنشاء الطلبات)</h3>
+<ol>
+<li>✅ الأسعار مُعاد حسابها (آخر سعر معلن أو عرض سعر صالح)</li>
+<li>✅ المخزون متاح للكميات المطلوبة</li>
+<li>✅ المنتجات لا تزال فعالة (غير معطلة/موقوفة)</li>
+<li>✅ عروض الأسعار لا تزال صالحة (غير منتهية)</li>
+<li>✅ الحد الأدنى لكمية الطلب لكل منتج متحقق</li>
+<li>✅ الحد الأدنى لقيمة الطلب لكل بائع متحقق (لو محدد)</li>
+<li>✅ حساب البائع لا يزال فعال (غير موقوف/معطل). لو موقوف ← كل منتجات هذا البائع تُمنع، تُعلّم "غير متاح &mdash; البائع موقوف"</li>
+<li>✅ لو أي فحص فشل ← <strong>كل عملية الشراء تُمنع</strong>. العناصر الفاشلة <strong>تُلوّن بالأحمر</strong> مع سبب الفشل (مثلا "نفاد المخزون"، "البائع موقوف"). المشتري لازم يشيل العناصر الفاشلة ويعيد تقديم الطلب. بدون استبعاد تلقائي &mdash; المشتري يتحكم صراحة فيما يدخل كل طلب (B2B = قيمة عالية، المشتري لازم يقرر)</li>
+<li>✅ النظام <strong>تلقائيا</strong> يُبلّغ البائع بالطلب على العناصر الفاشلة. لما البائع يوفر المخزون ← النظام <strong>تلقائيا</strong> يُبلّغ المشتري</li>
+</ol>
+
+<h3>نقص المخزون على بنود متفاوض عليها (عند الـ Checkout)</h3>
+<p>لما فحص ما قبل الشراء يكتشف إن المخزون المتاح أقل من الكمية المتفاوض عليها:</p>
+<ul>
+<li>النظام يعرض للمشتري: <strong>"فقط 400 من 500 متاح. سعرك المتفاوض $8/وحدة لا يزال صالح. تكمل الشراء بـ 400؟"</strong></li>
+<li><strong>لو المشتري وافق</strong> ← الكمية تتعدل لـ 400، السعر المتفاوض يبقى $8، النظام <strong>يعيد تشغيل كل فحوصات ما قبل الشراء</strong> على الإجماليات المعدّلة (بما فيها <code>min_order_amount</code>)، ثم الـ Checkout يكمل</li>
+<li><strong>لو المشتري رفض</strong> ← العنصر يبقى في السلة، المشتري يقدر ينتظر إعادة التوفير أو يحذف</li>
+</ul>
+<p><strong>القواعد:</strong></p>
+<ul>
+<li><strong>السعر المتفاوض يبقى مقفل</strong> &mdash; فقط الكمية تنزل</li>
+<li>المشتري لازم <strong>يقبل صراحة</strong> الكمية المخفضة (بدون تعديل تلقائي)</li>
+<li><strong>لا يسمح</strong> بزيادة الكمية &mdash; فقط تخفيض لمطابقة المخزون المتاح</li>
+<li><strong>بدون فترة انتظار، بدون علامة ثقة</strong> &mdash; نقص المخزون مش غلطة المشتري</li>
+<li>سجل عرض السعر يُحدّث: <code>adjusted_quantity</code>، <code>adjustment_reason = STOCK_SHORTAGE</code></li>
+<li>لو المخزون رجع لـ 500 بعدين، المشتري يقدر يحذف ويعيد الإضافة من عرض السعر بالكمية الكاملة</li>
+<li>بعد تعديل الكمية، النظام <strong>يعيد تشغيل كل فحوصات ما قبل الشراء</strong> (<code>min_order_amount</code>، <code>min_order_quantity</code>، حالة البائع، إلخ) على الإجماليات المعدّلة. لو أي فحص فشل ← المشتري يتبلّغ قبل المتابعة (<a href="#sc-g49">السيناريو ←</a>)</li>
+</ul>
+
+<h3>ماذا يرى كل طرف</h3>
+<table>
+<tr><th style="width:25%">من</th><th style="width:75%">ماذا يرى</th></tr>
+<tr><td>المشتري</td><td>"عملية شراء #5000" تحتوي: طلب #1001 (مصنع أ، منتج واحد) + طلب #1002 (مصنع ب، منتجين)</td></tr>
+<tr><td>مصنع أ</td><td>فقط طلب #1001 &mdash; منتجه الواحد. لا يعرف شيء عن مصنع ب</td></tr>
+<tr><td>مصنع ب</td><td>فقط طلب #1002 &mdash; منتجيه. لا يعرف شيء عن مصنع أ</td></tr>
+</table>
+
+<div class="note">
+<strong>قواعد مهمة:</strong>
+<ul>
+<li><code>checkout_batch_id</code> تجميع مرئي فقط وليس كيان تجاري</li>
+<li>كل طلب بائع <strong>مستقل</strong> &mdash; دورة حياة خاصة، دفع خاص</li>
+<li>لا يوجد مفهوم "طلب أب" &mdash; كل طلب بائع هو الطلب الحقيقي</li>
+<li>البائع لا يرى أبدا طلبات بائعين آخرين من نفس السلة</li>
+<li>السلة دائما فيها أسعار نهائية معروفة (معلنة أو متفاوض عليها)</li>
+</ul>
+</div>
+</div>
+
+<!-- ==================== A1.2 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A1.2 &mdash; حالات الطلب</h2>
+
+<div class="note">
+<strong>مهم:</strong> التفاوض <strong>ليس</strong> جزء من دورة حياة الطلب.<br>
+التفاوض يحصل <strong>قبل السلة</strong> عبر نظام الاستفسار/التسعير (راجع A1.4).<br>
+عند إنشاء الطلب، جميع الأسعار تكون نهائية (إما سعر معلن أو سعر متفاوض عليه).
+</div>
+
+<div class="flow">DRAFT → SUBMITTED → UNDER_REVIEW → AWAITING_BUYER_DECISION → APPROVED
+→ AWAITING_PAYMENT
+  ├─ البائع يلغي → CANCELLED (سبب بائع: OUT_OF_STOCK, DAMAGED_GOODS, إلخ + تنبيه)
+  ├─ المشتري يلغي → CANCELLED (سبب مشتري + تنبيه)
+  └─ المشتري يرفع إثبات → PAYMENT_SUBMITTED
+    ├─ PAYMENT_CONFIRMED → READY → SHIPPED → DELIVERED → COMPLETED
+    └─ PAYMENT_REJECTED (سبب إجباري) → محاولات متبقية؟ → AWAITING_PAYMENT / تصعيد لأدمن المنصة</div>
+
+<h3>أسباب رفض إثبات الدفع (البائع لازم يختار واحد)</h3>
+<table>
+<tr><th style="width:30%">الكود</th><th style="width:70%">المعنى</th></tr>
+<tr><td><code>WRONG_AMOUNT</code></td><td>المبلغ لا يطابق إجمالي الطلب</td></tr>
+<tr><td><code>WRONG_ACCOUNT</code></td><td>التحويل على حساب بنكي خاطئ</td></tr>
+<tr><td><code>UNREADABLE_PROOF</code></td><td>صورة الإيصال غير واضحة أو مقطوعة</td></tr>
+<tr><td><code>DUPLICATE_RECEIPT</code></td><td>نفس الإيصال استُخدم من قبل</td></tr>
+<tr><td><code>EXPIRED_RECEIPT</code></td><td>معاملة قديمة، ليست لهذا الطلب</td></tr>
+<tr><td><code>OTHER</code></td><td>أخرى &mdash; نص حر إجباري</td></tr>
+</table>
+<p>المشتري يشوف السبب ويقدر يعيد رفع إثبات صحيح (لو عنده محاولات متبقية). الحد الأقصى للمحاولات: البائع يحدد من 1 إلى سقف السوبر أدمن S7 (افتراضي 5).</p>
+
+<p><strong>مهلة الدفع عند إعادة المحاولة:</strong></p>
+<ul>
+<li>المؤقت <strong>يُعاد بالكامل</strong> بعد كل PAYMENT_REJECTED ← المشتري يحصل على <code>payment_window_hours</code> كاملة من جديد</li>
+<li>مثال: payment_window_hours = 48 ساعة، payment_attempts = 3:
+محاولة 1: 48 ساعة ← رُفض عند ساعة 40 ← محاولة 2: 48 ساعة جديدة ← رُفض عند ساعة 10 ← محاولة 3: 48 ساعة جديدة</li>
+<li>أقصى مدة حجز نظرية = <code>payment_window_hours</code> × <code>payment_attempts</code> (مثلا 48 × 3 = 6 أيام)</li>
+<li>مقبول: المحاولات محدودة بـ S7 (أقصى 5)، مهلة الدفع محدودة بـ S13 (أقصى 48 ساعة)</li>
+</ul>
+
+<p><strong>وصول الحد الأقصى للمحاولات &mdash; تصعيد (ليس إلغاء تلقائي):</strong></p>
+<ul>
+<li>الطلب يبقى في PAYMENT_SUBMITTED (مجمّد)</li>
+<li>تذكرة دعم تُنشأ تلقائيا: "نزاع دفع &mdash; المشتري قدّم X إثباتات، كلها رُفضت من البائع"</li>
+<li>ليش ما يُلغى تلقائيا: الفلوس ممكن تكون اتحولت. 3 سيناريوهات محتملة:
+  <ol>
+  <li>مشتري صادق غلط (مبلغ خاطئ، صورة غير واضحة) &mdash; غلطة المشتري</li>
+  <li>مشتري يتلاعب قدّم إثباتات فاشلة &mdash; غلطة المشتري</li>
+  <li>موظف البائع غلط أو يخدع &mdash; المشتري دفع صح &mdash; <strong>غلطة البائع</strong></li>
+  </ol>
+</li>
+<li>الأدمن يراجع: يفحص الإثباتات، يفحص بنك البائع، يقرر</li>
+<li><strong>إجراءات الأدمن:</strong>
+  <ul>
+  <li>تأكيد الدفع ← PAYMENT_CONFIRMED (الطلب يكمل)</li>
+  <li>إلغاء الطلب ← CANCELLED (PAYMENT_MAX_ATTEMPTS_EXCEEDED) مع تحميل اللوم للطرف المناسب</li>
+  </ul>
+</li>
+<li>الطرفين يتبلّغون: "الدفع تحت مراجعة المنصة"</li>
+<li><strong>المبدأ:</strong> الفلوس ممكن تكون اتحولت ← البشر يتولون</li>
+</ul>
+
+<table>
+<tr><th style="width:25%">الحالة</th><th style="width:50%">المعنى</th><th style="width:25%">صاحب القرار</th></tr>
+<tr><td>DRAFT</td><td>الطلب أُنشئ من تقسيم السلة، النظام يقيّم البنود</td><td>النظام</td></tr>
+<tr><td>SUBMITTED</td><td>أُرسل للبائع &mdash; فيه بنود تحتاج موافقة يدوية</td><td>النظام</td></tr>
+<tr><td>UNDER_REVIEW</td><td>البائع فتح الطلب ويراجعه</td><td>البائع</td></tr>
+<tr><td>AWAITING_BUYER_DECISION</td><td>البائع وافق جزئيا، بانتظار قرار المشتري</td><td>المشتري</td></tr>
+<tr><td>APPROVED</td><td>كل البنود محلولة، جاهز للدفع</td><td>النظام</td></tr>
+<tr><td>AWAITING_PAYMENT</td><td>نافذة الدفع مفتوحة</td><td>المشتري</td></tr>
+<tr><td>PAYMENT_SUBMITTED</td><td>المشتري رفع إثبات الدفع</td><td>المشتري</td></tr>
+<tr><td>PAYMENT_CONFIRMED</td><td>البائع أكد استلام الدفع. بانتظار البائع يبدأ التجهيز</td><td>البائع</td></tr>
+<tr><td>PAYMENT_REJECTED</td><td>البائع رفض إثبات الدفع &mdash; <strong>السبب إجباري</strong> (مبلغ خاطئ، حساب خاطئ، صورة غير واضحة، إيصال مكرر، إيصال قديم، أخرى)</td><td>البائع</td></tr>
+<tr><td>READY</td><td>البائع ضغط "بدء التجهيز" يدويا. الطلب قيد التجهيز الفعلي</td><td>البائع</td></tr>
+<tr><td>SHIPPED</td><td>الطلب شُحن من البائع</td><td>البائع</td></tr>
+<tr><td>DELIVERED</td><td>الطلب وصل. يتفعل بـ: المشتري يأكد الوصول (<code>delivery_reason = BUYER_CONFIRMED</code>) أو تلقائيا بعد <code>auto_deliver_days</code> (<code>delivery_reason = AUTO_DELIVERED</code>). تذكيرات عند 50% و 75%</td><td>المشتري/النظام</td></tr>
+<tr><td>COMPLETED</td><td>الطلب اكتمل، يمكن التقييم. يتفعل بـ: المشتري يأكد الاستلام (<code>completion_reason = BUYER_CONFIRMED</code>) أو تلقائيا بعد <code>auto_complete_days</code> (<code>completion_reason = AUTO_COMPLETED</code>)</td><td>المشتري/النظام</td></tr>
+<tr><td>REJECTED</td><td>مرفوض بالكامل من البائع</td><td>البائع</td></tr>
+<tr><td>CANCELLED</td><td>ملغي من المشتري أو البائع أو النظام</td><td>المشتري/البائع/النظام</td></tr>
+<tr><td>EXPIRED</td><td>انتهت المهلة (موافقة أو دفع)</td><td>النظام</td></tr>
+</table>
+
+<h3>الانتقال: APPROVED → AWAITING_PAYMENT</h3>
+<ul>
+<li>APPROVED <strong>حالة مسجلة عابرة</strong> &mdash; تُسجّل في <code>order_state_history</code> للتدقيق والإحصائيات، لكن الطلب <strong>لا ينتظر</strong> فيها</li>
+<li>النظام <strong>تلقائيا</strong> ينقل الطلب إلى AWAITING_PAYMENT فورا بعد APPROVED</li>
+<li>المشتري يشوف الطلب في حالة AWAITING_PAYMENT مع زر <strong>"ادفع الآن"</strong></li>
+<li>للإحصائيات: استعلام <code>order_state_history</code> حيث <code>state = APPROVED</code> ← عدد الموافقات بالشهر، من وافق، متى</li>
+<li>كل انتقال حالة يُسجّل: <code>order_id</code>, <code>from_state</code>, <code>to_state</code>, <code>changed_by</code>, <code>timestamp</code></li>
+</ul>
+
+<h3>تدفق حالات الطلب</h3>
+<div class="flow">Cart Checkout
+    ↓
+DRAFT (النظام يقيّم كل بند)
+    ↓
+┌─ كل البنود auto-approved? → APPROVED (مسجّل) → تلقائي → AWAITING_PAYMENT
+│
+└─ أي بند يحتاج مراجعة؟ → SUBMITTED → UNDER_REVIEW
+                                ↓
+                          البائع يراجع كل البنود (راجع A1.5)
+                                ↓
+                    ┌─ الكل موافق → APPROVED (مسجّل) → تلقائي → AWAITING_PAYMENT
+                    ├─ بعضها موافق وبعضها مرفوض → AWAITING_BUYER_DECISION
+                    └─ الكل مرفوض → REJECTED
+
+AWAITING_BUYER_DECISION
+    ↓
+┌─ المشتري يقبل جزئيا → APPROVED (مسجّل) → تلقائي → AWAITING_PAYMENT
+├─ المشتري يرفض الكل → CANCELLED
+├─ ما رد بعد buyer_decision_timeout_hours → CANCELLED تلقائي (BUYER_DECISION_TIMEOUT)
+└─ البائع يسحب كل البنود الموافقة → REJECTED (راجع قواعد سحب الموافقة)
+   (البائع يسحب بعض البنود → يبقى AWAITING_BUYER_DECISION، المشتري يشوف التحديث)</div>
+
+<h3>قواعد الإلغاء (لكل حالة)</h3>
+<table>
+<tr><th style="width:25%">حالة الطلب</th><th style="width:20%">يقدر المشتري يلغي؟</th><th style="width:55%">ملاحظات</th></tr>
+<tr><td>DRAFT</td><td>✅ نعم، مجاني</td><td>النظام يعالج، بدون تأثير</td></tr>
+<tr><td>SUBMITTED</td><td>✅ نعم، مجاني</td><td>البائع ما بدأ المراجعة</td></tr>
+<tr><td>UNDER_REVIEW</td><td>⚠️ نعم، مع إشعار البائع</td><td>البائع بدأ يراجع</td></tr>
+<tr><td>AWAITING_BUYER_DECISION</td><td>✅ نعم (= "رفض الكل")</td><td>نفس رفض القبول الجزئي. إلغاء تلقائي بعد <code>buyer_decision_timeout_hours</code> لو ما رد</td></tr>
+<tr><td>APPROVED</td><td>⚠️ نعم، مع تنبيه</td><td>الطلب متفق عليه، الإلغاء يضيع وقت البائع</td></tr>
+<tr><td>AWAITING_PAYMENT</td><td>⚠️ نعم، مع تنبيه</td><td>نافذة الدفع مفتوحة، ما في فلوس اتحولت</td></tr>
+<tr><td>PAYMENT_SUBMITTED</td><td>❌ لا</td><td>إثبات الدفع قيد المراجعة، انتظر النتيجة</td></tr>
+<tr><td>PAYMENT_CONFIRMED</td><td>❌ لا</td><td>الفلوس وصلت، البائع يجهز</td></tr>
+<tr><td>READY</td><td>❌ لا</td><td>الطلب قيد التجهيز</td></tr>
+<tr><td>SHIPPED</td><td>❌ لا</td><td>الطلب اتشحن</td></tr>
+<tr><td>DELIVERED</td><td>❌ لا</td><td>افتح نزاع بدل الإلغاء</td></tr>
+</table>
+
+<div class="note">
+<strong>"تنبيه"</strong> = الإلغاءات المتكررة بعد APPROVED تأثر على نقاط ثقة المشتري (راجع A4 &mdash; محرك الثقة).<br>
+بعد PAYMENT_CONFIRMED، المشتري لازم يفتح <strong>نزاع</strong> بدل الإلغاء.
+</div>
+
+<h3>قواعد إلغاء البائع (لكل حالة)</h3>
+<table>
+<tr><th style="width:25%">حالة الطلب</th><th style="width:20%">يقدر البائع يلغي؟</th><th style="width:55%">ملاحظات</th></tr>
+<tr><td>DRAFT</td><td>غير متاح</td><td>النظام يعالج، البائع مش داخل بعد</td></tr>
+<tr><td>SUBMITTED</td><td>✅ نعم (= "رفض كل البنود")</td><td>← REJECTED. سبب لكل بند مطلوب. اختصار واجهة: اختر سبب للبند الأول ← زر "تطبيق على باقي البنود"</td></tr>
+<tr><td>UNDER_REVIEW</td><td>✅ نعم (= "رفض كل البنود")</td><td>← REJECTED. سبب لكل بند مطلوب. نفس الاختصار متاح</td></tr>
+<tr><td>AWAITING_BUYER_DECISION</td><td>⚠️ نعم — <strong>سحب الموافقة على بنود</strong> (ليس إلغاء الطلب)</td><td>البائع يقدر يسحب موافقته على بنود فردية. سبب مطلوب + علامة ثقة سلبية. راجع قواعد سحب الموافقة أدناه</td></tr>
+<tr><td>APPROVED</td><td>⚠️ نعم، سبب مطلوب، تنبيه</td><td>← CANCELLED (أكواد إلغاء البائع). المشتري يُبلّغ فورا</td></tr>
+<tr><td>AWAITING_PAYMENT</td><td>⚠️ نعم، سبب مطلوب، تنبيه</td><td>← CANCELLED (أكواد إلغاء البائع). نفس APPROVED &mdash; المشتري ما دفع بعد</td></tr>
+<tr><td>PAYMENT_SUBMITTED</td><td>❌ لا</td><td>إثبات الدفع قيد المراجعة &mdash; لازم يأكد أو يرفض الدفع، مش يلغي الطلب</td></tr>
+<tr><td>PAYMENT_CONFIRMED</td><td>❌ لا</td><td>الفلوس وصلت &mdash; لازم ينفذ. المشتري يقدر يفتح نزاع</td></tr>
+<tr><td>READY</td><td>❌ لا</td><td>الطلب قيد التجهيز &mdash; لازم ينفذ</td></tr>
+<tr><td>SHIPPED</td><td>❌ لا</td><td>الطلب اتشحن &mdash; لازم ينفذ</td></tr>
+</table>
+
+<div class="note">
+<strong>"تنبيه"</strong> = الإلغاءات المتكررة من البائع بعد APPROVED تأثر على نقاط ثقة البائع (راجع A4 &mdash; محرك الثقة).<br>
+سبب الإلغاء <strong>إجباري</strong> (reason_code + نص حر).<br>
+بعد PAYMENT_CONFIRMED، فقط المشتري يقدر يفتح <strong>نزاع</strong> &mdash; البائع لازم ينفذ.
+</div>
+
+<h3>سحب موافقة البائع أثناء AWAITING_BUYER_DECISION <span class="decided-tag">تم الاعتماد</span></h3>
+<p>لما البائع يكتشف إنه ما يقدر ينفذ بنود موافق عليها بينما المشتري يقرر على القبول الجزئي:</p>
+
+<h4>فعل البائع:</h4>
+<ul>
+<li>البائع يضغط <strong>"سحب الموافقة"</strong> على بنود فردية معتمدة (مش إلغاء الطلب كامل)</li>
+<li><strong>سبب مطلوب</strong> لكل بند مسحوب (نفس أكواد رفض البنود: INSUFFICIENT_STOCK، DAMAGED_GOODS، إلخ)</li>
+<li><strong>علامة ثقة سلبية على البائع</strong> &mdash; الموافقة ثم السحب أسوأ من الرفض أثناء المراجعة. سحب بند AUTO_APPROVED = أسوأ علامة ثقة (راجع A4)</li>
+</ul>
+
+<h4>حماية المشتري (إعادة فحص من السيرفر):</h4>
+<ul>
+<li>المشتري <strong>يتبلّغ فورا</strong>: "البائع حدّث الطلب #[رقم]. راجع قبل ما تقرر."</li>
+<li>لما المشتري يفتح الطلب ← يشوف العرض المحدّث: البنود المسحوبة مع السبب، البنود الموافقة المتبقية عادي</li>
+<li>لما المشتري يضغط <strong>"قبول جزئي"</strong> ← النظام <strong>يعيد الفحص من السيرفر</strong> قبل التنفيذ. لو الطلب تغير من آخر مرة شافه المشتري ← يعرض: "الطلب تحدّث من البائع. راجع التغييرات قبل المتابعة." المشتري لازم يأكد التغييرات أولا</li>
+<li>مقارنة الإجمالي المحدّث: "الإجمالي الأصلي: X ← الإجمالي الموافق الحالي: Y"</li>
+</ul>
+
+<h4>النتيجتين بعد السحب:</h4>
+<table>
+<tr><th style="width:25%">النتيجة</th><th style="width:30%">المحفز</th><th style="width:45%">الإجراء</th></tr>
+<tr><td>بعض البنود لا تزال موافقة</td><td>البائع سحب بعض البنود مش كلها</td><td>الطلب يبقى AWAITING_BUYER_DECISION. المشتري يشوف الجزئي المحدّث. <code>buyer_decision_timeout</code> يستمر. المشتري يختار: قبول المتبقي أو رفض الكل</td></tr>
+<tr><td>كل البنود مسحوبة</td><td>البائع سحب كل بند موافق</td><td>الطلب ← <strong>REJECTED</strong> تلقائيا. <code>buyer_decision_timeout</code> يُلغى. المشتري يُبلّغ: "البائع سحب كل البنود الموافقة. الطلب مرفوض. الأسباب: [لكل بند]"</td></tr>
+</table>
+
+<div class="note">
+<strong>المخزون:</strong> البنود المسحوبة مخزونها <strong>يتحرر فورا</strong> (نفس الرفض).<br>
+<strong>عرض السعر:</strong> لو البند المسحوب فيه <code>quotation_id</code> ← عرض السعر يرجع <strong>ACTIVE</strong> فورا (نفس G45).<br>
+<strong>فحص min_order_amount:</strong> لو السحب ينزّل الإجمالي تحت <code>min_order_amount</code> ← تحذير للبائع (نفس منطق G41). البائع يأكد أو يلغي السحب. (<a href="#sc-g50">السيناريو ←</a>)</div>
+</div>
+
+<h3>قواعد التجهيز</h3>
+<ul>
+<li>PAYMENT_CONFIRMED → READY <strong>يدوي من البائع</strong> (البائع يضغط "بدء التجهيز")</li>
+<li><strong>ليس تلقائي</strong> &mdash; البائع قد يحتاج ساعات/أيام للبدء (خصوصا في التصنيع B2B)</li>
+<li>المشتري يشوف: PAYMENT_CONFIRMED = "البائع استلم الفلوس" مقابل READY = "البائع يشتغل على طلبك"</li>
+<li>مفيد للإحصائيات: الوقت من تأكيد الدفع لبدء التجهيز</li>
+</ul>
+
+<h3>قواعد الشحن</h3>
+<ul>
+<li><strong>لا شحن جزئي عند الإطلاق.</strong> البائع لازم يشحن الطلب كامل مرة وحدة (كل البنود الموافق عليها مع بعض)</li>
+<li>READY → SHIPPED = الطلب كله</li>
+<li>السبب: يتجنب تتبع شحن لكل بند، أرقام تتبع متعددة، ارتباك المشتري ("أي طرد فيه إيش؟")، وتأكيد توصيل جزئي معقد</li>
+<li><strong>مستقبلا:</strong> الشحن الجزئي يمكن إضافته لاحقا كـ Feature Flag بدون إعادة تصميم</li>
+</ul>
+
+<h3>طريقة الشحن (لكل طلب، البائع يختار عند الشحن)</h3>
+<table>
+<tr><th style="width:30%">طريقة الشحن</th><th style="width:20%">رقم التتبع</th><th style="width:20%">اسم الشركة</th><th style="width:30%">تاريخ التوصيل المتوقع</th></tr>
+<tr><td>شركة شحن (Aramex, DHL, SMSA, إلخ)</td><td><strong>إجباري</strong></td><td><strong>إجباري</strong></td><td>اختياري</td></tr>
+<tr><td>توصيل محلي / البائع يوصل</td><td>غير متاح</td><td>غير متاح</td><td><strong>إجباري</strong></td></tr>
+</table>
+<ul>
+<li>البائع يختار طريقة الشحن عند تعليم الطلب كـ SHIPPED</li>
+<li><strong>شركة شحن:</strong> رقم التتبع + اسم الشركة إجباري. المشتري يقدر يتتبع عبر رقم التتبع</li>
+<li><strong>توصيل محلي:</strong> بدون رقم تتبع. تاريخ التوصيل المتوقع <strong>إجباري</strong> عشان المشتري يعرف متى يتوقع</li>
+<li>المشتري يشوف: "طلبك اتشحن. التوصيل المتوقع: 15 فبراير"</li>
+<li><strong>لا يُشارك معلومات اتصال مباشرة</strong> (تلفون/إيميل) بين المشتري والبائع &mdash; كل التواصل عبر <strong>رسائل المنصة</strong> لمنع الصفقات خارج الموقع</li>
+<li>البائع يقدر يحدد <strong>طريقة شحن افتراضية</strong> في إعداداته، قابلة للتغيير لكل طلب</li>
+</ul>
+
+<h3>أكواد أسباب الإلغاء (موحدة)</h3>
+
+<h4>إلغاءات المشتري:</h4>
+<table>
+<tr><th style="width:30%">الكود</th><th style="width:70%">المعنى</th></tr>
+<tr><td><code>CHANGED_MIND</code></td><td>المشتري غيّر رأيه</td></tr>
+<tr><td><code>FOUND_BETTER_PRICE</code></td><td>وجد سعر أفضل في مكان ثاني</td></tr>
+<tr><td><code>ORDERED_BY_MISTAKE</code></td><td>طلب بالغلط</td></tr>
+<tr><td><code>DELIVERY_TOO_SLOW</code></td><td>مدة التوصيل غير مقبولة</td></tr>
+<tr><td><code>OTHER</code></td><td>أخرى &mdash; نص حر إجباري</td></tr>
+</table>
+
+<h4>إلغاءات البائع:</h4>
+<table>
+<tr><th style="width:30%">الكود</th><th style="width:70%">المعنى</th></tr>
+<tr><td><code>OUT_OF_STOCK</code></td><td>المخزون غير كافي للتنفيذ</td></tr>
+<tr><td><code>DAMAGED_GOODS</code></td><td>البضاعة تالفة، ما يقدر يشحن</td></tr>
+<tr><td><code>PRICING_ERROR</code></td><td>السعر المعلن كان خاطئ</td></tr>
+<tr><td><code>CANNOT_FULFILL</code></td><td>ما يقدر ينفذ لأسباب تشغيلية</td></tr>
+<tr><td><code>OTHER</code></td><td>أخرى &mdash; نص حر إجباري</td></tr>
+</table>
+
+<h4>انتهاءات النظام (مهلة &mdash; لا أحد تصرف) → EXPIRED:</h4>
+<table>
+<tr><th style="width:35%">الكود</th><th style="width:65%">المعنى</th></tr>
+<tr><td><code>APPROVAL_TIMEOUT</code></td><td>البائع ما راجع خلال <code>approval_timeout_hours</code></td></tr>
+<tr><td><code>PAYMENT_TIMEOUT</code></td><td>المشتري ما دفع خلال <code>payment_window_hours</code></td></tr>
+</table>
+
+<h4>إلغاءات النظام (قرارات فعلية) → CANCELLED:</h4>
+<table>
+<tr><th style="width:35%">الكود</th><th style="width:65%">المعنى</th></tr>
+<tr><td><code>BUYER_DECISION_TIMEOUT</code></td><td>المشتري ما رد على القبول الجزئي خلال <code>buyer_decision_timeout_hours</code> (رفض ضمني)</td></tr>
+<tr><td><code>PAYMENT_MAX_ATTEMPTS_EXCEEDED</code></td><td>وصل الحد الأقصى لمحاولات إثبات الدفع &mdash; الأدمن راجع وقرر الإلغاء</td></tr>
+<tr><td><code>SELLER_NO_RESPONSE</code></td><td>البائع ما استجاب &mdash; تم التصعيد، الأدمن قرر الإلغاء</td></tr>
+<tr><td><code>SELLER_SUSPENDED</code></td><td>البائع أوقفته إدارة المنصة &mdash; الطلبات قبل الدفع تُلغى تلقائيا</td></tr>
+</table>
+
+<h3>مهلة استجابة البائع (لكل خطوة)</h3>
+<p>كل خطوة يحتاج البائع يتصرف فيها عندها مهلة استجابة:</p>
+<table>
+<tr><th style="width:25%">الخطوة</th><th style="width:35%">الانتقال</th><th style="width:40%">المطلوب من البائع</th></tr>
+<tr><td>مراجعة الطلب</td><td>SUBMITTED → مراجعة</td><td>فتح ومراجعة الطلب</td></tr>
+<tr><td>تأكيد الدفع</td><td>PAYMENT_SUBMITTED → تأكيد/رفض</td><td>فحص إثبات الدفع</td></tr>
+<tr><td>بدء التجهيز</td><td>PAYMENT_CONFIRMED → READY</td><td>الضغط على "بدء التجهيز"</td></tr>
+<tr><td>شحن الطلب</td><td>READY → SHIPPED</td><td>الشحن وتقديم التتبع/التاريخ</td></tr>
+</table>
+
+<h4>طبقتين:</h4>
+<ul>
+<li><strong>مهلة البائع</strong> (<code>seller_response_hours</code>): وعد البائع. التجاوز ← الترتيب ينزل</li>
+<li><strong>حد السوبر أدمن</strong> (<code>max_seller_response_days</code> S11): سقف صلب. التجاوز ← تصعيد + ضربة نحو S6</li>
+</ul>
+
+<h4>السلوك:</h4>
+<ul>
+<li>البائع يستجيب خلال مهلته ← الترتيب يرتفع</li>
+<li>البائع يتجاوز مهلته لكن ضمن حد السوبر أدمن ← الترتيب ينزل، بدون تصعيد</li>
+<li>تذكير عند 75% من حد السوبر أدمن</li>
+<li>البائع يتجاوز حد السوبر أدمن ← تصعيد + ضربة واحدة نحو S6</li>
+<li>وصل عتبة S6 (مثلا 3 ضربات) ← إدارة المنصة تحقق مع البائع</li>
+</ul>
+
+<h3>تعريف التصعيد</h3>
+<p>لما يتم تفعيل تصعيد (تجاوز S11، مهلة التنفيذ، عتبة S6):</p>
+<ul>
+<li><strong>تذكرة دعم تُنشأ تلقائيا</strong> وتُعيّن لأدمن المنصة (أقصر قائمة انتظار)</li>
+<li>الأدمن يشوف: اسم البائع، رقم الطلب، أي خطوة متعلقة، كم متأخر، عدد ضربات البائع</li>
+<li><strong>إجراءات الأدمن:</strong>
+  <ul>
+  <li>التواصل مع البائع (يطلب رد)</li>
+  <li>تمديد المهلة (مع تسجيل السبب)</li>
+  <li>فرض استرداد (حالات ما بعد الدفع)</li>
+  <li>تعليق البائع (مخالفات متكررة)</li>
+  </ul>
+</li>
+<li>المشتري يُبلّغ: "فريقنا يراجع طلبك وسيحدثك قريبا"</li>
+<li>التصعيد يُسجّل: <code>order_id</code>، <code>escalation_reason</code>، <code>assigned_admin</code>، <code>timestamp</code></li>
+</ul>
+
+<h3>مهلة التنفيذ (شبكة أمان)</h3>
+<ul>
+<li>الوقت الإجمالي من PAYMENT_CONFIRMED إلى SHIPPED</li>
+<li>البائع يحدد <code>fulfillment_days</code> (1 إلى سقف S12، مثلا 14 يوم)</li>
+<li>سقف السوبر أدمن S12 <code>max_fulfillment_days</code> (افتراضي 30 يوم)</li>
+<li>لو انتهت ← الطلب يُصعّد لإدارة المنصة (<strong>ما يُلغى تلقائيا</strong> &mdash; فيه فلوس)</li>
+<li>إدارة المنصة تقرر: تمديد المهلة، استرداد إجباري، أو إيقاف البائع</li>
+<li>تذكيرات للبائع عند 50% و 75% من <code>fulfillment_days</code></li>
+</ul>
+
+<h3>حجز المخزون <span class="decided-tag">تم الاعتماد</span></h3>
+<p><strong>القرار: حجز عند الـ Checkout، تحرير عند الحالات النهائية.</strong></p>
+
+<div class="flow">Checkout → DRAFT
+  → المخزون محجوز (المتاح ينقص)
+  → approval_timeout_hours يبدأ
+
+  البائع ما راجعش → انتهاء تلقائي (EXPIRED) → المخزون يتحرر ✅
+  البائع رفض الكل → REJECTED → المخزون يتحرر ✅
+
+  البائع وافق → AWAITING_PAYMENT
+  → المخزون لا يزال محجوز
+  → payment_window_hours يبدأ
+
+  المشتري ما دفعش → EXPIRED → المخزون يتحرر ✅
+  المشتري دفع → PAYMENT_CONFIRMED → المخزون يصير "مباع" ✅
+
+  قبول جزئي → الكمية المحجوزة تتعدل للبنود الموافق عليها فقط
+  → البنود المرفوضة تتحرر فورا
+  → المشتري ما رد → إلغاء تلقائي → المخزون يتحرر ✅
+  → البائع يسحب بند أثناء AWAITING_BUYER_DECISION → مخزون البند المسحوب يتحرر فورا ✅
+  → البائع يسحب كل البنود → REJECTED → كل المخزون يتحرر ✅</div>
+
+<h4>فئات المخزون (لوحة البائع):</h4>
+<table>
+<tr><th style="width:25%">الفئة</th><th style="width:75%">المعنى</th></tr>
+<tr><td><strong>الإجمالي</strong></td><td>المخزون الفعلي في المستودع</td></tr>
+<tr><td><strong>محجوز</strong></td><td>مقفل بطلبات في حالة DRAFT إلى PAYMENT_SUBMITTED (بما في ذلك دورة PAYMENT_REJECTED)</td></tr>
+<tr><td><strong>مباع</strong></td><td>طلبات في حالة PAYMENT_CONFIRMED إلى SHIPPED</td></tr>
+<tr><td><strong>متاح</strong></td><td>الإجمالي - محجوز - مباع (اللي المشترين الجدد يقدرون يطلبونه)</td></tr>
+</table>
+
+<h4>شرط 1: حدود قصوى منطقية (منع قفل طويل)</h4>
+<ul>
+<li><code>approval_timeout_hours</code> ما يتجاوز S18 <code>max_approval_timeout_hours</code> (افتراضي 72 ساعة). حارس SLA عند S11 (48 ساعة) يشتغل أبكر</li>
+<li><code>payment_window_hours</code> ما يتجاوز S13 <code>max_payment_window_hours</code> (افتراضي 48 ساعة)</li>
+<li>أقصى قفل (مسار الموافقة المباشرة) = حد الموافقة + (حد الدفع × المحاولات) = 72 + (48 × 3) = <strong>9 أيام</strong>. أسوأ حالة (S7=5) = 72 + (48 × 5) = <strong>13 يوم</strong></li>
+<li>أقصى قفل (مسار الموافقة الجزئية) = حد الموافقة + حد قرار المشتري + (حد الدفع × المحاولات) = 72 + 72 + (48 × 3) = <strong>12 يوم</strong>. أسوأ حالة (S7=5) = 72 + 72 + (48 × 5) = <strong>16 يوم</strong></li>
+<li>البائع يتحكم &mdash; مخزون عالي الطلب ← مهل قصيرة</li>
+</ul>
+
+<h4>شرط 2: تحرير تلقائي (Background Job)</h4>
+<ul>
+<li>وظيفة نظامية تشتغل كل <strong>5 دقائق</strong> تفحص كل الحجوزات</li>
+<li>أي طلب تجاوز مهلته ← إلغاء/انتهاء تلقائي ← المخزون يتحرر فورا</li>
+<li><strong>ما يعتمد أبدا</strong> على فعل المستخدم لتحرير المخزون</li>
+<li>سجل تدقيق لكل تحرير: <code>order_id</code>, <code>quantity_released</code>, <code>reason</code>, <code>timestamp</code></li>
+</ul>
+
+<h4>حماية من الإغراق (منع إساءة الاستخدام)</h4>
+<ul>
+<li><strong>حد:</strong> أقصى طلبات مفتوحة لكل مشتري لكل بائع (<code>max_open_orders_per_buyer_per_seller</code>, S14, افتراضي 5)</li>
+<li>يمنع المشتري من إنشاء طلبات كثيرة لقفل مخزون البائع عمدا</li>
+<li>مفتوح = أي حالة غير نهائية (DRAFT إلى SHIPPED)</li>
+<li>المشتري يتجاوز الحد ← يُمنع من الـ Checkout لهذا البائع: "عندك X طلبات مفتوحة مع هذا البائع. أكمل أو ألغِ الطلبات الحالية أولا."</li>
+<li>تجار موثقين فقط (الحسابات غير الموثقة تحصل حدود أقل أو تُمنع من الطلبات الكبيرة)</li>
+</ul>
+
+<h3>سياسة عدم الدفع (حماية من إساءة المشتري) <span class="decided-tag">تم الاعتماد</span></h3>
+<p>المشترين اللي يتكرر منهم عدم الدفع بعد الموافقة يضيعون وقت البائع ويقفلون المخزون.</p>
+
+<table>
+<tr><th style="width:20%">المستوى</th><th style="width:35%">المحفز</th><th style="width:45%">الإجراء</th></tr>
+<tr><td>تحذير ناعم</td><td>3 طلبات منتهية/ملغية من المشتري خلال 30 يوم</td><td>إشعار تحذير + تقليل <code>payment_window_hours</code> لـ 50% من إعداد البائع لهذا المشتري</td></tr>
+<tr><td>تقييد صارم</td><td>5 طلبات منتهية/ملغية من المشتري خلال 30 يوم</td><td>حالة المشتري = <code>RESTRICTED</code>. يُمنع من الـ Checkout حتى إدارة المنصة تراجع. البائع يُبلّغ</td></tr>
+</table>
+
+<ul>
+<li>العداد <strong>شامل (global)</strong> &mdash; يحسب عبر كل البائعين، مش لكل بائع. مشتري يلغي على 3 بائعين مختلفين في 30 يوم يوصل العتبة اللينة. الهدف: القبض على عدم الدفع المتكرر عبر المنصة</li>
+<li>العداد يتتبع الطلبات اللي وصلت APPROVED أو أبعد لكن انتهت بـ EXPIRED أو إلغاء المشتري</li>
+<li><strong>مستثنى:</strong> <code>PAYMENT_MAX_ATTEMPTS_EXCEEDED</code> لا يُحتسب &mdash; المشتري حاول يدفع (الأدمن يتعامل كتصعيد، مش عدم دفع)</li>
+<li>العداد ينعدم بعد 30 يوم من السلوك النظيف</li>
+<li>إدارة المنصة تقدر ترفع التقييد يدويا</li>
+<li>السوبر أدمن يتحكم بالعتبات: S15 (افتراضي 3)، S16 (افتراضي 5)، S17 (افتراضي 30 يوم)</li>
+</ul>
+
+<h3>النزاعات (كيان منفصل &mdash; ليست حالة طلب)</h3>
+<ul>
+<li>المشتري يقدر يفتح <strong>نزاع</strong> خلال فترة DELIVERED (قبل الإكمال التلقائي) أو بعد COMPLETED</li>
+<li>النزاعات <strong>كيان منفصل</strong> بدورة حياة خاصة، مربوط بالطلب عبر <code>order_id</code></li>
+<li>نفس نمط الاستفسار/التسعير &mdash; يحافظ على بساطة حالات الطلب</li>
+<li>الطلب يبقى DELIVERED أو COMPLETED؛ النزاع يعيش في جدوله الخاص</li>
+<li>تفاصيل دورة حياة النزاع ← راجع <strong>A5 (الحالات الحافة)</strong></li>
+</ul>
+
+<h3>إيقاف البائع &mdash; التأثير على الطلبات النشطة <span class="decided-tag">تم الاعتماد</span></h3>
+<p>لما إدارة المنصة توقف بائع، كل طلباته النشطة تتأثر حسب هل فيه فلوس اتحولت أو لا:</p>
+
+<h4>طلبات قبل الدفع (إلغاء تلقائي فوري):</h4>
+<table>
+<tr><th style="width:30%">حالة الطلب</th><th style="width:70%">الإجراء</th></tr>
+<tr><td>DRAFT</td><td>إلغاء تلقائي، المخزون يتحرر، المشتري يُبلّغ</td></tr>
+<tr><td>SUBMITTED</td><td>إلغاء تلقائي، المخزون يتحرر، المشتري يُبلّغ</td></tr>
+<tr><td>UNDER_REVIEW</td><td>إلغاء تلقائي، المخزون يتحرر، المشتري يُبلّغ</td></tr>
+<tr><td>AWAITING_BUYER_DECISION</td><td>إلغاء تلقائي، المخزون يتحرر، المشتري يُبلّغ</td></tr>
+<tr><td>APPROVED</td><td>إلغاء تلقائي، المخزون يتحرر، المشتري يُبلّغ</td></tr>
+<tr><td>AWAITING_PAYMENT</td><td>إلغاء تلقائي، المخزون يتحرر، المشتري يُبلّغ + تحذير: "لا تحوّل فلوس"</td></tr>
+</table>
+
+<h4>فلوس في الطريق (تجميد &mdash; الإدارة تتولى):</h4>
+<table>
+<tr><th style="width:30%">حالة الطلب</th><th style="width:70%">الإجراء</th></tr>
+<tr><td>PAYMENT_SUBMITTED</td><td>تجميد الطلب. المشتري قد يكون حوّل. إدارة المنصة تتولى يدويا</td></tr>
+</table>
+
+<h4>طلبات بعد الدفع (تجميد &mdash; الإدارة تتولى):</h4>
+<table>
+<tr><th style="width:30%">حالة الطلب</th><th style="width:70%">الإجراء</th></tr>
+<tr><td>PAYMENT_CONFIRMED</td><td>تجميد الطلب. الإدارة تتولى: استرداد إجباري أو نقل التنفيذ</td></tr>
+<tr><td>READY</td><td>تجميد الطلب. الإدارة تتولى</td></tr>
+</table>
+
+<h4>اتشحن أصلا (لا تلمسه):</h4>
+<table>
+<tr><th style="width:30%">حالة الطلب</th><th style="width:70%">الإجراء</th></tr>
+<tr><td>SHIPPED</td><td>الطلب يكمل &mdash; في الطريق أصلا. المشتري يستلم. الإدارة تراقب</td></tr>
+</table>
+
+<p><strong>كود سبب الإلغاء:</strong> <code>SELLER_SUSPENDED</code></p>
+
+<div class="note">
+<strong>إشعارات المشتري:</strong><br>
+الطلبات الملغية: "طلبك #X تم إلغاؤه لأن البائع لم يعد نشط على المنصة. تواصل مع الدعم للمساعدة."<br>
+الطلبات المجمدة: "طلبك #X معلق مؤقتا. فريقنا يراجعه وسيتواصل معك قريبا."<br><br>
+<strong>المبدأ:</strong> لحظة ما الفلوس تتحول، القرارات التلقائية تتوقف والبشر يتولون.
+</div>
+
+<h3>ما تم حذفه من النسخة السابقة</h3>
+<ul>
+<li><span class="removed">NEGOTIATION</span> &mdash; انتقل لنظام الاستفسار/التسعير المنفصل (A1.4)</li>
+<li>التفاوض لم يعد موجود على مستوى الطلب</li>
+</ul>
+</div>
+
+<!-- ==================== A1.3 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A1.3 &mdash; حالات بنود الطلب (Line Items)</h2>
+<p>كل بند داخل الطلب يتتبع حالة <strong>الموافقة</strong>:</p>
+
+<table>
+<tr><th style="width:30%">الحالة</th><th style="width:70%">المعنى</th></tr>
+<tr><td>AUTO_APPROVED</td><td>النظام وافق تلقائيا (لا يحتاج مراجعة يدوية)</td></tr>
+<tr><td>PENDING_REVIEW</td><td>بانتظار مراجعة البائع اليدوية</td></tr>
+<tr><td>APPROVED</td><td>البائع وافق يدويا</td></tr>
+<tr><td>REJECTED</td><td>مرفوض من البائع (السبب مطلوب)</td></tr>
+</table>
+
+<h3>تتبع مصدر السعر</h3>
+<table>
+<tr><th style="width:25%">الحقل</th><th style="width:25%">القيمة</th><th style="width:50%">المعنى</th></tr>
+<tr><td><code>price_source</code></td><td><code>LISTED</code></td><td>السعر المعلن/المنشور للمنتج</td></tr>
+<tr><td><code>price_source</code></td><td><code>NEGOTIATED</code></td><td>سعر من عرض سعر معتمد (Quotation)</td></tr>
+<tr><td><code>quotation_id</code></td><td>(رقم أو فارغ)</td><td>رابط لسجل عرض السعر (إذا كان متفاوض عليه)</td></tr>
+</table>
+
+<h3>منطق الموافقة التلقائية (لكل بند، يُقيّم عند الـ Checkout)</h3>
+<div class="flow">IF product.requires_approval = false
+  → AUTO_APPROVED
+
+ELSE IF product was negotiated AND seller.auto_approve_negotiated = true
+  → AUTO_APPROVED
+
+ELSE
+  → PENDING_REVIEW (البائع لازم يوافق أو يرفض يدويا)</div>
+
+<h3>ما تم حذفه من النسخة السابقة</h3>
+<ul>
+<li><span class="removed">COUNTERED</span> &mdash; انتقل لنظام الاستفسار/التسعير</li>
+<li><span class="removed">ACCEPTED_BY_BUYER</span> &mdash; انتقل لنظام الاستفسار/التسعير</li>
+<li><span class="removed">PENDING</span> &mdash; استُبدل بـ PENDING_REVIEW الأكثر وضوحا</li>
+<li><span class="removed">EXPIRED</span> &mdash; البنود لا تنتهي مهلتها؛ الطلبات هي اللي تنتهي</li>
+</ul>
+
+<h3>أكواد أسباب رفض البنود (موحدة)</h3>
+<table>
+<tr><th style="width:30%">الكود</th><th style="width:70%">المعنى</th></tr>
+<tr><td><code>INSUFFICIENT_STOCK</code></td><td>المخزون غير كافي لتنفيذ هذا البند</td></tr>
+<tr><td><code>DISCONTINUED</code></td><td>المنتج توقف إنتاجه بعد إنشاء الطلب</td></tr>
+<tr><td><code>PRICING_ERROR</code></td><td>السعر المعلن كان خاطئ</td></tr>
+<tr><td><code>QUALITY_ISSUE</code></td><td>المنتج فيه مشاكل جودة، ما يقدر يشحن</td></tr>
+<tr><td><code>MOQ_NOT_MET</code></td><td>الكمية أقل من الحد الأدنى اللي يقدر البائع ينفذه</td></tr>
+<tr><td><code>OTHER</code></td><td>أخرى &mdash; نص حر إجباري</td></tr>
+</table>
+
+<h3>حقول البند للتدقيق</h3>
+<p>كل بند يحفظ البيانات التالية للتتبع الكامل:</p>
+<table>
+<tr><th style="width:25%">الحقل</th><th style="width:15%">النوع</th><th style="width:60%">الغرض</th></tr>
+<tr><td><code>line_state</code></td><td>enum</td><td>AUTO_APPROVED, PENDING_REVIEW, APPROVED, REJECTED</td></tr>
+<tr><td><code>price_source</code></td><td>enum</td><td>LISTED أو NEGOTIATED</td></tr>
+<tr><td><code>quotation_id</code></td><td>رقم أو فارغ</td><td>رابط لسجل عرض السعر (لو متفاوض)</td></tr>
+<tr><td><code>locked_price</code></td><td>رقم عشري</td><td>سعر الوحدة المقفل عند الـ Checkout</td></tr>
+<tr><td><code>locked_quantity</code></td><td>رقم</td><td>الكمية عند الـ Checkout</td></tr>
+<tr><td><code>line_total</code></td><td>رقم عشري</td><td>locked_price × locked_quantity</td></tr>
+<tr><td><code>rejection_reason_code</code></td><td>enum أو فارغ</td><td>كود السبب الموحد (لو مرفوض)</td></tr>
+<tr><td><code>rejection_reason_text</code></td><td>نص أو فارغ</td><td>نص حر (لو مرفوض أو OTHER)</td></tr>
+<tr><td><code>previous_line_state</code></td><td>enum أو فارغ</td><td>الحالة قبل الرفض (AUTO_APPROVED، APPROVED، أو PENDING_REVIEW). يستخدمه محرك الثقة: سحب AUTO_APPROVED = أسوأ عقوبة، رفض PENDING_REVIEW = عادي</td></tr>
+<tr><td><code>reviewed_by</code></td><td>user_id أو SYSTEM</td><td>من وافق/رفض</td></tr>
+<tr><td><code>reviewed_at</code></td><td>timestamp أو فارغ</td><td>متى حصلت الموافقة/الرفض</td></tr>
+</table>
+
+<h3>حالات البنود عند الحالة النهائية للطلب</h3>
+<p>لما الطلب يوصل حالة نهائية (EXPIRED, CANCELLED, REJECTED)، البنود <strong>تبقى بحالتها الحالية &mdash; مجمدة في الوقت</strong>:</p>
+<ul>
+<li>الطلب EXPIRED ← البند كان PENDING_REVIEW ← يبقى PENDING_REVIEW</li>
+<li>الطلب CANCELLED ← البند كان AUTO_APPROVED ← يبقى AUTO_APPROVED</li>
+<li>ما نحتاج حالات بنود جديدة. <strong>حالة الطلب</strong> تحكي القصة الكاملة؛ حالات البنود تبيّن وين وصل كل بند للتدقيق</li>
+</ul>
+
+<div class="note">
+<strong>قواعد:</strong> حالات البنود تتعلق <strong>بالموافقة على الطلب</strong> وليس التفاوض (التفاوض قبل السلة). البنود المرفوضة تبقى في الطلب للتدقيق. السعر مقفل عند الـ Checkout. عند الحالة النهائية للطلب، البنود تتجمد &mdash; بدون تغيير حالة.
+</div>
+</div>
+
+<!-- ==================== A1.4 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> <span class="new-tag">جديد</span> A1.4 &mdash; نظام الاستفسار والتسعير (Inquiry &amp; Quotation)</h2>
+
+<h3>نظرة عامة</h3>
+<p>التفاوض يحصل <strong>قبل السلة</strong>، كنظام <strong>منفصل</strong> عن دورة حياة الطلب.</p>
+<p>المنتجات اللي عندها <code>negotiation_enabled = true</code> تعرض زر <strong>"تفاوض على السعر"</strong> في صفحة المنتج (يظهر فقط لما الكمية >= <code>negotiation_min_quantity</code>). أثناء فترة الانتظار، الزر <strong>معطّل</strong> مع تلميح: "التفاوض متاح مرة ثانية بعد X يوم". بعد انتهاء الفترة، الزر يتفعّل تلقائيا.</p>
+
+<h3>ليش منفصل عن الطلب؟</h3>
+<table>
+<tr><th style="width:50%">المشكلة لو التفاوض داخل الطلب</th><th style="width:50%">الحل</th></tr>
+<tr><td>المشتري لازم ينشئ طلب بس عشان يتفاوض (صداع)</td><td>ما يحتاج طلب &mdash; مجرد محادثة</td></tr>
+<tr><td>المشتري يقدر "يلعب" بدون التزام</td><td>الاستفسار يعرض نية حقيقية</td></tr>
+<tr><td>دورة حياة الطلب تصير معقدة (16+ حالة)</td><td>الطلب بسيط؛ التفاوض له دورة حياته</td></tr>
+<tr><td>السعر مش معروف عند الـ Checkout</td><td>السلة دائما فيها أسعار نهائية</td></tr>
+</table>
+
+<h3>تدفق التفاوض</h3>
+<div class="flow">1. المشتري يشوف منتج فيه تفاوض مفعل
+   (الزر يظهر لو الكمية >= negotiation_min_quantity)
+       ↓
+2. المشتري يرسل استفسار INQUIRY
+   (الكمية المطلوبة + سعر مقترح اختياري)
+       ↓
+3. البائع يرد بعرض سعر QUOTATION
+   (سعره لهذي الكمية)
+       ↓
+4. المشتري والبائع يتبادلون العروض (جولات ذهاب وإياب)
+   (حتى max_negotiation_rounds أو negotiation_turn_timeout_hours لكل دور أو negotiation_timeout_hours إجمالي — الأول)
+       ↓
+   ┌─ AGREED → عرض سعر فعال لمدة quotation_valid_days
+   │           → المشتري يضيف للسلة بالسعر المتفاوض عليه
+   │           → الكمية مقفلة على الكمية المتفاوض عليها
+   │
+   ├─ EXPIRED → الجولات خلصت أو المهلة انتهت
+   │           → المشتري يقدر يبدأ تفاوض جديد (بعد فترة الانتظار)
+   │
+   └─ CANCELLED → أحد الأطراف ألغى التفاوض
+                → المشتري يقدر يبدأ تفاوض جديد (بعد فترة الانتظار)</div>
+
+<h3>حالات التفاوض</h3>
+<table>
+<tr><th style="width:25%">الحالة</th><th style="width:75%">المعنى</th></tr>
+<tr><td>OPEN</td><td>التفاوض جاري &mdash; العروض رايحة جاية</td></tr>
+<tr><td>AGREED</td><td>الطرفين اتفقوا على السعر والكمية</td></tr>
+<tr><td>EXPIRED</td><td>المهلة الزمنية أو عدد الجولات انتهى بدون اتفاق</td></tr>
+<tr><td>CANCELLED</td><td>أحد الأطراف ألغى التفاوض صراحة أثناء OPEN فقط</td></tr>
+</table>
+<p><s>REJECTED</s> &mdash; تم حذفها. مكررة مع CANCELLED. التفاوض هو مجرد عروض رايحة جاية؛ ما في حركة "رفض" &mdash; إما تعرض عرض مقابل، أو توافق، أو تنسحب.</p>
+
+<h3>حالات عرض السعر (بعد AGREED)</h3>
+<table>
+<tr><th style="width:25%">الحالة</th><th style="width:75%">المعنى</th></tr>
+<tr><td>ACTIVE</td><td>السعر المتفق عليه صالح، المشتري يقدر يضيفه للسلة</td></tr>
+<tr><td>EXPIRED</td><td>مدة <code>quotation_valid_days</code> انتهت، لازم يتفاوض من جديد</td></tr>
+<tr><td>USED</td><td>المشتري أضافه للسلة وعمل Checkout &mdash; مربوط ببند الطلب</td></tr>
+</table>
+
+<h3>إعادة استخدام عرض السعر بعد فشل الطلب</h3>
+<p>لما طلب فيه بند متفاوض يوصل حالة نهائية فاشلة، عرض السعر <strong>يرجع ACTIVE</strong> مع مؤقت صلاحية جديد بالكامل:</p>
+<table>
+<tr><th style="width:35%">نتيجة الطلب</th><th style="width:65%">إجراء عرض السعر</th></tr>
+<tr><td>COMPLETED</td><td>يبقى USED (خلاص انتهى)</td></tr>
+<tr><td>REJECTED من البائع</td><td>يرجع <strong>ACTIVE</strong> &mdash; مؤقت <code>quotation_valid_days</code> جديد بالكامل</td></tr>
+<tr><td>CANCELLED (مشتري أو بائع أو نظام)</td><td>يرجع <strong>ACTIVE</strong> &mdash; مؤقت <code>quotation_valid_days</code> جديد بالكامل</td></tr>
+<tr><td>EXPIRED (مهلة الدفع)</td><td>يرجع <strong>ACTIVE</strong> &mdash; مؤقت <code>quotation_valid_days</code> جديد بالكامل</td></tr>
+</table>
+
+<p><strong>القواعد:</strong></p>
+<ul>
+<li>عرض السعر يرجع ACTIVE = المشتري يقدر يضيفه للسلة ويعمل Checkout مرة ثانية</li>
+<li>مؤقت الصلاحية <strong>يُعاد بالكامل</strong> (مدة <code>quotation_valid_days</code> كاملة من لحظة الإرجاع)</li>
+<li>بند الطلب يحتفظ بـ <code>quotation_id</code> كمرجع تاريخي (سجل تدقيق: "هذا الطلب استخدم عرض سعر #123")</li>
+<li>عرض السعر نفسه حر &mdash; لم يعد مرتبطا بالطلب الفاشل</li>
+<li>لو المشتري يبي، يقدر يعيد الـ Checkout فورا بنفس عرض السعر</li>
+</ul>
+
+<h3>إرجاع عرض السعر عند رفض البند (القبول الجزئي)</h3>
+<p>أعلاه يغطي فشل <strong>الطلب ككل</strong>. لكن لما <strong>الطلب ينجح جزئيا</strong> وبس <strong>بند</strong> متفاوض يُرفض:</p>
+<ul>
+<li>البائع يرفض بند فيه <code>quotation_id</code> ← عرض السعر يرجع <strong>ACTIVE</strong> فورا (مؤقت <code>quotation_valid_days</code> جديد)</li>
+<li>الطلب يكمل مع البنود الموافق عليها &mdash; عرض السعر يتحرر من هذا الطلب</li>
+<li>المشتري يتبلّغ: "عرض السعر الخاص بك لـ [المنتج] بسعر [السعر] لا يزال صالح لمدة X يوم"</li>
+<li>بند الطلب يحتفظ بـ <code>quotation_id</code> كمرجع تدقيق (البند رُفض، لكن الرابط يوضح ما تم محاولته)</li>
+</ul>
+<p><strong>ليش فورا؟</strong> المشتري ما استلم المنتج. البائع سبق ووافق على السعر. الانتظار حتى اكتمال الطلب يؤخر المشتري بدون داعي من إعادة الطلب.</p>
+
+<h3>تتبع الدور (<code>waiting_for</code>)</h3>
+<p>كل تفاوض OPEN يتتبع دور مين يرد:</p>
+<table>
+<tr><th style="width:20%">الحقل</th><th style="width:30%">القيمة</th><th style="width:50%">يتعيّن عندما</th></tr>
+<tr><td><code>waiting_for</code></td><td><code>SELLER</code></td><td>المشتري أرسل استفسار أو عرض مقابل</td></tr>
+<tr><td><code>waiting_for</code></td><td><code>BUYER</code></td><td>البائع أرسل عرض سعر أو عرض مقابل</td></tr>
+</table>
+
+<p><strong>مهلة لكل دور:</strong></p>
+<ul>
+<li>كل رد <strong>يعيد تعيين</strong> مؤقت الدور و<strong>يقلب</strong> <code>waiting_for</code></li>
+<li><code>negotiation_turn_timeout_hours</code> = كم ساعة لكل طرف للرد (البائع يحدد، مثلا 24 ساعة)</li>
+<li>تذكير يُرسل للطرف المنتظر عند <strong>75%</strong> من مهلة الدور</li>
+<li>مهلة الدور انتهت → EXPIRED، <code>expired_reason</code> = <code>SELLER_NO_RESPONSE</code> أو <code>BUYER_NO_RESPONSE</code></li>
+</ul>
+
+<p><strong>مؤقتين (الأول ينتهي يقتل التفاوض):</strong></p>
+<table>
+<tr><th style="width:30%">المؤقت</th><th style="width:40%">الغرض</th><th style="width:30%">النطاق</th></tr>
+<tr><td><code>negotiation_turn_timeout_hours</code></td><td>لكل دور &mdash; مهلة رد كل طرف</td><td>يُعاد تعيينه كل دور</td></tr>
+<tr><td><code>negotiation_timeout_hours</code></td><td>سقف إجمالي &mdash; أقصى مدة للتفاوض كاملا</td><td>لا يُعاد تعيينه أبدا</td></tr>
+</table>
+
+<p><strong>مثال &mdash; تفاوض 3 أدوار (مهلة الدور = 24 ساعة، المهلة الإجمالية = 72 ساعة):</strong></p>
+<div class="flow">الدور 1: المشتري يرسل استفسار → waiting_for = SELLER، مؤقت = 24 ساعة
+         تذكير عند 18 ساعة للبائع
+         البائع يرد عند ساعة 20 → waiting_for = BUYER، المؤقت يُعاد = 24 ساعة
+
+الدور 2: تذكير عند 18 ساعة للمشتري
+         المشتري يرد عند ساعة 10 → waiting_for = SELLER، المؤقت يُعاد = 24 ساعة
+
+الدور 3: تذكير عند 18 ساعة للبائع
+         البائع ما يرد → ساعة 24 → EXPIRED (SELLER_NO_RESPONSE)</div>
+
+<p><strong>ماذا يتيح:</strong></p>
+<ul>
+<li>تذكيرات موجهة للشخص الصحيح كل دور</li>
+<li>لوم عادل &mdash; فقط الطرف اللي ما رد يتأثر</li>
+<li>تتبع سرعة رد البائع في التفاوض (يؤثر على الثقة)</li>
+<li>لوحة تحكم: "3 تفاوضات تنتظر ردك"</li>
+</ul>
+
+<h3>سجل التفاوض</h3>
+<ul>
+<li>كل عرض يُحفظ كـ <strong>جولة</strong> في جدول <code>negotiation_offers</code></li>
+<li>كل جولة تتضمن: <code>round_number</code>, <code>proposed_by</code>, <code>proposed_price</code>, <code>proposed_quantity</code>, <code>timestamp</code>, <code>status</code></li>
+<li>إعادة عرض كامل التفاوض متاحة في أي وقت</li>
+<li>عرض السعر مربوط ببند الطلب عبر <code>quotation_id</code></li>
+</ul>
+
+<h3>تفاوضات متعددة</h3>
+<ul>
+<li>نفس المشتري <strong>يقدر</strong> يكون عنده تفاوضات متعددة لنفس المنتج (أو أنواع مختلفة) مع نفس البائع</li>
+<li>كل تفاوض مستقل بعرض سعر خاص</li>
+<li>الحد يُتحكم فيه على مستويين:
+  <ul>
+  <li><strong>السوبر أدمن</strong> يحدد السقف (مثلا 10)</li>
+  <li><strong>البائع</strong> يختار حده من 1 إلى السقف (مثلا 3)</li>
+  </ul>
+</li>
+<li>النطاق: لكل <strong>نوع/فاريانت</strong> من المنتج، مش بس المنتج</li>
+</ul>
+
+<h3>قواعد عرض السعر في السلة</h3>
+<ul>
+<li>عنصر السلة مربوط بـ <code>quotation_id</code></li>
+<li><strong>الكمية مقفلة</strong> على الكمية المتفاوض عليها &mdash; تغيير الكمية = إعادة تفاوض</li>
+<li>لو عرض السعر انتهى وهو في السلة ← يظهر <strong>"انتهت صلاحية السعر، تفاوض مجددا أو احذف"</strong></li>
+<li>المشتري يقدر يعمل Checkout للعناصر الجاهزة فقط؛ العناصر اللي تفاوضها معلق تبقى في السلة (مع تحذير)</li>
+<li>لما التفاوض يخلص بعدين ← المشتري يعمل Checkout ← <strong>طلب جديد</strong></li>
+</ul>
+
+<h3>فترة الانتظار بعد فشل التفاوض</h3>
+<ul>
+<li>بعد تفاوض فاشل (EXPIRED أو CANCELLED) ← المشتري <strong>ما يقدر</strong> يعيد التفاوض على نفس <strong>متغير المنتج</strong> مع نفس البائع لمدة <code>negotiation_cooldown_days</code></li>
+<li>التحكم على مستويين:
+  <ul>
+  <li><strong>السوبر أدمن</strong> يحدد الحد الأدنى (مثلا يوم واحد)</li>
+  <li><strong>البائع</strong> يختار من هذا الحد فأعلى (مثلا 3 أيام)</li>
+  </ul>
+</li>
+<li>بعد انتهاء فترة الانتظار ← المشتري يقدر يبدأ تفاوض جديد</li>
+<li>الهدف: فرض تفاوض جاد، منع السبام، إيجابي للبائع</li>
+</ul>
+
+<h3>تعليق البائع &mdash; التأثير على التفاوضات وعروض الأسعار</h3>
+<p>لما أدمن المنصة يعلّق بائع، التفاوضات وعروض الأسعار النشطة تتأثر:</p>
+<table>
+<tr><th style="width:20%">الكيان</th><th style="width:20%">الحالة</th><th style="width:60%">الإجراء</th></tr>
+<tr><td>تفاوض</td><td>OPEN</td><td>إلغاء تلقائي (<code>SELLER_SUSPENDED</code>). المشتري يتبلّغ. <strong>بدون فترة انتظار</strong> للمشتري</td></tr>
+<tr><td>عرض سعر</td><td>ACTIVE</td><td>انتهاء تلقائي. المشتري يتبلّغ: "عرض السعر لم يعد صالحا &mdash; البائع غير نشط"</td></tr>
+<tr><td>عرض سعر</td><td>في السلة</td><td>عنصر السلة يُعلّم <strong>"غير متوفر &mdash; البائع معلّق"</strong>. محظور من الـ Checkout</td></tr>
+</table>
+
+<p><strong>القواعد:</strong></p>
+<ul>
+<li>المشتري <strong>ما يتحمل فترة انتظار</strong> للإلغاءات بسبب التعليق &mdash; مش غلطته</li>
+<li>المشتري <strong>ما يتحمل علامة ثقة</strong> &mdash; التعليق إجراء منصة مش سلوك مشتري</li>
+<li>لو البائع رجع بعدين، المشتري يقدر يبدأ تفاوض جديد فورا (بدون انتظار)</li>
+</ul>
+
+<h3>إلغاء تفعيل المنتج &mdash; التأثير على التفاوضات وعروض الأسعار</h3>
+<p>لما البائع يلغي تفعيل (أو يحذف) منتج عنده تفاوضات أو عروض أسعار نشطة:</p>
+<table>
+<tr><th style="width:20%">الكيان</th><th style="width:20%">الحالة</th><th style="width:60%">الإجراء</th></tr>
+<tr><td>تفاوض</td><td>OPEN</td><td>إلغاء تلقائي (<code>PRODUCT_DEACTIVATED</code>). المشتري يتبلّغ. <strong>بدون فترة انتظار</strong> للمشتري</td></tr>
+<tr><td>عرض سعر</td><td>ACTIVE</td><td>انتهاء تلقائي. المشتري يتبلّغ: "المنتج لم يعد متوفرا &mdash; عرض السعر ملغي"</td></tr>
+<tr><td>عرض سعر</td><td>في السلة</td><td>عنصر السلة يُعلّم <strong>"غير متوفر &mdash; المنتج معطّل"</strong>. محظور من الـ Checkout</td></tr>
+</table>
+
+<p><strong>القواعد:</strong></p>
+<ul>
+<li>المشتري <strong>ما يتحمل فترة انتظار</strong> &mdash; مش غلطته</li>
+<li>المشتري <strong>ما يتحمل علامة ثقة</strong> &mdash; إلغاء التفعيل إجراء البائع</li>
+<li>لو البائع أعاد تفعيل المنتج بعدين، المشتري يقدر يبدأ تفاوض جديد فورا (بدون انتظار)</li>
+<li>نفس المنطق ينطبق على: حذف المنتج، نفاد المخزون (رسالة مختلفة، نفس السلوك)</li>
+</ul>
+<p><strong>كود سبب إلغاء التفاوض:</strong> <code>PRODUCT_DEACTIVATED</code></p>
+
+<h3>البائع يعطّل التفاوض &mdash; التأثير على التفاوضات وعروض الأسعار النشطة</h3>
+<p>لما البائع يغيّر <code>negotiation_enabled</code> من <code>true</code> إلى <code>false</code> على منتج:</p>
+<table>
+<tr><th style="width:20%">الكيان</th><th style="width:20%">الحالة</th><th style="width:60%">الإجراء</th></tr>
+<tr><td>تفاوض</td><td>OPEN</td><td>إلغاء تلقائي (<code>NEGOTIATION_DISABLED</code>). المشتري يتبلّغ. <strong>بدون فترة انتظار</strong> للمشتري</td></tr>
+<tr><td>عرض سعر</td><td>ACTIVE</td><td><strong>يبقى نشط</strong> حتى انتهاء <code>quotation_valid_days</code> طبيعيا. البائع وافق على السعر &mdash; تعطيل التفاوض المستقبلي لا يلغي اتفاقات قائمة</td></tr>
+<tr><td>عرض سعر</td><td>في السلة</td><td><strong>يبقى صالح</strong>. المشتري يقدر يكمل الشراء بالسعر المتفق عليه حتى انتهاء عرض السعر</td></tr>
+</table>
+
+<p><strong>القواعد:</strong></p>
+<ul>
+<li>المشتري <strong>ما يتحمل فترة انتظار</strong> &mdash; مش غلطته</li>
+<li>المشتري <strong>ما يتحمل علامة ثقة</strong> &mdash; اختيار البائع يعطّل</li>
+<li>فقط التفاوضات <strong>المستقبلية</strong> تُحظر. الاتفاقات الحالية تُحترم</li>
+<li>لو البائع أعاد تفعيل <code>negotiation_enabled</code> بعدين، المشتري يقدر يبدأ تفاوض جديد فورا (بدون انتظار من هذا الحدث)</li>
+</ul>
+<p><strong>كود سبب إلغاء التفاوض:</strong> <code>NEGOTIATION_DISABLED</code></p>
+
+<h3>مبدأ التصميم</h3>
+<ul>
+<li>Multi-round <strong>مصمم من البداية</strong> في الكود</li>
+<li><strong>الإطلاق الأول:</strong> جولة واحدة فقط (المشتري يرسل استفسار، البائع يرد، المشتري يقبل/يرفض)</li>
+<li>لاحقا: تفعيل Multi-round بدون إعادة بناء</li>
+</ul>
+
+<h3>صلاحية التفاوض</h3>
+<ul>
+<li><strong>لا تقييد بالدور</strong> &mdash; أي شخص يرى المنتج يستطيع التفاوض</li>
+<li>الشرط الوحيد: طلب الحد الأدنى من الكمية (<code>negotiation_min_quantity</code>)</li>
+<li>يشمل: تاجر، عميل، مصنع &mdash; أي مشتري</li>
+</ul>
+</div>
+
+<!-- ==================== A1.5 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> <span class="new-tag">جديد</span> A1.5 &mdash; منطق الموافقة على الطلب</h2>
+
+<h3>تقييم كل بند عند الـ Checkout</h3>
+<table>
+<tr><th style="width:55%">الشرط</th><th style="width:45%">نتيجة البند</th></tr>
+<tr><td><code>product.requires_approval = false</code></td><td>AUTO_APPROVED</td></tr>
+<tr><td>المنتج متفاوض عليه + <code>seller.auto_approve_negotiated = true</code></td><td>AUTO_APPROVED</td></tr>
+<tr><td><code>product.requires_approval = true</code> (غير متفاوض، أو auto_approve مطفي)</td><td>PENDING_REVIEW</td></tr>
+</table>
+
+<h3>النتيجة على مستوى الطلب</h3>
+<table>
+<tr><th style="width:50%">نتائج البنود</th><th style="width:50%">حالة الطلب</th></tr>
+<tr><td>كل البنود AUTO_APPROVED</td><td>← APPROVED ← AWAITING_PAYMENT (يتخطى مراجعة البائع)</td></tr>
+<tr><td>أي بند PENDING_REVIEW</td><td>← SUBMITTED (البائع يراجع كل البنود)</td></tr>
+</table>
+
+<h3>مثال &mdash; 5 منتجات في طلب واحد لبائع:</h3>
+<table>
+<tr><th>البند</th><th>متفاوض؟</th><th>requires_approval</th><th>auto_approve_negotiated</th><th>النتيجة</th></tr>
+<tr><td>منتج 1</td><td>نعم، متفق</td><td>true</td><td>true</td><td>AUTO_APPROVED</td></tr>
+<tr><td>منتج 2</td><td>نعم، متفق</td><td>true</td><td>true</td><td>AUTO_APPROVED</td></tr>
+<tr><td>منتج 3</td><td>لا</td><td>false</td><td>&mdash;</td><td>AUTO_APPROVED</td></tr>
+<tr><td>منتج 4</td><td>لا</td><td>true</td><td>&mdash;</td><td><strong>PENDING_REVIEW</strong></td></tr>
+<tr><td>منتج 5</td><td>لا</td><td>true</td><td>&mdash;</td><td><strong>PENDING_REVIEW</strong></td></tr>
+</table>
+<p>← الطلب فيه بنود PENDING_REVIEW ← <strong>SUBMITTED</strong> للبائع<br>
+← البائع يشوف: 3 موافق عليها تلقائيا (مع شارة)، 2 تحتاج قراره<br>
+← البائع يوافق على منتج 4، يرفض منتج 5<br>
+← الطلب ← <strong>AWAITING_BUYER_DECISION</strong> (موافقة جزئية)<br>
+← المشتري يقبل جزئيا ← الطلب ← <strong>APPROVED</strong></p>
+
+<h3>شاشة مراجعة البائع</h3>
+<p>لما الطلب في حالة SUBMITTED/UNDER_REVIEW مع بنود مختلطة:</p>
+<ul>
+<li><strong>كل البنود مرئية</strong> &mdash; الموافق عليها تلقائيا والمعلقة</li>
+<li><strong>البنود الموافق تلقائيا:</strong> تظهر بشارة <strong>"موافق تلقائيا"</strong>. البائع <strong>يقدر</strong> يغير الحالة إلى REJECTED (ليست مقفلة)</li>
+<li><strong>البنود المعلقة:</strong> قابلة للتعديل &mdash; البائع لازم يوافق أو يرفض كل واحدة</li>
+<li><strong>رفض بند موافق تلقائيا = علامة سلبية على البائع</strong> &mdash; البائع ضبط الموافقة التلقائية، المشتري وثق فيها، البائع خالف الثقة. أسوأ من رفض بند PENDING_REVIEW. يغذي محرك الثقة A4</li>
+<li><strong>ليش نسمح بذلك؟</strong> الأفضل يرفض مبكرا عند UNDER_REVIEW من إنه يلغي الطلب كاملا لاحقا عند APPROVED/AWAITING_PAYMENT &mdash; ضرر أقل للمشتري، وقت أقل مضيّع</li>
+<li>لو البائع رفض بنود موافقة تلقائيا ← النتيجة ممكن تكون قبول جزئي ← نفس تدفق AWAITING_BUYER_DECISION</li>
+</ul>
+
+<h3>التدفق البسيط العادي (أغلب الطلبات):</h3>
+<div class="flow">السلة → Checkout → الكل auto-approved → AWAITING_PAYMENT → دفع → تم</div>
+<p>بدون خطوات إضافية. منطق الموافقة يشتغل فقط لما يكون مطلوب.</p>
+</div>
+
+<!-- ==================== A1.6 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A1.6 &mdash; القبول الجزئي (نهج الطلب الواحد)</h2>
+
+<h3>كيف يعمل</h3>
+<ol>
+<li>البائع يراجع الطلب ويشوف البنود المعلقة</li>
+<li>البائع يوافق على بعضها ويرفض الباقي</li>
+<li>حالة الطلب &rarr; <code>AWAITING_BUYER_DECISION</code></li>
+<li>المشتري يرى: "X من Y بنود موافق عليها. قبول جزئي أو رفض الكل؟"</li>
+<li><strong>إذا قبل جزئيا:</strong> البنود الموافق عليها تبقى APPROVED في <strong>نفس الطلب</strong>، البنود المرفوضة تُعلّم REJECTED (تبقى في الطلب للتدقيق). الدفع يُحسب للبنود APPROVED + AUTO_APPROVED فقط</li>
+<li><strong>إذا رفض الكل:</strong> الطلب كاملا &rarr; CANCELLED</li>
+<li><strong>إذا ما رد المشتري</strong> خلال <code>buyer_decision_timeout_hours</code> (البائع يحدد، الحد الأدنى = S10: 48 ساعة):
+  <ul>
+  <li>إلغاء تلقائي (<code>BUYER_DECISION_TIMEOUT</code>) — يُعامل كرفض ضمني</li>
+  <li>المخزون يتحرر، الطرفين يتبلّغون</li>
+  <li>راجع قواعد الإلغاء في A1.2 والمهل في A1.7</li>
+  </ul>
+</li>
+</ol>
+
+<h3>لماذا ليس طلب فرعي (Child Order)؟</h3>
+<ul>
+<li>رقم طلب واحد طوال دورة الحياة</li>
+<li>البنود المرفوضة تبقى مرئية (سجل تدقيق كامل)</li>
+<li>واجهة أبسط &mdash; المشتري والبائع يشوفون طلب واحد</li>
+<li>استعلامات وتقارير أبسط</li>
+<li>سجل التفاوض محفوظ عبر رابط <code>quotation_id</code></li>
+</ul>
+
+<div class="note">
+<strong>قواعد:</strong> البنود المرفوضة لا تُحذف أبدا &mdash; تبقى بحالة REJECTED. إجمالي الدفع = مجموع بنود APPROVED + AUTO_APPROVED فقط. المشتري لازم يقبل أو يرفض القبول الجزئي صراحة (لا قبول تلقائي).
+</div>
+
+<h3>فحص min_order_amount عند القبول الجزئي من البائع</h3>
+<p>لما البائع يرسل قبول جزئي (يوافق على بعض ويرفض الباقي)، النظام يفحص:</p>
+<ul>
+<li>حساب إجمالي الموافق عليه = مجموع البنود الموافق عليها فقط</li>
+<li>لو الإجمالي الموافق عليه < <code>min_order_amount</code> للبائع:
+  <ul>
+  <li>تحذير للبائع: <strong>"الإجمالي الموافق عليه (8,000) أقل من الحد الأدنى لمبلغ الطلب (10,000). متابعة القبول الجزئي؟"</strong></li>
+  <li>البائع <strong>يأكد</strong> &rarr; يتابع إلى AWAITING_BUYER_DECISION (البائع اتخذ قرار واعي)</li>
+  <li>البائع <strong>يرجع</strong> &rarr; يعود لشاشة المراجعة لتعديل الموافقات</li>
+  </ul>
+</li>
+<li>لو الإجمالي >= <code>min_order_amount</code> &rarr; بدون تحذير، يتابع عادي</li>
+<li>تأكيد البائع الصريح يتجاوز الحد الأدنى الخاص به &mdash; الحد الأدنى يمنع الطلبات التافهة عند الـ Checkout، لكن البائع راجع وقرر</li>
+</ul>
+
+<h3>شاشة القبول الجزئي للمشتري</h3>
+<p>عندما يدخل الطلب حالة AWAITING_BUYER_DECISION، المشتري يشوف:</p>
+<ul>
+<li><strong>البنود الموافق عليها:</strong> المنتج، الكمية، سعر الوحدة، إجمالي السطر &mdash; عرض عادي</li>
+<li><strong>البنود المرفوضة:</strong> المنتج، الكمية، سعر الوحدة &mdash; رمادي/مشطوب، مع سبب رفض البائع لكل سطر</li>
+<li><strong>مقارنة الإجمالي:</strong> "الإجمالي الأصلي: X &rarr; الإجمالي الموافق عليه: Y" &mdash; يظهر بشكل بارز</li>
+<li>المشتري يضغط <strong>قبول جزئي</strong> أو <strong>رفض الكل</strong></li>
+<li>بدون حسابات مخفية &mdash; المشتري يقرر بوضوح تام عن المبلغ اللي بيدفعه</li>
+</ul>
+</div>
+
+<!-- ==================== A1.7 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A1.7 &mdash; المهل الزمنية والانتهاء</h2>
+
+<h3>مصفوفة المهل الشاملة</h3>
+<p>كل القواعد الزمنية في مكان واحد. التفاصيل في الأقسام المرجعية.</p>
+
+<h4>مهل ما قبل السلة (التفاوض وعرض السعر)</h4>
+<table>
+<tr><th style="width:5%">#</th><th style="width:20%">الإعداد</th><th style="width:10%">يحدده</th><th style="width:10%">الافتراضي</th><th style="width:35%">عند الانتهاء</th><th style="width:10%">تذكير</th><th style="width:10%">المرجع</th></tr>
+<tr><td>T1</td><td><code>max_negotiation_rounds</code></td><td>البائع</td><td>5</td><td>EXPIRED (<code>ROUNDS_EXHAUSTED</code>)</td><td>—</td><td>A1.4</td></tr>
+<tr><td>T2</td><td><code>negotiation_turn_timeout_hours</code></td><td>البائع</td><td>24 ساعة</td><td>EXPIRED (<code>TURN_TIMEOUT</code> + <code>SELLER_NO_RESPONSE</code> أو <code>BUYER_NO_RESPONSE</code>)</td><td>75%</td><td>A1.4</td></tr>
+<tr><td>T3</td><td><code>negotiation_timeout_hours</code></td><td>البائع</td><td>48 ساعة</td><td>EXPIRED (<code>TOTAL_TIMEOUT</code>)</td><td>—</td><td>A1.4</td></tr>
+<tr><td>T4</td><td><code>quotation_valid_days</code></td><td>البائع</td><td>3 أيام</td><td>عرض السعر EXPIRED ← لازم يتفاوض من جديد. في السلة ← تحذير "انتهت الصلاحية"</td><td>—</td><td>A1.4</td></tr>
+</table>
+<div class="note">T1، T2، T3: الأول ينتهي يقتل التفاوض. <code>expired_reason</code> يتتبع السبب بالضبط. بعد EXPIRED أو CANCELLED ← فترة انتظار (<code>negotiation_cooldown_days</code>) قبل إعادة التفاوض.</div>
+
+<h4>مهل ما بعد الطلب (دورة حياة الطلب)</h4>
+<table>
+<tr><th style="width:5%">#</th><th style="width:20%">الإعداد</th><th style="width:10%">يحدده</th><th style="width:10%">الافتراضي</th><th style="width:10%">السقف</th><th style="width:25%">عند الانتهاء</th><th style="width:10%">تذكير</th><th style="width:10%">المرجع</th></tr>
+<tr><td>T5</td><td><code>approval_timeout_hours</code></td><td>البائع</td><td>24 ساعة</td><td>السقف = S18: 72 ساعة. حارس SLA = S11 (48 ساعة)</td><td>EXPIRED (<code>APPROVAL_TIMEOUT</code>). المخزون يتحرر</td><td>75% من S11</td><td>A1.2</td></tr>
+<tr><td>T6</td><td><code>buyer_decision_timeout_hours</code></td><td>البائع</td><td>72 ساعة</td><td>الحد الأدنى S10 (48 ساعة)</td><td>CANCELLED (<code>BUYER_DECISION_TIMEOUT</code>). المخزون يتحرر</td><td>75%</td><td>A1.2, A1.6</td></tr>
+<tr><td>T7</td><td><code>payment_window_hours</code></td><td>البائع</td><td>48 ساعة</td><td>S13 (48 ساعة)</td><td>EXPIRED (<code>PAYMENT_TIMEOUT</code>). المخزون يتحرر. يُعاد تعيينه بالكامل عند كل PAYMENT_REJECTED</td><td>75%</td><td>A1.2</td></tr>
+<tr><td>T8</td><td><code>seller_response_hours</code></td><td>البائع</td><td>24 ساعة</td><td>S11 (يومين)</td><td>تحت الـ SLA ← الترتيب ينزل. فوق S11 ← تصعيد + ضربة نحو S6</td><td>75% من S11</td><td>A1.2</td></tr>
+<tr><td>T9</td><td><code>fulfillment_days</code></td><td>البائع</td><td>14 يوم</td><td>S12 (30 يوم)</td><td>تصعيد للأدمن (ليس إلغاء تلقائي — فيه فلوس). الأدمن: تمديد، استرداد، أو تعليق</td><td>50%, 75%</td><td>A1.2</td></tr>
+</table>
+
+<h4>مهل ما بعد التوصيل (تقدم تلقائي)</h4>
+<table>
+<tr><th style="width:5%">#</th><th style="width:20%">الإعداد</th><th style="width:10%">يحدده</th><th style="width:10%">الافتراضي</th><th style="width:35%">عند الانتهاء</th><th style="width:10%">تذكير</th><th style="width:10%">المرجع</th></tr>
+<tr><td>T10</td><td><code>auto_deliver_days</code></td><td>السوبر أدمن (S8)</td><td>14 يوم</td><td>DELIVERED تلقائي (المشتري ما أكد، النظام يفترض الاستلام)</td><td>50%, 75%</td><td>A1.2</td></tr>
+<tr><td>T11</td><td><code>auto_complete_days</code></td><td>السوبر أدمن (S9)</td><td>7 أيام</td><td>COMPLETED تلقائي (المشتري يقدر يفتح نزاع قبلها)</td><td>—</td><td>A1.2</td></tr>
+</table>
+
+<h4>حالات خاصة بالدفع</h4>
+<ul>
+<li><strong>تحذير عدم الدفع (S15):</strong> <code>payment_window_hours</code> للمشتري تنخفض إلى <strong>50%</strong> من إعداد البائع</li>
+<li><strong>إعادة محاولة الدفع:</strong> المؤقت <strong>يُعاد تعيينه بالكامل</strong> بعد كل PAYMENT_REJECTED ← المشتري يحصل على T7 جديد لكل محاولة</li>
+<li><strong>أقصى محاولات</strong> (البائع يحدد، سقف S7: 5): انتهت ← تصعيد للأدمن، ليس إلغاء تلقائي</li>
+</ul>
+
+<div class="note">
+<strong>ليش ما نسمح بإعادة الفتح؟</strong> يمنع الحلقات اللانهائية، يحمي المخزون، الأسعار قد تتغير، وتقليل عبء الدعم.
+</div>
+</div>
+
+<!-- ==================== A1.8 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A1.8 &mdash; الحالات النهائية</h2>
+
+<table>
+<tr><th style="width:25%">الحالة</th><th style="width:35%">سبب مطلوب؟</th><th style="width:40%">يمكن إعادة الفتح؟</th></tr>
+<tr><td>REJECTED</td><td>نعم (reason_code)</td><td>لا &mdash; يحتاج طلب جديد</td></tr>
+<tr><td>CANCELLED</td><td>نعم (reason_code)</td><td>لا &mdash; يحتاج طلب جديد</td></tr>
+<tr><td>EXPIRED</td><td>نعم (APPROVAL_TIMEOUT أو PAYMENT_TIMEOUT)</td><td>لا &mdash; يحتاج طلب جديد</td></tr>
+<tr><td>COMPLETED</td><td>نعم (<code>completion_reason</code>)</td><td>لا &mdash; الطلب اكتمل</td></tr>
+</table>
+
+<h3>تتبع سبب التوصيل والإكمال <span class="decided-tag">تم الاعتماد</span></h3>
+<p>DELIVERED و COMPLETED يمكن تفعيلها من المشتري أو النظام تلقائيا. التتبع يمكّن التحليلات.</p>
+
+<h4>أسباب التوصيل (تُحدد عند انتقال SHIPPED → DELIVERED):</h4>
+<table>
+<tr><th style="width:30%">الكود</th><th style="width:70%">المعنى</th></tr>
+<tr><td><code>BUYER_CONFIRMED</code></td><td>المشتري ضغط "الطلب وصل"</td></tr>
+<tr><td><code>AUTO_DELIVERED</code></td><td>النظام وصّل تلقائيا بعد <code>auto_deliver_days</code> (المشتري ما أكد)</td></tr>
+</table>
+
+<h4>أسباب الإكمال (تُحدد عند انتقال DELIVERED → COMPLETED):</h4>
+<table>
+<tr><th style="width:30%">الكود</th><th style="width:70%">المعنى</th></tr>
+<tr><td><code>BUYER_CONFIRMED</code></td><td>المشتري ضغط "تأكيد الاستلام"</td></tr>
+<tr><td><code>AUTO_COMPLETED</code></td><td>النظام أكمل تلقائيا بعد <code>auto_complete_days</code> (المشتري ما أكد)</td></tr>
+</table>
+
+<div class="note"><strong>التحليلات:</strong> نسبة تأكيد المشتري مقابل الإكمال التلقائي، فعالية التذكيرات، ضبط <code>auto_deliver_days</code> / <code>auto_complete_days</code>. (<a href="#sc-g55">السيناريو ←</a>)</div>
+
+<h3>لا إعادة فتح — النهائي يعني النهائي <span class="decided-tag">تم الاعتماد</span></h3>
+<ul>
+<li><strong>لا تدخل إداري لإعادة فتح طلبات نهائية</strong> — لا عند الإطلاق ولا كميزة</li>
+<li><strong>ليش:</strong> إعادة الفتح تسبب تعارضات — المخزون تحرر (ممكن يكون محجوز لطلب ثاني)، عروض الأسعار ممكن تكون أُعيد استخدامها (G21)، المشتري ممكن يكون طلب من جديد، سجل التدقيق يصير متناقض</li>
+<li><strong>للأخطاء</strong> (موظف رفض بالغلط، خلل في النظام):
+  <ul>
+  <li>عرض السعر يرجع ACTIVE تلقائيا (G21) — المشتري يقدر يطلب فورا</li>
+  <li>لو عرض السعر انتهى ← البائع يتواصل مع المشتري، يتفاوضون من جديد. صفقة نظيفة</li>
+  <li>الأدمن يقدر يعمل <strong>تعويض</strong> (رصيد، تعديل يدوي) — أبدا ما يعيد فتح نفس الطلب</li>
+  </ul>
+</li>
+<li><strong>للنزاعات</strong> (بعد COMPLETED): تُعالج عبر دورة حياة النزاع (A5) — الطلب يبقى COMPLETED، النزاع كيان منفصل</li>
+<li><strong>مستقبلا:</strong> لو لزم، "نسخ طلب إداري" (ينسخ التفاصيل لطلب جديد برقم جديد) ممكن يتضاف بدون المساس بمنطق الحالات النهائية</li>
+</ul>
+
+<div class="note">
+<strong>قواعد:</strong> لا رجوع من حالة نهائية — الأدمن يعالج الأخطاء عبر طلبات جديدة أو تعويض (<a href="#sc-g54">السيناريو ←</a>). كل حالة نهائية لها reason_code. المشتري لازم يبدأ طلب جديد لو يبي يحاول مرة ثانية.
+</div>
+</div>
+
+<!-- ==================== A1.9 ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> <span class="new-tag">جديد</span> A1.9 &mdash; ملخص الإعدادات</h2>
+
+<h3>إعدادات على مستوى المنتج (يحددها البائع لكل منتج)</h3>
+<table>
+<tr><th style="width:30%">الإعداد</th><th style="width:15%">النوع</th><th style="width:55%">الوصف</th></tr>
+<tr><td><code>negotiation_enabled</code></td><td>boolean</td><td>هل المنتج قابل للتفاوض؟</td></tr>
+<tr><td><code>negotiation_min_quantity</code></td><td>number</td><td>الحد الأدنى للكمية لإظهار زر "تفاوض على السعر"</td></tr>
+<tr><td><code>requires_approval</code></td><td>boolean</td><td>هل المنتج يحتاج موافقة البائع عند الطلب؟</td></tr>
+<tr><td><code>min_order_quantity</code></td><td>number</td><td>الحد الأدنى للكمية (MOQ) &mdash; أقل كمية يقدر المشتري يطلبها</td></tr>
+</table>
+
+<h3>إعدادات على مستوى البائع (إعدادات عامة لكل بائع)</h3>
+<table>
+<tr><th style="width:24%">الإعداد</th><th style="width:10%">النوع</th><th style="width:14%">القيد</th><th style="width:37%">الوصف</th><th style="width:15%">مثال</th></tr>
+<tr><td><code>max_negotiation_rounds</code></td><td>number</td><td>≥ 1</td><td>أقصى عدد جولات لكل تفاوض</td><td>5</td></tr>
+<tr><td><code>negotiation_turn_timeout_hours</code></td><td>number</td><td>≥ 1</td><td>مهلة كل دور. كل رد يُعيد تعيين المؤقت للطرف الآخر. تذكير عند 75%</td><td>24</td></tr>
+<tr><td><code>negotiation_timeout_hours</code></td><td>number</td><td>≥ 1</td><td>السقف الإجمالي للتفاوض كاملا (لا يُعاد تعيينه)</td><td>48</td></tr>
+<tr><td><code>auto_approve_negotiated</code></td><td>boolean</td><td>—</td><td>موافقة تلقائية على بنود الطلب المتفاوض عليها؟</td><td>true</td></tr>
+<tr><td><code>quotation_valid_days</code></td><td>number</td><td>≥ 1</td><td>كم يوم يبقى السعر المتفق عليه صالح</td><td>3</td></tr>
+<tr><td><code>payment_window_hours</code></td><td>number</td><td>1 إلى سقف S13</td><td>مهلة الدفع بعد الموافقة على الطلب</td><td>48</td></tr>
+<tr><td><code>max_active_negotiations</code></td><td>number</td><td>1 إلى سقف S4</td><td>أقصى تفاوضات متزامنة لكل <strong>متغير منتج</strong> لكل مشتري</td><td>3</td></tr>
+<tr><td><code>negotiation_cooldown_days</code></td><td>number</td><td>≥ حد S5 الأدنى</td><td>أيام الانتظار بعد تفاوض فاشل قبل إعادة التفاوض على نفس <strong>متغير المنتج</strong></td><td>3</td></tr>
+<tr><td><code>approval_timeout_hours</code></td><td>number</td><td>1 إلى سقف S18</td><td>ساعات مهلة البائع لمراجعة الطلب قبل الإلغاء التلقائي</td><td>24</td></tr>
+<tr><td><code>min_order_amount</code></td><td>number</td><td>≥ 0</td><td>الحد الأدنى لقيمة الطلب (0 = بدون حد)</td><td>500</td></tr>
+<tr><td><code>payment_attempts</code></td><td>number</td><td>1 إلى سقف S7</td><td>أقصى محاولات رفع إثبات الدفع قبل التصعيد لأدمن المنصة</td><td>3</td></tr>
+<tr><td><code>buyer_decision_timeout_hours</code></td><td>number</td><td>≥ حد S10 الأدنى</td><td>ساعات مهلة المشتري لقبول/رفض القبول الجزئي قبل الإلغاء التلقائي</td><td>72</td></tr>
+<tr><td><code>seller_response_hours</code></td><td>number</td><td>1 ساعة إلى سقف S11</td><td>وعد البائع &mdash; وقت الاستجابة لكل خطوة. أسرع = ترتيب أفضل</td><td>24</td></tr>
+<tr><td><code>fulfillment_days</code></td><td>number</td><td>1 إلى سقف S12</td><td>إجمالي الأيام من تأكيد الدفع إلى الشحن</td><td>14</td></tr>
+</table>
+
+<h3>إعدادات السوبر أدمن</h3>
+<table>
+<tr><th style="width:8%">#</th><th style="width:30%">الإعداد</th><th style="width:12%">النطاق</th><th style="width:12%">الافتراضي</th><th style="width:38%">السبب</th></tr>
+<tr><td>S4</td><td><code>max_active_negotiations_ceiling</code></td><td>عام</td><td>10</td><td>أقصى قيمة يقدر البائع يحددها للتفاوضات المتزامنة لكل <strong>متغير منتج</strong> لكل مشتري</td></tr>
+<tr><td>S5</td><td><code>min_negotiation_cooldown_days</code></td><td>عام</td><td>1</td><td>الحد الأدنى لأيام الانتظار بعد تفاوض فاشل</td></tr>
+<tr><td>S6</td><td><code>seller_no_response_escalation_threshold</code></td><td>عام</td><td>3</td><td>عدد المرات اللي البائع يتجاوز فيها الحد الأقصى للاستجابة (على أي خطوة) قبل التصعيد لإدارة المنصة</td></tr>
+<tr><td>S7</td><td><code>max_payment_attempts</code></td><td>عام</td><td>5</td><td>أقصى قيمة يقدر البائع يحددها لمحاولات إثبات الدفع</td></tr>
+<tr><td>S8</td><td><code>auto_deliver_days</code></td><td>عام</td><td>14</td><td>عدد الأيام بعد الشحن قبل ما النظام يعلّم الطلب كـ DELIVERED تلقائيا (لو المشتري ما أكد الوصول). تذكيرات عند 50% و 75%</td></tr>
+<tr><td>S9</td><td><code>auto_complete_days</code></td><td>عام</td><td>7</td><td>عدد الأيام بعد التوصيل قبل ما النظام يكمّل الطلب تلقائيا (لو المشتري ما أكد الاستلام)</td></tr>
+<tr><td>S10</td><td><code>min_buyer_decision_timeout_hours</code></td><td>عام</td><td>48</td><td>الحد الأدنى لساعات المهلة اللي لازم البائع يعطيها للمشتري لقبول/رفض القبول الجزئي. البائع يحدد من هذا الحد فأعلى</td></tr>
+<tr><td>S11</td><td><code>max_seller_response_days</code></td><td>عام</td><td>2</td><td>أقصى أيام للبائع للاستجابة في أي خطوة (مراجعة، تأكيد دفع، بدء تجهيز، شحن). التجاوز = ضربة نحو S6</td></tr>
+<tr><td>S12</td><td><code>max_fulfillment_days</code></td><td>عام</td><td>30</td><td>أقصى أيام إجمالية من تأكيد الدفع إلى الشحن. شبكة أمان. التجاوز = تدخل إدارة المنصة</td></tr>
+<tr><td>S13</td><td><code>max_payment_window_hours</code></td><td>عام</td><td>48</td><td>أقصى نافذة دفع يقدر البائع يعطيها للمشتري. يمنع قفل المخزون طويلا بانتظار الدفع</td></tr>
+<tr><td>S14</td><td><code>max_open_orders_per_buyer_per_seller</code></td><td>عام</td><td>5</td><td>أقصى طلبات مفتوحة (غير نهائية) لكل مشتري لكل بائع. حماية ضد إغراق قفل المخزون</td></tr>
+<tr><td>S15</td><td><code>non_payer_soft_threshold</code></td><td>عام</td><td>3</td><td>عدد الطلبات المنتهية/الملغية من المشتري خلال نافذة S17 قبل التحذير الناعم (تقليل نافذة الدفع)</td></tr>
+<tr><td>S16</td><td><code>non_payer_hard_threshold</code></td><td>عام</td><td>5</td><td>عدد الطلبات المنتهية/الملغية من المشتري خلال نافذة S17 قبل تقييد المشتري (منع الـ Checkout)</td></tr>
+<tr><td>S17</td><td><code>non_payer_window_days</code></td><td>عام</td><td>30</td><td>النافذة الزمنية المتحركة بالأيام لحساب حوادث عدم الدفع</td></tr>
+<tr><td>S18</td><td><code>max_approval_timeout_hours</code></td><td>عام</td><td>72</td><td>أقصى ساعات يقدر البائع يحددها لمراجعة الطلب قبل الإلغاء التلقائي. يمنع قفل المخزون لفترة غير محددة أثناء المراجعة. البائع يحدد <code>approval_timeout_hours</code> من 1 إلى هذا السقف</td></tr>
+</table>
+</div>
+
+<!-- ==================== A1.10 State Transition Matrix ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A1.10 &mdash; مصفوفة انتقالات الحالة (State Transition Matrix)</h2>
+
+<div class="note">
+<strong>المصدر الرسمي</strong> لجميع انتقالات الحالة الصالحة. إذا تعارضت المصفوفة مع النص السردي، المصفوفة تفوز.<br>
+للمطورين: كل صف = مسار كود واحد. لفريق الاختبار: كل صف = حالة اختبار واحدة.
+</div>
+
+<h3>انتقالات الطلب</h3>
+
+<table>
+<tr><th style="width:6%">#</th><th style="width:14%">من</th><th style="width:22%">الإجراء / المحفز</th><th style="width:10%">الفاعل</th><th style="width:16%">إلى</th><th style="width:14%">كود السبب</th><th style="width:18%">ملاحظات</th></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">DRAFT</td></tr>
+<tr><td>T-01</td><td>DRAFT</td><td>كل البنود AUTO_APPROVED</td><td>النظام</td><td>APPROVED → AWAITING_PAYMENT</td><td>&mdash;</td><td>تلقائي فوري. APPROVED يُسجّل للتدقيق (A1.5)</td></tr>
+<tr><td>T-02</td><td>DRAFT</td><td>أي بند PENDING_REVIEW</td><td>النظام</td><td>SUBMITTED</td><td>&mdash;</td><td>تلقائي فوري. يُبلّغ البائع (A1.5)</td></tr>
+<tr><td>T-03</td><td>DRAFT</td><td>المشتري يلغي</td><td>المشتري</td><td>CANCELLED</td><td><code>CHANGED_MIND</code> إلخ</td><td>مجاني، بدون تأثير</td></tr>
+<tr><td>T-04</td><td>DRAFT</td><td>البائع موقوف</td><td>النظام</td><td>CANCELLED</td><td><code>SELLER_SUSPENDED</code></td><td>المخزون يتحرر، المشتري يُبلّغ</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">SUBMITTED</td></tr>
+<tr><td>T-05</td><td>SUBMITTED</td><td>البائع يفتح الطلب</td><td>البائع</td><td>UNDER_REVIEW</td><td>&mdash;</td><td>&mdash;</td></tr>
+<tr><td>T-06</td><td>SUBMITTED</td><td>البائع يرفض كل البنود</td><td>البائع</td><td>REJECTED</td><td>أكواد لكل بند</td><td>اختصار UI: سبب ← "طبّق على الكل"</td></tr>
+<tr><td>T-07</td><td>SUBMITTED</td><td>المشتري يلغي</td><td>المشتري</td><td>CANCELLED</td><td><code>CHANGED_MIND</code> إلخ</td><td>مجاني</td></tr>
+<tr><td>T-08</td><td>SUBMITTED</td><td>البائع موقوف</td><td>النظام</td><td>CANCELLED</td><td><code>SELLER_SUSPENDED</code></td><td>المخزون يتحرر</td></tr>
+<tr><td>T-09</td><td>SUBMITTED</td><td>انتهاء <code>approval_timeout_hours</code></td><td>النظام</td><td>EXPIRED</td><td><code>APPROVAL_TIMEOUT</code></td><td>المخزون يتحرر. تذكير عند 75% من S11</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">UNDER_REVIEW</td></tr>
+<tr><td>T-10</td><td>UNDER_REVIEW</td><td>البائع يوافق على كل البنود</td><td>البائع</td><td>APPROVED → AWAITING_PAYMENT</td><td>&mdash;</td><td>APPROVED يُسجّل. عابر</td></tr>
+<tr><td>T-11</td><td>UNDER_REVIEW</td><td>البائع جزئي (بعضها موافق + بعضها مرفوض)</td><td>البائع</td><td>AWAITING_BUYER_DECISION</td><td>&mdash;</td><td>المشتري يُبلّغ. <code>buyer_decision_timeout</code> يبدأ</td></tr>
+<tr><td>T-12</td><td>UNDER_REVIEW</td><td>البائع يرفض كل البنود</td><td>البائع</td><td>REJECTED</td><td>أكواد لكل بند</td><td>مثل T-06</td></tr>
+<tr><td>T-13</td><td>UNDER_REVIEW</td><td>المشتري يلغي</td><td>المشتري</td><td>CANCELLED</td><td><code>CHANGED_MIND</code> إلخ</td><td>يُبلّغ البائع</td></tr>
+<tr><td>T-14</td><td>UNDER_REVIEW</td><td>البائع موقوف</td><td>النظام</td><td>CANCELLED</td><td><code>SELLER_SUSPENDED</code></td><td>المخزون يتحرر</td></tr>
+<tr><td>T-15</td><td>UNDER_REVIEW</td><td>انتهاء <code>approval_timeout_hours</code></td><td>النظام</td><td>EXPIRED</td><td><code>APPROVAL_TIMEOUT</code></td><td>المخزون يتحرر</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">AWAITING_BUYER_DECISION</td></tr>
+<tr><td>T-16</td><td>AWAITING_BUYER_DECISION</td><td>المشتري يقبل الجزئي</td><td>المشتري</td><td>APPROVED → AWAITING_PAYMENT</td><td>&mdash;</td><td>APPROVED يُسجّل. فحص خادم أولا (G50)</td></tr>
+<tr><td>T-17</td><td>AWAITING_BUYER_DECISION</td><td>المشتري يرفض الكل</td><td>المشتري</td><td>CANCELLED</td><td><code>CHANGED_MIND</code> إلخ</td><td>= "رفض الكل"</td></tr>
+<tr><td>T-18</td><td>AWAITING_BUYER_DECISION</td><td>انتهاء <code>buyer_decision_timeout_hours</code></td><td>النظام</td><td>CANCELLED</td><td><code>BUYER_DECISION_TIMEOUT</code></td><td>رفض ضمني. تذكير عند 75%</td></tr>
+<tr><td>T-19</td><td>AWAITING_BUYER_DECISION</td><td>البائع يسحب كل البنود الموافق عليها</td><td>البائع → النظام</td><td>REJECTED</td><td>أكواد لكل بند</td><td>تلقائي عند آخر سحب. عقوبة ثقة على البائع</td></tr>
+<tr><td>T-20</td><td>AWAITING_BUYER_DECISION</td><td>البائع يسحب بعض البنود الموافق عليها</td><td>البائع</td><td>AWAITING_BUYER_DECISION</td><td>أكواد لكل بند</td><td>يبقى. المشتري يرى الجزئي المحدّث. المؤقت يستمر</td></tr>
+<tr><td>T-21</td><td>AWAITING_BUYER_DECISION</td><td>البائع موقوف</td><td>النظام</td><td>CANCELLED</td><td><code>SELLER_SUSPENDED</code></td><td>المخزون يتحرر</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">APPROVED <em>(عابر)</em></td></tr>
+<tr><td>T-22</td><td>APPROVED</td><td>انتقال تلقائي</td><td>النظام</td><td>AWAITING_PAYMENT</td><td>&mdash;</td><td>فوري. يُسجّل في <code>order_state_history</code></td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">AWAITING_PAYMENT</td></tr>
+<tr><td>T-23</td><td>AWAITING_PAYMENT</td><td>المشتري يرسل إثبات الدفع</td><td>المشتري</td><td>PAYMENT_SUBMITTED</td><td>&mdash;</td><td>&mdash;</td></tr>
+<tr><td>T-24</td><td>AWAITING_PAYMENT</td><td>المشتري يلغي</td><td>المشتري</td><td>CANCELLED</td><td><code>CHANGED_MIND</code> إلخ</td><td>تأثير على ثقة المشتري</td></tr>
+<tr><td>T-25</td><td>AWAITING_PAYMENT</td><td>البائع يلغي</td><td>البائع</td><td>CANCELLED</td><td><code>OUT_OF_STOCK</code> إلخ</td><td>تأثير على ثقة البائع. السبب إجباري</td></tr>
+<tr><td>T-26</td><td>AWAITING_PAYMENT</td><td>انتهاء <code>payment_window_hours</code></td><td>النظام</td><td>EXPIRED</td><td><code>PAYMENT_TIMEOUT</code></td><td>المخزون يتحرر. يُحسب ضمن عدم الدفع (S15-S17)</td></tr>
+<tr><td>T-27</td><td>AWAITING_PAYMENT</td><td>البائع موقوف</td><td>النظام</td><td>CANCELLED</td><td><code>SELLER_SUSPENDED</code></td><td>+ تحذير: "لا تحوّل فلوس"</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">PAYMENT_SUBMITTED</td></tr>
+<tr><td>T-28</td><td>PAYMENT_SUBMITTED</td><td>البائع يؤكد الدفع</td><td>البائع</td><td>PAYMENT_CONFIRMED</td><td>&mdash;</td><td>المخزون → SOLD</td></tr>
+<tr><td>T-29</td><td>PAYMENT_SUBMITTED</td><td>البائع يرفض الدفع</td><td>البائع</td><td>PAYMENT_REJECTED</td><td><code>WRONG_AMOUNT</code> إلخ</td><td>السبب إجباري</td></tr>
+<tr><td>T-30</td><td>PAYMENT_SUBMITTED</td><td>الإدارة تؤكد (تصعيد)</td><td>الإدارة</td><td>PAYMENT_CONFIRMED</td><td>&mdash;</td><td>بعد تصعيد تجاوز المحاولات القصوى</td></tr>
+<tr><td>T-31</td><td>PAYMENT_SUBMITTED</td><td>الإدارة تلغي (تصعيد)</td><td>الإدارة</td><td>CANCELLED</td><td><code>PAYMENT_MAX_ATTEMPTS_EXCEEDED</code></td><td>مع تحديد المسؤول. لا يُحسب ضمن عدم الدفع</td></tr>
+<tr><td>T-32</td><td>PAYMENT_SUBMITTED</td><td>البائع موقوف</td><td>النظام</td><td>FROZEN (يبقى)</td><td><code>SELLER_SUSPENDED</code></td><td>الإدارة تعالج يدويا. الفلوس قد تكون في الطريق</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">PAYMENT_REJECTED <em>(عابر)</em></td></tr>
+<tr><td>T-33</td><td>PAYMENT_REJECTED</td><td>محاولات متبقية</td><td>النظام</td><td>AWAITING_PAYMENT</td><td>&mdash;</td><td><code>payment_window_hours</code> يتجدد بالكامل</td></tr>
+<tr><td>T-34</td><td>PAYMENT_REJECTED</td><td>وصل الحد الأقصى للمحاولات</td><td>النظام</td><td>FROZEN (يبقى عند PAYMENT_SUBMITTED)</td><td>&mdash;</td><td>تصعيد للإدارة. تذكرة تُنشأ تلقائيا</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">PAYMENT_CONFIRMED</td></tr>
+<tr><td>T-35</td><td>PAYMENT_CONFIRMED</td><td>البائع يضغط "بدء التجهيز"</td><td>البائع</td><td>READY</td><td>&mdash;</td><td>تفعيل يدوي</td></tr>
+<tr><td>T-36</td><td>PAYMENT_CONFIRMED</td><td>البائع موقوف</td><td>النظام</td><td>FROZEN (يبقى)</td><td>&mdash;</td><td>الإدارة: استرداد إجباري أو نقل التنفيذ</td></tr>
+<tr><td>T-37</td><td>PAYMENT_CONFIRMED</td><td>تجاوز <code>fulfillment_days</code></td><td>النظام</td><td>ESCALATION (يبقى)</td><td>&mdash;</td><td>الإدارة: تمديد، استرداد، أو إيقاف. ليس إلغاء تلقائي</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">READY</td></tr>
+<tr><td>T-38</td><td>READY</td><td>البائع يشحن + رقم تتبع</td><td>البائع</td><td>SHIPPED</td><td>&mdash;</td><td>رقم تتبع + شركة (أو تاريخ متوقع للمحلي)</td></tr>
+<tr><td>T-39</td><td>READY</td><td>البائع موقوف</td><td>النظام</td><td>FROZEN (يبقى)</td><td>&mdash;</td><td>الإدارة تعالج</td></tr>
+<tr><td>T-40</td><td>READY</td><td>تجاوز <code>fulfillment_days</code></td><td>النظام</td><td>ESCALATION (يبقى)</td><td>&mdash;</td><td>الإدارة تعالج. ليس إلغاء تلقائي</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">SHIPPED</td></tr>
+<tr><td>T-41</td><td>SHIPPED</td><td>المشتري يؤكد "وصل الطلب"</td><td>المشتري</td><td>DELIVERED</td><td><code>BUYER_CONFIRMED</code></td><td><code>delivery_reason</code> يُسجّل</td></tr>
+<tr><td>T-42</td><td>SHIPPED</td><td>انتهاء <code>auto_deliver_days</code></td><td>النظام</td><td>DELIVERED</td><td><code>AUTO_DELIVERED</code></td><td>تذكيرات عند 50%، 75%. <code>delivery_reason</code> يُسجّل</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">DELIVERED</td></tr>
+<tr><td>T-43</td><td>DELIVERED</td><td>المشتري يؤكد الاستلام</td><td>المشتري</td><td>COMPLETED</td><td><code>BUYER_CONFIRMED</code></td><td><code>completion_reason</code> يُسجّل. مؤهل للتقييم</td></tr>
+<tr><td>T-44</td><td>DELIVERED</td><td>انتهاء <code>auto_complete_days</code></td><td>النظام</td><td>COMPLETED</td><td><code>AUTO_COMPLETED</code></td><td><code>completion_reason</code> يُسجّل. المشتري يقدر يعترض قبل هذا</td></tr>
+<tr><td colspan="7" style="background:#0f3460; color:#c792ea; font-weight:bold; text-align:center;">TERMINAL (نهائية)</td></tr>
+<tr><td>&mdash;</td><td>REJECTED</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>لا انتقالات صادرة</td></tr>
+<tr><td>&mdash;</td><td>CANCELLED</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>لا انتقالات صادرة</td></tr>
+<tr><td>&mdash;</td><td>EXPIRED</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>لا انتقالات صادرة</td></tr>
+<tr><td>&mdash;</td><td>COMPLETED</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>لا انتقالات صادرة. النزاعات كيان منفصل (A5)</td></tr>
+</table>
+
+<h3>حالات خاصة</h3>
+
+<h4>FROZEN (ليست حالة حقيقية)</h4>
+<p>عندما يُوقف البائع بعد الدفع أو يُتجاوز مهلة التنفيذ، الطلب يبقى في حالته الحالية لكن يُعلّم لمراجعة الإدارة. "FROZEN" تعني لا انتقالات تلقائية تشتغل &mdash; الإدارة لازم تعالج يدويا (استرداد إجباري، تمديد، نقل التنفيذ، أو إيقاف البائع).</p>
+
+<h4>APPROVED عابر (Pass-through)</h4>
+<p>T-22 فوري. جدول إلغاء البائع يذكر APPROVED كقابل للإلغاء، لكن النافذة صفر (انتقال فوري لـ AWAITING_PAYMENT). عمليا، إلغاء البائع يصير عند AWAITING_PAYMENT (T-25).</p>
+
+<h4>PAYMENT_REJECTED عابر (Pass-through)</h4>
+<p>T-33/T-34 تلقائية من النظام. الطلب يدخل PAYMENT_REJECTED لحظيا (يُسجّل في تاريخ الحالة)، ثم ينتقل تلقائيا بناء على عدد المحاولات.</p>
+
+<h4>سلسلة تصعيد S11/S6</h4>
+<p>عندما يتجاوز البائع <code>max_seller_response_days</code> (S11) في أي خطوة (T-05، T-28، T-35، T-38)، النظام يُسجّل ضربة. بعد S6 ضربات ← الإدارة تتدخل. الإدارة ممكن تلغي ← CANCELLED (<code>SELLER_NO_RESPONSE</code>). ينطبق على أي حالة يلزم البائع يتصرف &mdash; غير مُظهر كصفوف فردية لتجنب التكرار.</p>
+
+<h4>كيف تقرأ المصفوفة</h4>
+<ul>
+<li><strong>عمود الفاعل:</strong> من يفعّل الانتقال. "النظام" = تلقائي (مهلة، موافقة تلقائية، إيقاف). "المشتري/البائع" = إجراء يدوي. "الإدارة" = تدخل إدارة المنصة</li>
+<li><strong>FROZEN/ESCALATION:</strong> الطلب يبقى في حالته الحالية؛ الإدارة تعالج. ليس انتقال حالة حقيقي</li>
+<li><strong>الحالات العابرة</strong> (APPROVED، PAYMENT_REJECTED): تُسجّل في <code>order_state_history</code> لكن تنتقل تلقائيا فورا</li>
+<li><strong>الحالات النهائية:</strong> لا صفوف تبدأ منها. بمجرد الوصول إليها، الطلب نهائي (انظر A1.8)</li>
+</ul>
+</div>
+
+<!-- ==================== A1.G Gaps ==================== -->
+<div class="gap">
+<h2>⚠️ A1.G &mdash; فجوات معروفة / أسئلة مفتوحة</h2>
+<table>
+<tr><th style="width:8%">#</th><th style="width:40%">الفجوة</th><th style="width:15%">الحالة</th><th style="width:37%">ملاحظات</th></tr>
+<tr><td>G1</td><td>مهلة موافقة البائع</td><td>✅ تم الحل</td><td><code>approval_timeout_hours</code> لكل بائع. تذكير عند 75%، إلغاء تلقائي عند 100%، تصعيد إذا تكرر (S6)</td></tr>
+<tr><td>G2</td><td>تذكيرات النظام قبل الانتهاء</td><td>⚠️ جزئي</td><td>تذكير موافقة البائع عند 75% تم الاتفاق عليه. نظام الإشعارات العام لباقي المهل لم يُصمم بعد</td></tr>
+<tr><td>G3</td><td>انتقال APPROVED → AWAITING_PAYMENT</td><td>✅ تم الحل</td><td>APPROVED حالة مسجلة عابرة (تُسجّل في <code>order_state_history</code> للتدقيق والإحصائيات). ينتقل تلقائيا لـ AWAITING_PAYMENT فورا</td></tr>
+<tr><td>G4</td><td>سبب رفض إثبات الدفع</td><td>✅ تم الحل</td><td>إجباري. 6 أكواد: WRONG_AMOUNT, WRONG_ACCOUNT, UNREADABLE_PROOF, DUPLICATE_RECEIPT, EXPIRED_RECEIPT, OTHER</td></tr>
+<tr><td>G5</td><td>من يفعّل حالة READY</td><td>✅ تم الحل</td><td>البائع يدويا يضغط "بدء التجهيز". ليس تلقائي بعد تأكيد الدفع</td></tr>
+<tr><td>G6</td><td>متطلبات تتبع الشحن</td><td>✅ تم الحل</td><td>شركة شحن = رقم تتبع + اسم الشركة إجباري. توصيل محلي = تاريخ التوصيل المتوقع إجباري. لا معلومات اتصال مباشرة</td></tr>
+<tr><td>G7</td><td>مهلة AWAITING_BUYER_DECISION</td><td>✅ تم الحل</td><td><code>buyer_decision_timeout_hours</code> لكل بائع (الحد الأدنى = S10: 48 ساعة). إلغاء تلقائي لو ما رد</td></tr>
+<tr><td>G8</td><td>أكواد أسباب الإلغاء</td><td>✅ تم الحل</td><td>16 كود موحد: 5 مشتري، 5 بائع، 5 نظام. OTHER يتطلب نص حر</td></tr>
+<tr><td>G9</td><td>تعديل كمية بند متفاوض عليه</td><td>✅ تم الحل</td><td>المعلن: تعديل حر. المتفاوض: مقفل. خيار أ (إضافة بالمعلن) أو خيار ب (حذف = خسارة سعر + انتظار + علامة ثقة)</td></tr>
+<tr><td>G10</td><td>فحص حالة البائع قبل الـ Checkout</td><td>✅ تم الحل</td><td>فحص #7: حساب البائع فعال. لو موقوف ← كل منتجاته تُمنع</td></tr>
+<tr><td>G11</td><td>مهل ما بعد الدفع</td><td>✅ تم الحل</td><td>طبقتين: مهلة استجابة لكل خطوة (<code>seller_response_hours</code> + سقف S11) للترتيب، مهلة تنفيذ (<code>fulfillment_days</code> + سقف S12) كشبكة أمان. S6 توسع ليشمل كل الخطوات</td></tr>
+<tr><td>G12</td><td>توقيت حجز المخزون</td><td>✅ تم الحل</td><td>حجز عند الـ Checkout (DRAFT)، تحرير عند الحالات النهائية. البائع يتحكم بالمدة عبر المهل. Background job كل 5 دقائق. لوحة مخزون: إجمالي/محجوز/مباع/متاح. حماية إغراق S14. سياسة عدم الدفع S15-S17. Rate limiting ← B5.5. تشديد بالنقاط ← A4.1</td></tr>
+<tr><td>G13</td><td>إيقاف البائع &mdash; الطلبات النشطة</td><td>✅ تم الحل</td><td>قبل الدفع: إلغاء تلقائي (SELLER_SUSPENDED). PAYMENT_SUBMITTED: تجميد (فلوس في الطريق). بعد الدفع: تجميد (الإدارة تتولى). SHIPPED: لا تلمسه. المبدأ: فلوس اتحولت ← البشر يتولون</td></tr>
+<tr><td>G14</td><td>أكواد أسباب رفض البنود</td><td>✅ تم الحل</td><td>6 أكواد: INSUFFICIENT_STOCK, DISCONTINUED, PRICING_ERROR, QUALITY_ISSUE, MOQ_NOT_MET, OTHER</td></tr>
+<tr><td>G15</td><td>حقول تدقيق البنود</td><td>✅ تم الحل</td><td>10 حقول: line_state, price_source, quotation_id, locked_price, locked_quantity, line_total, rejection_reason_code/text, reviewed_by, reviewed_at</td></tr>
+<tr><td>G16</td><td>حالات البنود عند الحالة النهائية</td><td>✅ تم الحل</td><td>البنود تتجمد بحالتها الحالية. حالة الطلب تحكي القصة؛ حالات البنود تبيّن سجل التدقيق</td></tr>
+<tr><td>G17</td><td>حالات التفاوض — REJECTED مكررة</td><td>✅ تم الحل</td><td>REJECTED تم حذفها. 4 حالات: OPEN, AGREED, EXPIRED, CANCELLED. فترة الانتظار تبدأ عند EXPIRED و CANCELLED. لا يوجد حركة "رفض" — تعرض مقابل، أو توافق، أو تنسحب</td></tr>
+<tr><td>G18</td><td>تتبع الدور في التفاوض</td><td>✅ تم الحل</td><td>حقل <code>waiting_for</code> (SELLER/BUYER) ينقلب كل دور. مهلة لكل دور (<code>negotiation_turn_timeout_hours</code>) تُعاد كل رد. المهلة الإجمالية (<code>negotiation_timeout_hours</code>) كسقف. تذكير عند 75% كل دور. لوم عادل: <code>expired_reason</code> = SELLER_NO_RESPONSE أو BUYER_NO_RESPONSE</td></tr>
+<tr><td>G19</td><td>تعليق البائع ← التفاوضات/عروض الأسعار</td><td>✅ تم الحل</td><td>التفاوضات OPEN ← إلغاء تلقائي (SELLER_SUSPENDED)، بدون فترة انتظار للمشتري. عروض الأسعار ACTIVE ← انتهاء تلقائي. عروض في السلة ← "غير متوفر". بدون علامة ثقة على المشتري</td></tr>
+<tr><td>G20</td><td>إلغاء تفعيل المنتج ← التفاوضات/عروض الأسعار</td><td>✅ تم الحل</td><td>التفاوضات OPEN ← إلغاء تلقائي (PRODUCT_DEACTIVATED)، بدون فترة انتظار للمشتري. عروض الأسعار ACTIVE ← انتهاء تلقائي. عروض في السلة ← "غير متوفر". نفس المنطق للحذف/نفاد المخزون. بدون علامة ثقة على المشتري</td></tr>
+<tr><td>G21</td><td>إعادة استخدام عرض السعر بعد فشل الطلب</td><td>✅ تم الحل</td><td>الطلب يفشل (REJECTED/CANCELLED/EXPIRED) ← عرض السعر يرجع ACTIVE مع مؤقت <code>quotation_valid_days</code> جديد بالكامل. بند الطلب يحتفظ بـ <code>quotation_id</code> كمرجع تدقيق. المشتري يقدر يعيد الـ Checkout فورا</td></tr>
+<tr><td>G22</td><td>نقص المخزون على بنود متفاوض عليها عند الـ Checkout</td><td>✅ تم الحل</td><td>المخزون أقل من الكمية المتفاوض عليها ← النظام يعرض على المشتري كمية مخفضة بنفس السعر المتفاوض. المشتري يقبل (الكمية تنزل) أو يرفض (تبقى في السلة). بدون فترة انتظار، بدون علامة ثقة. السعر يبقى مقفل</td></tr>
+<tr><td>G23</td><td>مهلة الدفع عند إعادة المحاولة بعد PAYMENT_REJECTED</td><td>✅ تم الحل</td><td>المؤقت يُعاد بالكامل بعد كل رفض. المشتري يحصل على <code>payment_window_hours</code> كاملة لكل محاولة. أقصى حجز = المهلة × المحاولات (محدود بـ S7 + S13)</td></tr>
+<tr><td>G24</td><td>التفاوض من السلة: مواصفات التحديث ناقصة</td><td>✅ تم الحل</td><td>عند AGREED، النظام يحوّل العنصر: السعر، الكمية (مقفلة)، price_source = NEGOTIATED، quotation_id مربوط، تعديل الكمية معطّل. ليس مجرد تحديث سعر</td></tr>
+<tr><td>G25</td><td>سلوك فشل جزئي عند الـ Checkout</td><td>✅ تم الحل</td><td>أي فحص يفشل ← كل عملية الشراء تُمنع. العناصر الفاشلة تُلوّن بالأحمر مع السبب. المشتري يشيل ويعيد التقديم. بدون استبعاد تلقائي. B2B = المشتري يتحكم صراحة</td></tr>
+<tr><td>G26</td><td>تعريف التصعيد لخطوات ما بعد المراجعة</td><td>✅ تم الحل</td><td>تصعيد = تذكرة دعم تلقائية تُعيّن لأدمن. الأدمن يشوف الخطوة المتعلقة + مدة التأخير. إجراءات: تواصل، تمديد، استرداد، تعليق. بدون إلغاء تلقائي بعد الدفع &mdash; حكم بشري مطلوب</td></tr>
+<tr><td>G27</td><td>نطاق عداد عدم الدفع</td><td>✅ تم الحل</td><td>شامل (global) &mdash; يحسب عبر كل البائعين. مشتري يلغي على 3 بائعين مختلفين في 30 يوم يوصل العتبة اللينة. يمسك عدم الدفع المتكرر عبر المنصة</td></tr>
+<tr><td>G28</td><td>معالجة PAYMENT_MAX_ATTEMPTS_EXCEEDED</td><td>✅ تم الحل</td><td>وصول الحد الأقصى ← تصعيد لأدمن (ليس إلغاء تلقائي). الفلوس ممكن تكون اتحولت (3 سيناريوهات: غلطة مشتري، تلاعب مشتري، غلطة/خداع بائع). الأدمن يأكد الدفع أو يلغي مع اللوم. لا يُحتسب في عداد عدم الدفع</td></tr>
+<tr><td>G29</td><td>مخطط التفاوض قديم</td><td>✅ تم الحل</td><td>تم التحديث لعرض 3 حدود: max_negotiation_rounds، negotiation_turn_timeout_hours لكل دور، negotiation_timeout_hours إجمالي. الصياغة توضحت</td></tr>
+<tr><td>G30</td><td>PAYMENT_SUBMITTED غير موجود في فئات المخزون</td><td>✅ تم الحل</td><td>المحجوز توسّع ليشمل DRAFT إلى PAYMENT_SUBMITTED (بما في ذلك دورة PAYMENT_REJECTED). الدفع غير مؤكد = لا يزال محجوز، ليس مبيع</td></tr>
+<tr><td>G31</td><td>حساب أقصى مدة حجز المخزون قديم</td><td>✅ تم الحل</td><td>تم التحديث: أقصى حجز = حد الموافقة + (حد الدفع × المحاولات). الافتراضي = 8 أيام. أسوأ حالة (S7=5) = 12 يوم. كان خطأ "4 أيام" قبل G23</td></tr>
+<tr><td>G32</td><td>غموض "رفض الكل" من البائع عند SUBMITTED/UNDER_REVIEW</td><td>✅ تم الحل</td><td>SUBMITTED/UNDER_REVIEW → REJECTED (سبب لكل سطر مطلوب). APPROVED/AWAITING_PAYMENT → CANCELLED (سبب على مستوى الطلب). اختصار واجهة: اختر السبب للسطر الأول → زر "تطبيق على باقي الأسطر"</td></tr>
+<tr><td>G33</td><td>تناقض نطاق max_active_negotiations</td><td>✅ تم الحل</td><td>A1.4 كان يقول "لكل متغير"، A1.9/S4 كان يقول "لكل منتج". تم التوحيد: <strong>لكل متغير منتج لكل مشتري</strong> في كل مكان. كل متغير = سطر سلة مستقل = حد تفاوض مستقل</td></tr>
+<tr><td>G34</td><td>القبول الجزئي: المشتري لا يرى الإجمالي المعاد حسابه</td><td>✅ تم الحل</td><td>تمت إضافة مواصفات شاشة القبول الجزئي: البنود الموافقة عادية، المرفوضة رمادي/مشطوب مع السبب، "الإجمالي الأصلي: X → الموافق عليه: Y" بشكل بارز. وضوح تام قبل القبول/الرفض</td></tr>
+<tr><td>G35</td><td>سلوك زر التفاوض أثناء/بعد فترة الانتظار غير صريح</td><td>✅ تم الحل</td><td>أثناء الانتظار: الزر معطّل (رمادي) مع تلميح "متاح بعد X يوم" — في صفحة المنتج والسلة. بعد الانتهاء: يتفعّل تلقائيا. النطاق: لكل متغير لكل مشتري لكل بائع</td></tr>
+<tr><td>G36</td><td>البائع يعطّل negotiation_enabled ← التفاوضات/عروض الأسعار النشطة</td><td>✅ تم الحل</td><td>التفاوضات OPEN ← إلغاء تلقائي (NEGOTIATION_DISABLED)، بدون انتظار، بدون علامة ثقة. عروض الأسعار المتفق عليها ← تبقى نشطة حتى انتهائها (البائع وافق). عروض في السلة ← تبقى صالحة. فقط التفاوضات المستقبلية تُحظر</td></tr>
+<tr><td>G37</td><td>حساب أقصى حجز المخزون ناقص buyer_decision_timeout</td><td>✅ تم الحل</td><td>تمت إضافة مسار الموافقة الجزئية: موافقة + قرار مشتري + (دفع × محاولات). الافتراضي: 11 يوم. أسوأ حالة (S7=5): 15 يوم. المسار المباشر بدون تغيير: 8/12 يوم</td></tr>
+<tr><td>G38</td><td>تناقض نطاق فترة الانتظار في A1.4</td><td>✅ تم الحل</td><td>A1.4 كان يقول "نفس المنتج"، A1.1 يقول "لكل متغير منتج". تم توحيد A1.4 إلى "نفس <strong>متغير المنتج</strong>" — متسق في كل مكان</td></tr>
+<tr><td>G39</td><td>تناقض زر التفاوض "يختفي" مقابل "يتعطّل"</td><td>✅ تم الحل</td><td>A1.1 كان يقول "يختفي" بعد الفشل، لكن قسم الانتظار يقول "معطّل". تم التوحيد إلى "معطّل" — رمادي أثناء الانتظار، يتفعّل بعدها</td></tr>
+<tr><td>G40</td><td>تناقض الحالة النهائية لـ APPROVAL_TIMEOUT</td><td>✅ تم الحل</td><td>المهل (لا أحد تصرف) → EXPIRED: APPROVAL_TIMEOUT، PAYMENT_TIMEOUT. قرارات فعلية → CANCELLED: BUYER_DECISION_TIMEOUT (رفض ضمني)، PAYMENT_MAX_ATTEMPTS_EXCEEDED، SELLER_NO_RESPONSE، SELLER_SUSPENDED. تم فصل مخطط التدفق + جدول الأكواد</td></tr>
+<tr><td>G41</td><td>min_order_amount لا يُعاد فحصه بعد القبول الجزئي</td><td>✅ تم الحل</td><td>لما البائع يرسل قبول جزئي والإجمالي الموافق عليه < min_order_amount → تحذير للبائع مع خيار التأكيد أو الرجوع. تأكيد البائع الصريح يتجاوز الحد الأدنى (قرار واعي، ليس تجاوز صامت)</td></tr>
+<tr><td>G42</td><td>negotiation_cooldown_days في A1.9 لا يزال يقول "منتج" بدل "متغير"</td><td>✅ تم الحل</td><td>G38 أصلح A1.4 لكن فاته A1.9. تم التحديث إلى "نفس <strong>متغير المنتج</strong>" — متسق الآن في كل مكان</td></tr>
+<tr><td>G43</td><td>هل يقدر البائع يرفض بنود AUTO_APPROVED أثناء المراجعة؟</td><td>✅ تم الحل</td><td>نعم — البائع يشوف كل البنود، يقدر يرفض أي بند (حتى الموافقة تلقائيا). رفض بند موافق تلقائيا = علامة سلبية (أسوأ من رفض PENDING_REVIEW). الأفضل يرفض مبكرا من إلغاء الطلب كاملا لاحقا</td></tr>
+<tr><td>G44</td><td>شاشة مراجعة البائع — عرض البنود الموافقة تلقائيا</td><td>✅ تم الحل</td><td>كل البنود مرئية. الموافقة تلقائيا تظهر بشارة "موافق تلقائيا"، ليست مقفلة. البنود المعلقة قابلة للتعديل. البائع يقدر يغير حالة أي بند</td></tr>
+<tr><td>G45</td><td>عرض سعر بند مرفوض عالق كـ USED في طلب موافق جزئيا</td><td>✅ تم الحل</td><td>بند مرفوض + فيه quotation_id ← عرض السعر يرجع ACTIVE فورا (مؤقت جديد). الطلب يكمل مع البنود الثانية. المشتري يتبلّغ إن عرض السعر لا يزال صالح. يغطي حالة القبول الجزئي اللي G21 (مستوى الطلب) ما غطاها</td></tr>
+<tr><td>G46</td><td>صياغة إجمالي الدفع: "بنود APPROVED" مقابل "APPROVED + AUTO_APPROVED"</td><td>✅ تم الحل</td><td>خطوة 5 في A1.6 كانت تقول "بنود APPROVED فقط"، القاعدة الأساسية تقول "APPROVED + AUTO_APPROVED". تم توحيد خطوة 5 لتشمل AUTO_APPROVED</td></tr>
+<tr><td>G47</td><td>مخطط التدفق في A1.2 يقول "البنود المعلقة" بدل "كل البنود" — يناقض G43/G44</td><td>✅ تم الحل</td><td>G43/G44 قرروا البائع يراجع كل البنود (الموافقة تلقائيا + المعلقة). A1.5 تم تحديثها لكن مخطط التدفق في A1.2 اتنسى. تم التحديث إلى "البائع يراجع كل البنود (راجع A1.5)"</td></tr>
+<tr><td>G48</td><td>A1.6 ما يذكر buyer_decision_timeout</td><td>✅ تم الحل</td><td>A1.6 وصف خطوات القبول الجزئي لكن ما ذكر إيش يصير لو المشتري ما رد. تمت إضافة خطوة 7: إلغاء تلقائي (BUYER_DECISION_TIMEOUT) بعد buyer_decision_timeout_hours. مع إحالة لـ A1.2 و A1.7</td></tr>
+<tr><td>G49</td><td>تعديل كمية نقص المخزون ← إعادة فحص min_order_amount غير صريحة</td><td>✅ تم الحل</td><td>بعد قبول المشتري كمية مخفضة (نقص مخزون)، النظام لازم يعيد كل فحوصات ما قبل الشراء على الإجماليات المعدّلة. لو الإجمالي المعدّل < min_order_amount ← المشتري يتبلّغ. تمت الإضافة في A1.1 (<a href="#sc-g49">السيناريو ←</a>)</td></tr>
+<tr><td>G50</td><td>البائع ما يقدر يتصرف أثناء AWAITING_BUYER_DECISION</td><td>✅ تم الحل</td><td>تم التغيير من "غير متاح" إلى: البائع يقدر <strong>يسحب</strong> موافقته على بنود فردية (مش إلغاء الطلب). سبب مطلوب + علامة ثقة سلبية. المشتري يتبلّغ + إعادة فحص من السيرفر قبل تنفيذ قبول المشتري. كل البنود مسحوبة ← REJECTED تلقائي. المخزون/عرض السعر يتحرر فورا (<a href="#sc-g50">السيناريو ←</a>)</td></tr>
+<tr><td>G51</td><td>مخططات التدفق في A1.2 ناقصة مسار سحب البائع</td><td>✅ تم الحل</td><td>G50 أضاف سحب البائع أثناء AWAITING_BUYER_DECISION لكن المخططات ما تحدثت. تمت الإضافة: البائع يسحب الكل ← REJECTED في مخطط تدفق الطلب. وإضافة: البائع يسحب بند ← المخزون يتحرر في مخطط حجز المخزون</td></tr>
+<tr><td>G52</td><td>حقول بنود A1.3 ما تفرّق بين "مرفوض" و "مسحوب"</td><td>✅ تم الحل</td><td>مع G43 (رفض موافقة تلقائية) و G50 (سحب)، البنود تقدر تروح AUTO_APPROVED←REJECTED أو APPROVED←REJECTED. تمت إضافة حقل <code>previous_line_state</code> في A1.3 — يحفظ الحالة قبل الرفض. محرك الثقة يستخدمه: PENDING_REVIEW←REJECTED = عادي، AUTO_APPROVED←REJECTED(سحب) = أسوأ عقوبة</td></tr>
+<tr><td>G53</td><td>A1.7 ناقص — فقط 3 من 11 مهلة موثقة</td><td>✅ تم الحل</td><td>A1.7 "المهل والانتهاء" كان فيه فقط مهل التفاوض وعرض السعر ونافذة الدفع. ناقص: approval_timeout، buyer_decision_timeout، seller_response SLA، fulfillment_days، auto_deliver_days، auto_complete_days، وحالات الدفع الخاصة. تم الاستبدال بمصفوفة مهل شاملة (T1-T11) تغطي كل القواعد الزمنية. تم تصحيح "بعد APPROVED" إلى "AWAITING_PAYMENT"</td></tr>
+<tr><td>G54</td><td>قاعدة تدخل الأدمن في A1.8 غير محددة</td><td>✅ تم الحل</td><td>تم القرار: <strong>لا تدخل إداري لإعادة فتح طلبات نهائية</strong>. إعادة الفتح تسبب تعارضات (مخزون محرر، عروض أسعار مُعاد استخدامها، مشتري طلب من جديد). النظام فيه شبكات أمان: G21 إرجاع عرض السعر، مؤقتات جديدة، المشتري يقدر يطلب فورا. الأدمن يعالج الأخطاء عبر طلبات جديدة أو تعويض (<a href="#sc-g54">السيناريو ←</a>)</td></tr>
+<tr><td>G55</td><td>COMPLETED/DELIVERED بدون تتبع السبب</td><td>✅ تم الحل</td><td>COMPLETED و DELIVERED ممكن تتفعل من المشتري أو النظام. بدون السبب، ما نقدر نقيس تفاعل المشتري. تمت إضافة <code>delivery_reason</code> (BUYER_CONFIRMED / AUTO_DELIVERED) و <code>completion_reason</code> (BUYER_CONFIRMED / AUTO_COMPLETED). جدول A1.8 تحدّث، مخطط A1.2 تحدّث، قسم أكواد الأسباب تمت إضافته (<a href="#sc-g55">السيناريو ←</a>)</td></tr>
+<tr><td>G56</td><td>جدول إعدادات البائع في A1.9 بدون عمود قيود + <code>payment_window_hours</code> ناقصه S13</td><td>✅ تم الحل</td><td>قواعد التحقق كانت مدفونة بشكل غير متسق في الأوصاف. <code>payment_window_hours</code> ما كان فيه أي إشارة لسقف S13. تمت إضافة عمود "القيد" يوضح الحد الأدنى/الأقصى/حدود السوبر أدمن لكل إعداد. القيود انتقلت من نص الوصف إلى عمود مخصص</td></tr>
+<tr><td>G57</td><td><code>approval_timeout_hours</code> بدون سقف سوبر أدمن</td><td>✅ تم الحل</td><td>الإعداد الوحيد اللي يقفل المخزون قبل الدفع بدون حد أعلى. البائع يقدر يحدد 720 ساعة (30 يوم) ويقفل المخزون أثناء المراجعة. آلية SLA+التصعيد تاخذ ~6 أيام كحد أدنى للتدخل اليدوي. تمت إضافة S18 <code>max_approval_timeout_hours</code> (الافتراضي: 72 ساعة). البائع يحدد من 1 إلى سقف S18. متسق مع باقي الإعدادات المحدودة</td></tr>
+<tr><td>G58</td><td>A1.2 حجز المخزون الشرط 1 خطأ بعد G57 — S11 بدل S18، كل الحسابات غلط</td><td>✅ تم الحل</td><td>G57 أضاف S18 (72 ساعة) كسقف لـ <code>approval_timeout_hours</code> لكن A1.2 حجز المخزون لا يزال يشير لـ S11 (48 ساعة). كل حسابات أقصى قفل المخزون كانت أقل بيوم. تم التصحيح: S11←S18، مباشر افتراضي 8←<strong>9 أيام</strong>، مباشر أسوأ 12←<strong>13 يوم</strong>، جزئي افتراضي 11←<strong>12 يوم</strong>، جزئي أسوأ 15←<strong>16 يوم</strong></td></tr>
+<tr><td>G59</td><td>T6 <code>buyer_decision_timeout_hours</code> بدون تذكير</td><td>✅ تم الحل</td><td>المهل الثانية اللي تتطلب إجراء من المستخدم (T5, T7, T10) فيها تذكيرات عند 75%. T6 كان "—" — المشتري ما يحصل تحذير وموعد قرار القبول الجزئي يقترب. تمت إضافة تذكير 75% لـ T6، متسق مع T5/T7. بند ملموس لنظام إشعارات G2</td></tr>
+<tr><td>G60</td><td>إلغاء البائع عند APPROVED/AWAITING_PAYMENT — الحالة الناتجة غير محددة</td><td>✅ تم الحل</td><td>تعريف CANCELLED كان يقول "مشتري أو نظام" (يستثني البائع). جدول إلغاء البائع ما حدد الحالة الناتجة لـ APPROVED/AWAITING_PAYMENT. مخطط التدفق ناقص هالمسار. تم التصحيح: CANCELLED ← "مشتري أو بائع أو نظام"، صفوف البائع ← "→ CANCELLED"، مخطط التدفق يوضح إلغاء البائع/المشتري عند AWAITING_PAYMENT (<a href="#sc-g60">السيناريو ←</a>)</td></tr>
+<tr><td>G61</td><td>قائمة قواعد A1.7 تقول "سقف S11" لـ T5، المفروض S18</td><td>✅ تم الحل</td><td>G57 أضاف S18 كسقف لـ <code>approval_timeout_hours</code>. صف T5 في مصفوفة المهل تحدّث لكن قائمة القواعد في نهاية A1.7 لا تزال تقول "سقف S11". تم التصحيح إلى S18</td></tr>
+<tr><td>G62</td><td>مخطط تدفق A1.4: EXPIRED ناقصه "(بعد فترة الانتظار)"</td><td>✅ تم الحل</td><td>سطر CANCELLED كان يقول "(بعد فترة الانتظار)" لكن سطر EXPIRED لا. كلاهما يفعّل فترة الانتظار حسب A1.7. تمت إضافة "(بعد فترة الانتظار)" لسطر EXPIRED</td></tr>
+</table>
+</div>
+
+<!-- ==================== A1.SC Scenarios ==================== -->
+<div class="decided">
+<h2><span class="decided-tag">مرجع</span> A1.SC &mdash; سيناريوهات توضيحية</h2>
+<p>سيناريوهات واقعية مرتبطة من الثغرات والقرارات. توضح <strong>لماذا</strong> كل قاعدة موجودة.</p>
+
+<details id="sc-g33">
+<summary><strong>SC-G33: نطاق max_active_negotiations (لكل متغير لكل مشتري)</strong></summary>
+<div class="card" style="margin-top:10px">
+<p><strong>الإعداد:</strong> أحمد يبي يشتري مواسير حديد من مصنع عمر. المنتج فيه متغيرات: 2 إنش و 3 إنش. عمر حدد <code>max_active_negotiations = 3</code>.</p>
+<ol>
+<li>أحمد يفتح تفاوض #1 على <strong>2 إنش</strong> (500 وحدة) ← OPEN ✅</li>
+<li>أحمد يفتح تفاوض #2 على <strong>2 إنش</strong> (1000 وحدة، كمية مختلفة) ← OPEN ✅</li>
+<li>أحمد يفتح تفاوض #3 على <strong>2 إنش</strong> (200 وحدة) ← OPEN ✅</li>
+<li>أحمد يحاول تفاوض #4 على <strong>2 إنش</strong> ← <strong>ممنوع</strong> (الحد 3 وصل لهذا المتغير)</li>
+<li>أحمد يفتح تفاوض #1 على <strong>3 إنش</strong> (300 وحدة) ← <strong>مسموح</strong> ✅ (متغير مختلف، عداد جديد)</li>
+</ol>
+<p><strong>ليش مهم:</strong> بدون نطاق "لكل متغير"، أحمد لو وصل الحد على 2 إنش بينحظر من التفاوض على 3 إنش — غير عادل. كل متغير = خط منتج منفصل = حد منفصل.</p>
+</div>
+</details>
+
+<details id="sc-g45">
+<summary><strong>SC-G45: عرض السعر يرجع ACTIVE لما البند ينرفض (قبول جزئي)</strong></summary>
+<div class="card" style="margin-top:10px">
+<p><strong>الإعداد:</strong> أحمد يطلب من عمر: بند 1 = مواسير حديد 500 × $8 (متفاوض، عرض سعر #123) + بند 2 = قضبان حديد 200 × $15 (سعر معلن).</p>
+<ol>
+<li>عمر يراجع: <strong>يوافق</strong> على بند 2، <strong>يرفض</strong> بند 1 (INSUFFICIENT_STOCK)</li>
+<li>الطلب ← AWAITING_BUYER_DECISION (قبول جزئي)</li>
+<li>عرض السعر #123 <strong>يرجع ACTIVE فورا</strong> (مؤقت <code>quotation_valid_days</code> جديد)</li>
+<li>أحمد يوصله إشعار: "عرض سعرك للمواسير بـ $8 لا يزال صالح لمدة 3 أيام"</li>
+<li>أحمد يقبل الجزئي ← يدفع لبند 2 فقط ($3,000)</li>
+<li>لاحقا، عمر يعيد التوفير ← أحمد يطلب مرة ثانية باستخدام عرض السعر #123 بنفس سعر $8</li>
+</ol>
+<p><strong>ليش مهم:</strong> بدون الإرجاع، عرض السعر يبقى عالق كـ USED (مربوط بالبند المرفوض). أحمد لازم يتفاوض من الصفر — ضياع وقت الطرفين على سعر اتفقوا عليه أصلا.</p>
+</div>
+</details>
+
+<details id="sc-g49">
+<summary><strong>SC-G49: نقص المخزون ← إعادة فحص min_order_amount</strong></summary>
+<div class="card" style="margin-top:10px">
+<p><strong>الإعداد:</strong> مصنع عمر. مواسير حديد $10/وحدة. <code>min_order_amount = $4,000</code>. أحمد (تاجر) يبي يشتري.</p>
+<ol>
+<li>أحمد يضيف <strong>500 ماسورة</strong> للسلة ← الإجمالي = 500 × $10 = <strong>$5,000</strong> ✅ (فوق الحد الأدنى $4,000)</li>
+<li>أحمد يضغط Checkout</li>
+<li>فحص ما قبل الشراء: فحص المخزون يكتشف <strong>350 وحدة فقط</strong> متاحة</li>
+<li>النظام يعرض: "فقط 350 من 500 متاح. سعرك المتفاوض لا يزال صالح. تكمل بـ 350؟"</li>
+<li>أحمد يوافق ← الكمية تتعدل لـ 350 ← الإجمالي الجديد = 350 × $10 = <strong>$3,500</strong></li>
+<li>النظام يعيد الفحوصات ← <strong>$3,500 < $4,000 min_order_amount</strong> ← <strong>ممنوع</strong></li>
+<li>أحمد يشوف: "الإجمالي المعدّل ($3,500) أقل من الحد الأدنى للبائع ($4,000). أضف بنود ثانية أو احذف هذا البند."</li>
+</ol>
+<p><strong>ليش مهم:</strong> بدون إعادة الفحص، طلب $3,500 بيعدّي — وينتهك الحد الأدنى للبائع نفسه. تعديل الكمية يغير الحسبة؛ كل الفحوصات لازم تتعاد على الأرقام الجديدة.</p>
+</div>
+</details>
+
+<details id="sc-g50">
+<summary><strong>SC-G50: سحب موافقة البائع أثناء AWAITING_BUYER_DECISION</strong></summary>
+<div class="card" style="margin-top:10px">
+<p><strong>الإعداد:</strong> مصنع عمر. أحمد يطلب 3 بنود:</p>
+<ul>
+<li>بند 1: مواسير حديد 500 × $8 (متفاوض، عرض سعر #123) — موافق من عمر</li>
+<li>بند 2: قضبان حديد 200 × $15 — مرفوض من عمر (مشكلة جودة)</li>
+<li>بند 3: براغي 1000 × $2 — موافق تلقائيا</li>
+</ul>
+<p>الطلب ← AWAITING_BUYER_DECISION. أحمد عنده 72 ساعة. الإجمالي الموافق = $6,000 (مواسير + براغي).</p>
+<ol>
+<li><strong>بعد 10 دقائق</strong>، مخزن عمر يكتشف تلف مائي بالمواسير</li>
+<li>عمر يضغط <strong>"سحب الموافقة"</strong> على بند 1 ← السبب: <code>DAMAGED_GOODS</code></li>
+<li><strong>علامة ثقة سلبية</strong> تتسجل على عمر (وافق ثم سحب)</li>
+<li>عرض السعر #123 <strong>يرجع ACTIVE فورا</strong> (مؤقت جديد)</li>
+<li>مخزون 500 ماسورة <strong>يتحرر فورا</strong></li>
+<li>أحمد يوصله إشعار: "البائع حدّث الطلب #1001. راجع قبل ما تقرر."</li>
+<li>أحمد يفتح الطلب ← يشوف: بند 1 مسحوب (السبب: بضاعة تالفة)، بند 3 براغي لا يزال موافق</li>
+<li>الإجمالي المحدّث: "الأصلي: $7,000 ← الموافق الحالي: $2,000"</li>
+<li>أحمد يقرر: يقبل البراغي فقط ($2,000) أو يرفض الكل</li>
+</ol>
+<p><strong>البديل — عمر يسحب بند 3 كمان (كل البنود):</strong></p>
+<ul>
+<li>كل البنود الموافقة مسحوبة ← الطلب يتحول تلقائيا إلى <strong>REJECTED</strong></li>
+<li>أحمد يتبلّغ: "البائع سحب كل البنود الموافقة. الطلب مرفوض."</li>
+<li><code>buyer_decision_timeout</code> يُلغى — ما في قرار مطلوب</li>
+</ul>
+<p><strong>ليش مهم:</strong> بدون السحب، عمر يقعد 72 ساعة يعرف إنه ما يقدر يشحن المواسير. أحمد ممكن يقبل الجزئي، وبعدين عمر يلغي عند AWAITING_PAYMENT — ضياع وقت أحمد. مع السحب: عمر يتصرف فورا، أحمد يشوف الواقع، عرض السعر يتحرر لإعادة الاستخدام. تصرف صادق، وقت أقل ضايع.</p>
+</div>
+</details>
+
+<details id="sc-g54">
+<summary><strong>SC-G54: ليش ما نسمح بإعادة فتح الطلبات النهائية</strong></summary>
+<div class="card" style="margin-top:10px">
+<p><strong>الإعداد:</strong> مصنع عمر. أحمد يطلب 500 ماسورة حديد × $8 (متفاوض، عرض سعر #123). طلب #1001.</p>
+<ol>
+<li>موظف عمر الجديد يرفض طلب #1001 بالغلط ← <strong>REJECTED</strong></li>
+<li>المخزون يتحرر (500 ماسورة متاحة مرة ثانية). عرض السعر #123 يرجع <strong>ACTIVE</strong> (G21)</li>
+<li>عمر يتصل بالدعم: "موظفي غلط! افتحوا #1001!"</li>
+</ol>
+<p><strong>لو الأدمن يقدر يعيد الفتح (المشكلة):</strong></p>
+<ol start="4">
+<li>في الساعتين من الرفض، أحمد أصلا طلب من جديد باستخدام عرض السعر #123 ← طلب #1002، 500 ماسورة محجوزة</li>
+<li>الأدمن يعيد فتح #1001 ← يحاول يحجز 500 ماسورة ← <strong>تعارض</strong>: #1001 يبي 500 + #1002 فيه 500 = 1000 مطلوبة، عمر عنده 500 بس</li>
+<li>عرض السعر #123 مستخدم في #1002 لكن #1001 كمان يدّعيه ← تناقض بيانات</li>
+<li>سجل التدقيق: #1001 كان REJECTED الساعة 10:00، حي مرة ثانية الساعة 12:00 ← التقارير خربت</li>
+</ol>
+<p><strong>بدون إعادة فتح (كيف يشتغل):</strong></p>
+<ol start="4">
+<li>الأدمن يقول لعمر: "أحمد أصلا طلب من جديد (#1002) بنفس عرض السعر. المشكلة انحلت."</li>
+<li>لو أحمد ما طلب بعد: عرض السعر #123 لا يزال ACTIVE ← أحمد يشتري ← طلب جديد #1003. نظيف</li>
+<li>لو عرض السعر انتهى: عمر يتواصل مع أحمد، يتفاوضون من جديد. صفقة جديدة، سجلات نظيفة</li>
+</ol>
+<p><strong>ليش مهم:</strong> النظام أصلا يتعامل مع "أوبس" بشكل سلس عبر إرجاع عرض السعر (G21). إعادة الفتح تضيف مخاطر (تعارض مخزون، طلبات مكررة، سجلات تدقيق مكسورة) بدون أي فائدة مقارنة بـ "اطلب من جديد".</p>
+</div>
+</details>
+
+<details id="SC-G60">
+<summary><strong>SC-G60: البائع يلغي بعد الموافقة — أي حالة؟</strong></summary>
+<div class="card" style="margin-top:10px">
+<p><strong>الإعداد:</strong> مصنع عمر. أحمد يطلب 500 ماسورة حديد × $8 (متفاوض، عرض سعر #123). كل البنود موافقة تلقائيا ← AWAITING_PAYMENT. أحمد عنده 48 ساعة للدفع.</p>
+<ol>
+<li>بعد 30 دقيقة، مدير مستودع عمر يبلّغ: المواسير فيها شرخ — مش آمنة للشحن</li>
+<li>عمر يفتح طلب #1001 ← AWAITING_PAYMENT ← يضغط "إلغاء الطلب" ← سبب: <code>DAMAGED_GOODS</code></li>
+<li>المخزون يتحرر. عرض السعر #123 يرجع ACTIVE (G21). أحمد يتبلّغ</li>
+</ol>
+<p><strong>بدون حالة ناتجة واضحة:</strong></p>
+<ul>
+<li>المطور ما يعرف: <code>REJECTED</code>؟ (يتناقض مع الموافقة — "كيف الطلب موافق عليه ومرفوض؟") <code>CANCELLED</code>؟ (التعريف يقول "مشتري أو نظام" — مش بائع)</li>
+<li>المطور يخترع <code>SELLER_CANCELLED</code> ← 5 حالات نهائية بدل 4، كل الاستعلامات والتقارير وفلاتر الواجهة تنكسر</li>
+<li>مخطط التدفق ما يوضح هالمسار ← مختبر الجودة يسأل "هل هذا ممكن أصلا؟"</li>
+</ul>
+<p><strong>مع التصحيح:</strong> CANCELLED = "مشتري أو بائع أو نظام." كود السبب (<code>DAMAGED_GOODS</code>، <code>cancelled_by = seller</code>) يوضح مين لغى. حالة نهائية وحدة، سجل تدقيق واضح، بدون غموض.</p>
+</div>
+</details>
+
+<details id="SC-G55">
+<summary><strong>SC-G55: ليش نحتاج سبب التسليم/الإكمال</strong></summary>
+<div class="card" style="margin-top:10px">
+<p><strong>الإعداد:</strong> المنصة فيها 1000 طلب مكتمل هالشهر. السوبر أدمن يبي يقيس تفاعل المشترين.</p>
+
+<p><strong>بدون تتبع السبب:</strong></p>
+<ul>
+<li>طلب #1001 ← DELIVERED (أحمد ضغط "استلمت الطلب") ← مخزن: DELIVERED، بدون سبب</li>
+<li>طلب #1002 ← DELIVERED (النظام تلقائي بعد 14 يوم، أحمد ما ضغط شي) ← مخزن: DELIVERED، بدون سبب</li>
+<li>طلب #1003 ← COMPLETED (أحمد ضغط "تأكيد الاستلام") ← مخزن: COMPLETED، بدون سبب</li>
+<li>طلب #1004 ← COMPLETED (النظام تلقائي بعد 7 أيام) ← مخزن: COMPLETED، بدون سبب</li>
+</ul>
+<p>الأربع طلبات تبين نفس الشيء. السوبر أدمن ما يقدر يجاوب: "كم نسبة المشترين اللي يأكدون التسليم؟" — مجهول. "هل الإشعارات التذكيرية تشتغل؟" — ما يقدر يقيس. "هل نعدل <code>auto_deliver_days</code>؟" — ما فيه بيانات.</p>
+
+<p><strong>مع تتبع السبب:</strong></p>
+<ul>
+<li>#1001 ← delivery_reason = <code>BUYER_CONFIRMED</code></li>
+<li>#1002 ← delivery_reason = <code>AUTO_DELIVERED</code></li>
+<li>#1003 ← completion_reason = <code>BUYER_CONFIRMED</code></li>
+<li>#1004 ← completion_reason = <code>AUTO_COMPLETED</code></li>
+</ul>
+<p>الحين: "70% تسليم تلقائي ← الإشعارات ما تشتغل، نضيف push notification." أو: "90% إكمال تلقائي بدون نزاع ← <code>auto_complete_days</code> = 7 صحيح."</p>
+
+<p><strong>ليش مهم:</strong> حقلين بسيطين في سجل الطلب، ينحطون تلقائي من النظام. بدون أي تغيير للمستخدم. يمكّنون ضبط الإعدادات (S8, S9) واستراتيجية الإشعارات بناءً على بيانات حقيقية.</p>
+</div>
+</details>
+
+</div>
+
+<!-- ==================== A2-A5 unchanged ==================== -->
+<div class="card">
+<h2>A2 &mdash; نموذج الدفع (Payment Model)</h2>
+<p>نموذج واقعي على مرحلتين:</p>
+<table>
+<tr><th style="width:20%">المرحلة</th><th style="width:80%">الوصف</th></tr>
+<tr><td><span class="highlight">X (الحالية)</span></td><td>تحويل بنكي خارج المنصة &mdash; المنصة تدير: إثبات الدفع + تأكيد/رفض من البائع</td></tr>
+<tr><td>Y (مستقبلية)</td><td>بوابة دفع داخل المنصة &mdash; معطلة افتراضيا بـ Feature Flag</td></tr>
+</table>
+<div class="flow">AWAITING_PAYMENT → PAYMENT_SUBMITTED → PAYMENT_CONFIRMED / PAYMENT_REJECTED / PAYMENT_EXPIRED</div>
+</div>
+
+<div class="card">
+<h2>A3 &mdash; محرك التسعير (Pricing Engine)</h2>
+<table>
+<tr><th style="width:25%">النوع</th><th style="width:15%">الأولوية</th><th style="width:60%">الوصف</th></tr>
+<tr><td>SPECIAL</td><td>1 (الأعلى)</td><td>سعر خاص لعميل محدد</td></tr>
+<tr><td>SEASONAL</td><td>2</td><td>سعر موسمي</td></tr>
+<tr><td>RELATIONSHIP</td><td>3</td><td>سعر حسب العلاقة</td></tr>
+<tr><td>DEFAULT</td><td>4 (الأدنى)</td><td>السعر الافتراضي</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>A4 &mdash; محرك الثقة (Trust Engine)</h2>
+<ul>
+<li>تقييمات متعددة الأبعاد، شكاوى محققة فقط تؤثر</li>
+<li>إيقاف تدريجي: Warning &rarr; Soft Block &rarr; Temp Suspension &rarr; Permanent</li>
+<li>عدالة البائع الجديد (Under Evaluation)</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>A5 &mdash; الحالات الحافة (Edge Cases)</h2>
+<table>
+<tr><th style="width:30%">السيناريو</th><th style="width:70%">ماذا يحصل</th></tr>
+<tr><td>عدم استجابة البائع</td><td>مسار تصعيد بعد SLA</td></tr>
+<tr><td>إلغاء المشتري</td><td>حسب السياسة + منع الإساءة</td></tr>
+<tr><td>نزاع أسعار</td><td>Snapshot + تتبع التفاوض</td></tr>
+<tr><td>نزاع دفع</td><td>إعادة محاولة + سياسات انتهاء</td></tr>
+<tr><td>إساءة استخدام</td><td>بلاغ Trust / سبام تفاوض / طلبات وهمية</td></tr>
+</table>
+</div>
+
+<div class="nav">
+  <a href="0001.html">&rarr; السابق: نظرة عامة</a>
+  <a href="0003.html">التالي: المتانة التقنية (B) &larr;</a>
+</div>
+
+</body>
+</html>

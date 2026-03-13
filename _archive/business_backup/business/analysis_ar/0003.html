@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0003 - المتانة التقنية (B)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; color: #e0e0e0; max-width: 900px; margin: 40px auto; padding: 0 30px; line-height: 2; }
+  h1 { color: #00d2ff; border-bottom: 2px solid #00d2ff; padding-bottom: 10px; }
+  h2 { color: #7fdbca; margin-top: 30px; }
+  h3 { color: #c792ea; }
+  .card { background: #16213e; border-radius: 10px; padding: 20px 25px; margin: 15px 0; border-right: 4px solid #00d2ff; }
+  .highlight { background: #0f3460; padding: 3px 10px; border-radius: 5px; color: #00d2ff; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  th { background: #0f3460; color: #00d2ff; padding: 12px; text-align: right; }
+  td { padding: 10px 12px; border-bottom: 1px solid #2a2a4a; vertical-align: top; }
+  tr:hover { background: #16213e; }
+  .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid #2a2a4a; }
+  .nav a { color: #00d2ff; text-decoration: none; padding: 8px 20px; border: 1px solid #00d2ff; border-radius: 5px; }
+  .nav a:hover { background: #00d2ff; color: #1a1a2e; }
+  .flow { background: #0f3460; padding: 10px 20px; border-radius: 8px; margin: 10px 0; text-align: center; direction: ltr; letter-spacing: 1px; color: #7fdbca; }
+  .rule { background: #2d1b1b; border-right: 4px solid #ff6b6b; padding: 10px 20px; border-radius: 8px; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<h1>B) المتانة التقنية &mdash; Technical Soundness</h1>
+<p>الهدف: إثبات أن النظام <strong>قابل للصيانة والتوسع</strong> بدون إعادة بناء.</p>
+
+<div class="card">
+<h2>B1 &mdash; البنية والحدود (Architecture & Boundaries)</h2>
+<h3>فصل المحركات الثلاثة</h3>
+<table>
+<tr><th style="width:25%">المحرك</th><th style="width:75%">القاعدة</th></tr>
+<tr><td>State Machine</td><td>لا يعتمد على Trust Engine &mdash; يعمل بشكل مستقل</td></tr>
+<tr><td>Trust Engine</td><td>يقرأ نتائج/أحداث State Machine فقط &mdash; لا يغير حالة الطلب مباشرة</td></tr>
+<tr><td>Pricing Engine</td><td>يُستدعى في نقاط محددة فقط: عرض المنتج / إرسال الطلب / التفاوض</td></tr>
+</table>
+<h3>اتجاه التبعيات</h3>
+<div class="flow">UI &rarr; Application &rarr; Domain &rarr; Persistence</div>
+<div class="rule">
+<strong>ممنوع:</strong> Trust يغير حالة الطلب مباشرة<br>
+<strong>مسموح:</strong> Trust يفرض Soft Block عبر Policy Layer (قرار إداري واضح)
+</div>
+<ul>
+<li>OrderEvents table كمصدر تشغيل (حتى بدون Message Broker)</li>
+<li>لا تبعيات دائرية بين الخدمات</li>
+<li>العقود المشتركة في Module مستقل</li>
+<li>Feature Flags لبوابة الدفع Y</li>
+<li>Ranking/Search يعتمد على trust_daily score وليس بيانات متذبذبة</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>B2 &mdash; سلامة نموذج البيانات (Data Model Integrity)</h2>
+<table>
+<tr><th style="width:30%">المجموعة</th><th style="width:70%">الجداول المطلوبة</th></tr>
+<tr><td>الطلبات والدفع</td><td>Order header + Lines, Offers/Counter offers versioning, Payment entity مستقل, Reason codes</td></tr>
+<tr><td>التسعير</td><td>price_lists, price_list_products, ranges, buyer_relationships, special_prices</td></tr>
+<tr><td>الثقة والمخالفات</td><td>ratings, reports, complaints (verified), violations, trust_current, trust_daily</td></tr>
+</table>
+<ul>
+<li>FK صحيح + سياسة ON DELETE واضحة</li>
+<li>Unique constraints لمنع التكرار</li>
+<li>أعمدة tenant scoping موجودة في كل جدول</li>
+<li>Pricing snapshot محفوظ على order_line</li>
+<li>Offer versions محفوظة</li>
+<li>Trust daily snapshot محفوظ</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>B3 &mdash; التتبع والمحاسبة (Auditability & Traceability)</h2>
+<p>أي قرار مهم في المنصة لازم يكون <span class="highlight">قابل للتفسير</span> و<span class="highlight">قابل للتتبع</span>.</p>
+<table>
+<tr><th style="width:30%">ماذا نتتبع</th><th style="width:70%">التفاصيل</th></tr>
+<tr><td>أحداث الطلب</td><td>كل Transition يولد Event &mdash; actor_type/actor_id محفوظين &mdash; payload فيه old/new values + أسباب</td></tr>
+<tr><td>قرارات التسعير</td><td>pricing_source محفوظ + matched_range_id + Snapshot يمنع التذبذب</td></tr>
+<tr><td>حسابات الثقة</td><td>metrics_json محفوظة + trust_daily snapshots + القدرة على شرح تفصيل النقاط</td></tr>
+<tr><td>نسب الفعل للفاعل</td><td>كل تعديل حساس مرتبط بمستخدم + admin overrides موثقة</td></tr>
+</table>
+<ul>
+<li>بناء Timeline كامل لأي طلب</li>
+<li>إثبات "ليش اتعلق هذا المصنع"</li>
+<li>إثبات "ليش هذا السعر اتحسب بهالشكل"</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>B4 &mdash; جودة الكود (Code Quality)</h2>
+<table>
+<tr><th style="width:30%">البند</th><th style="width:70%">التفاصيل</th></tr>
+<tr><td>التحقق من المدخلات</td><td>Backend يتحقق من كل شي &mdash; لا يعتمد على Frontend فقط</td></tr>
+<tr><td>Idempotency</td><td>تأكيد الدفع + إرسال الطلب &mdash; استدعاء مكرر لا يسبب مشاكل</td></tr>
+<tr><td>معالجة الأخطاء</td><td>صيغة خطأ موحدة + فصل أخطاء الأعمال عن أخطاء النظام</td></tr>
+<tr><td>حدود المعاملات</td><td>الانتقالات الحرجة في Transaction واحدة &mdash; منع الكتابة الجزئية</td></tr>
+<tr><td>استراتيجية الاختبار</td><td>Unit tests للمحركات + State machine transition tests + Integration tests</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>B5 &mdash; الأمان وعزل المستأجرين (Security & Tenant Isolation)</h2>
+<table>
+<tr><th style="width:30%">البند</th><th style="width:70%">التفاصيل</th></tr>
+<tr><td>المصادقة</td><td>JWT معد بشكل صحيح + سياسة تدوير/انتهاء Token</td></tr>
+<tr><td>الصلاحيات (RBAC)</td><td>صلاحيات على مستوى الشاشة + الإجراء &mdash; تطبيق من جهة الخادم</td></tr>
+<tr><td><span class="highlight">عزل المستأجرين</span></td><td>كل query محدود بـ company_id/factory_id &mdash; لا endpoints تسرب بيانات</td></tr>
+<tr><td>نطاق الوصول</td><td>مدير المصنع يشوف مصنعه فقط &mdash; حدود مدير النظام محددة</td></tr>
+<tr><td>منع الإساءة</td><td>Rate limits عند الحاجة + تدقيق النقاط الحساسة</td></tr>
+</table>
+</div>
+
+<div class="nav">
+  <a href="0002.html">&rarr; السابق: منطق الأعمال (A)</a>
+  <a href="0004.html">التالي: الواجهة والمستخدم (C) &larr;</a>
+</div>
+
+</body>
+</html>

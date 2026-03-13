@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0003-B5 — الأمان والصلاحيات</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="b-index.html">B) المتانة التقنية</a> / B5 — الأمان وعزل المستأجرين
+</div>
+
+<h1>B5) الأمان وعزل المستأجرين &mdash; Security &amp; Tenant Isolation</h1>
+
+<!-- ──────────────── B5.1 ──────────────── -->
+<div class="decided" id="b51">
+<h2><span class="decided-tag">تم الاعتماد</span> B5.1 &mdash; المصادقة (Authentication)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>JWT معد بشكل صحيح</td></tr>
+<tr><td>&#x2713;</td><td>سياسة تدوير/انتهاء Token</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B5.2 ──────────────── -->
+<div class="decided" id="b52">
+<h2><span class="decided-tag">تم الاعتماد</span> B5.2 &mdash; الصلاحيات RBAC (Authorization)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>صلاحيات على مستوى الشاشة + الإجراء</td></tr>
+<tr><td>&#x2713;</td><td>تطبيق من جهة الخادم (server-side enforcement)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B5.3 ──────────────── -->
+<div class="decided" id="b53">
+<h2><span class="decided-tag">تم الاعتماد</span> B5.3 &mdash; عزل المستأجرين (Tenant Isolation) <span class="highlight">حرج</span></h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>كل query محدود بـ <code>company_id</code> / <code>factory_id</code></td></tr>
+<tr><td>&#x2713;</td><td>لا يوجد endpoints تسرب بيانات بين المستأجرين</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B5.4 ──────────────── -->
+<div class="decided" id="b54">
+<h2><span class="decided-tag">تم الاعتماد</span> B5.4 &mdash; نطاق الوصول (Data Access Scoping)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>مدير المصنع يرى مصنعه فقط</td></tr>
+<tr><td>&#x2713;</td><td>حدود مدير النظام محددة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B5.5 ──────────────── -->
+<div class="decided" id="b55">
+<h2><span class="decided-tag">تم الاعتماد</span> B5.5 &mdash; منع الإساءة (Abuse Prevention)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>Rate limits عند الحاجة + تدقيق النقاط الحساسة</td></tr>
+</table>
+
+<h3>تحديد معدل Checkout (من تحليل حماية A1.2)</h3>
+<table>
+<tr><th style="width:40%">القاعدة</th><th style="width:60%">التفاصيل</th></tr>
+<tr><td>الحد القصير</td><td>حد أقصى 10 checkouts لكل 10 دقائق لكل مشتري</td></tr>
+<tr><td>الحد اليومي</td><td>حد أقصى 50 checkout يومياً لكل مشتري</td></tr>
+<tr><td>عند التجاوز</td><td><code>429 Too Many Requests</code> &mdash; "الدفع مقيد مؤقتاً"</td></tr>
+<tr><td>النطاق</td><td>ينطبق على كل استدعاءات API للدفع، ليس فقط الناجحة</td></tr>
+<tr><td>التسجيل</td><td><code>buyer_id</code>, <code>ip</code>, <code>timestamp</code>, <code>blocked_reason</code></td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<h1 id="b5p" style="margin-top:3rem;">B5.P) مصفوفة الصلاحيات التفصيلية &mdash; Permissions &amp; RBAC Matrix</h1>
+
+<!-- ──────────────── P1 ──────────────── -->
+<div class="decided" id="p1">
+<h2><span class="decided-tag">تم الاعتماد</span> P1 &mdash; صلاحيات مديري المنصة (Platform Admin)</h2>
+
+<h3>مستويات الصلاحية</h3>
+<table>
+<tr><th style="width:25%">المستوى</th><th style="width:75%">الوصف</th></tr>
+<tr><td><strong>Super Admin</strong></td><td>وصول كامل + لوحات النظام والتقارير</td></tr>
+<tr><td><strong>Admin (حسب المجال)</strong></td><td>تنفيذ المهام ضمن مجاله فقط</td></tr>
+</table>
+<blockquote>لا طبقة مشرف &mdash; النظام يتولى الرقابة عبر التعيين التلقائي والتنبيهات والتصعيد والتدقيق. انظر A0.1.</blockquote>
+
+<h3>مجالات المدير ووظائفه</h3>
+<table>
+<tr><th>المجال</th><th>الشاشات/الوظائف</th><th>من</th></tr>
+<tr><td>إدارة المنتجات</td><td>عرض القائمة، موافقة، رفض، طلب تعديلات، عرض التاريخ</td><td>مدير المنتجات</td></tr>
+<tr><td>التسجيل</td><td>عرض الطلبات، موافقة، رفض، طلب وثائق، عرض التاريخ</td><td>مدير التسجيل</td></tr>
+<tr><td>الدعم</td><td>عرض التذاكر، تعيين، رد، تصعيد، إغلاق، عرض التاريخ</td><td>مدير الدعم</td></tr>
+<tr><td>المحتوى</td><td>CRUD للفئات والخصائص والبانرات وإعدادات SEO</td><td>مدير المحتوى</td></tr>
+<tr><td>الثقة/الإشراف</td><td>عرض البلاغات، التحقق من الشكاوى، إصدار تحذيرات، إيقاف، رفع الإيقاف</td><td>مدير الثقة/الإشراف</td></tr>
+<tr><td>المالية</td><td>(مستقبلي) عرض المدفوعات، حل النزاعات، رقابة الاسترداد</td><td>مدير المالية</td></tr>
+</table>
+
+<h3>قواعد التعيين التلقائي</h3>
+<ul>
+<li>مهمة جديدة &rarr; تُعيَّن للمدير بأقصر قائمة انتظار</li>
+<li>إذا القوائم متساوية &rarr; round-robin</li>
+<li>Super Admin يمكنه إعادة التعيين يدوياً</li>
+<li>مهمة لم تُعالج ضمن SLA &rarr; تصعيد تلقائي</li>
+</ul>
+</div>
+
+<!-- ──────────────── P2 ──────────────── -->
+<div class="decided" id="p2">
+<h2><span class="decided-tag">تم الاعتماد</span> P2 &mdash; صلاحيات مستوى المنظمة (Organization-Level)</h2>
+
+<h3>صلاحيات المالك</h3>
+<p>على مستوى الشاشة &mdash; يتحكم فيها: إعدادات الدور الافتراضية + تجاوزات Super Admin.</p>
+
+<h3>صلاحيات المستخدم الفرعي</h3>
+<p>على مستوى الوظيفة لكل شاشة:</p>
+<table>
+<tr><th>الصلاحية</th><th>الرمز</th><th>الوصف</th></tr>
+<tr><td>بحث/عرض</td><td><code>R</code></td><td>عرض وبحث البيانات</td></tr>
+<tr><td>إنشاء</td><td><code>C</code></td><td>إنشاء سجلات جديدة</td></tr>
+<tr><td>تعديل</td><td><code>U</code></td><td>تعديل السجلات</td></tr>
+<tr><td>حذف</td><td><code>D</code></td><td>حذف السجلات</td></tr>
+</table>
+
+<h3>مثال مصفوفة الصلاحيات</h3>
+<table>
+<tr><th>الشاشة</th><th>المالك</th><th>المحاسب</th><th>المسوق</th><th>المستودع</th></tr>
+<tr><td>لوحة التحكم</td><td>R</td><td>R</td><td>R</td><td>R</td></tr>
+<tr><td>المنتجات</td><td>CRUD</td><td>R</td><td>RU</td><td>R</td></tr>
+<tr><td>الطلبات</td><td>CRUD</td><td>R</td><td>R</td><td>RU</td></tr>
+<tr><td>الفواتير</td><td>CRUD</td><td>CRUD</td><td>R</td><td>&mdash;</td></tr>
+<tr><td>المخزون</td><td>CRUD</td><td>R</td><td>&mdash;</td><td>CRUD</td></tr>
+<tr><td>التقارير</td><td>R</td><td>R</td><td>R</td><td>R</td></tr>
+<tr><td>الإعدادات</td><td>CRUD</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+<tr><td>المستخدمين/الفريق</td><td>CRUD</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── P3 ──────────────── -->
+<div class="decided" id="p3">
+<h2><span class="decided-tag">تم الاعتماد</span> P3 &mdash; صلاحيات العميل (Customer Permissions)</h2>
+<table>
+<tr><th>الشاشة</th><th>العميل</th></tr>
+<tr><td>تصفح/بحث المنتجات</td><td>R</td></tr>
+<tr><td>تفاصيل المنتج</td><td>R</td></tr>
+<tr><td>السلة / المفضلة</td><td>CRUD</td></tr>
+<tr><td>الطلبات (الخاصة)</td><td>CR</td></tr>
+<tr><td>الملف الشخصي</td><td>RU</td></tr>
+<tr><td>تذاكر الدعم</td><td>CR</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── P4 ──────────────── -->
+<div class="decided" id="p4">
+<h2><span class="decided-tag">تم الاعتماد</span> P4 &mdash; قواعد عزل المستأجرين (Tenant Isolation Rules)</h2>
+<ul>
+<li>كل query يجب أن يكون محدداً بـ <code>organization_id</code></li>
+<li>مدير المصنع يرى بيانات مصنعه فقط</li>
+<li>مدير التاجر يرى بيانات تاجره فقط</li>
+<li>المستخدمون الفرعيون يرون بيانات منظمتهم فقط</li>
+<li>العميل يرى بياناته الشخصية فقط</li>
+<li>مديرو المنصة يرون البيانات عبر المستأجرين ضمن نطاق مجالهم</li>
+<li>Super Admin يرى كل شيء</li>
+</ul>
+</div>
+
+<!-- ──────────────── P5 ──────────────── -->
+<div class="decided" id="p5">
+<h2><span class="decided-tag">تم الاعتماد</span> P5 &mdash; قواعد صلاحيات خاصة (Special Permission Rules)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">القاعدة</th></tr>
+<tr><td>&#x2713;</td><td>المستخدم الفرعي لا يمكن أن يملك صلاحيات أكثر من المالك</td></tr>
+<tr><td>&#x2713;</td><td>المالك لا يمكنه منح صلاحيات لا يملكها</td></tr>
+<tr><td>&#x2713;</td><td>Super Admin يمكنه تجاوز أي صلاحية</td></tr>
+<tr><td>&#x2713;</td><td>مستخدم معطل &rarr; كل الصلاحيات تُسحب فوراً</td></tr>
+<tr><td>&#x2713;</td><td>لوحات النظام مرئية لـ Super Admin فقط</td></tr>
+<tr><td>&#x2713;</td><td>قواعد التصعيد التلقائي قابلة للإعداد من Super Admin</td></tr>
+<tr><td>&#x2713;</td><td><strong>الإيقاف الدائم (A4.6 Level 4):</strong> فقط Super Admin يمكنه الموافقة على PERMANENTLY_SUSPENDED</td></tr>
+<tr><td>&#x2713;</td><td><strong>مراجعة الاستئناف:</strong> يجب أن يراجعها مدير ثقة/إشراف مختلف عن المُقرر الأصلي (A4.4)</td></tr>
+<tr><td>&#x2713;</td><td><strong>إنشاء المخالفات:</strong> فقط مدير الثقة/الإشراف (أو Super Admin) يمكنه إنشاء مخالفات (A4.5)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="b4-code-quality.html">&rarr; B4 جودة الكود</a>
+<a href="b-index.html">الفهرس</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

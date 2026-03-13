@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0004-C3 — واجهة الثقة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="c-index.html">C) الواجهة وتجربة المستخدم</a> / C3 — واجهة الثقة
+</div>
+
+<h1>C3) واجهة الثقة &mdash; Trust Visibility</h1>
+
+<!-- ──────────────── C3.1 ──────────────── -->
+<div class="decided" id="c31">
+<h2><span class="decided-tag">تم الاعتماد</span> C3.1 &mdash; ملف البائع العام (Public Seller Profile)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>عرض نقاط الثقة الإجمالية (مقياس 0-100، A4.1)</td></tr>
+<tr><td>&#x2713;</td><td>تفصيل الأبعاد الأربعة الفرعية (RD-1 إلى RD-4) + RD-6 مشروط (يظهر فقط عند وجود نزاع محلول، A4.2)</td></tr>
+<tr><td>&#x2713;</td><td>RD-5 المتوسط المرجح كـ "تقييم البائع" (1-5 نجوم، A4.2)</td></tr>
+<tr><td>&#x2713;</td><td>إجمالي عدد التقييمات</td></tr>
+<tr><td>&#x2713;</td><td>رسم بياني لتوزيع النجوم (1-5 نجوم لـ RD-5)</td></tr>
+<tr><td>&#x2713;</td><td>المراجعات الأخيرة مع النص (A4.2) &mdash; مُرقّمة (paginated)</td></tr>
+<tr><td>&#x2713;</td><td>شارة "تحت التقييم" حسب A4.7 (حد S33) &mdash; تُعرض بدلاً من النقاط الرقمية</td></tr>
+<tr><td>&#x2713;</td><td>حد أدنى للبيانات / تحت التقييم</td></tr>
+<tr><td>&#x2713;</td><td>لوحة تحكم البائع: اتجاهات الأبعاد، تنبيه أدنى بُعد، مقارنة بمتوسط الفئة، حالة الرد على التقييمات (معلق/تم الرد) (A4.2)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── C3.2 ──────────────── -->
+<div class="decided" id="c32">
+<h2><span class="decided-tag">تم الاعتماد</span> C3.2 &mdash; واجهة التقييمات (Ratings UI)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>الأبعاد مناسبة (RD-1 إلى RD-5 إجبارية، RD-6 مشروط على النزاع، A4.2)</td></tr>
+<tr><td>&#x2713;</td><td>تقييم واحد لكل <strong>طلب</strong> (ليس لكل بند &mdash; حسب قرار المرحلة X، A4.2)</td></tr>
+<tr><td>&#x2713;</td><td>تدفق: نشر ثم بلاغ (publish then report)</td></tr>
+<tr><td>&#x2713;</td><td>نموذج إرسال التقييم: 1-5 نجوم لكل بُعد + نص اختياري (حد S37 حرف). يجب إكمال جميع RD-1 إلى RD-5 للإرسال؛ لا يُسمح بالإرسال الجزئي (A4.2). إذا لم يستطع المشتري تقييم الكل، يتخطى التقييم كلياً</td></tr>
+<tr><td>&#x2713;</td><td>واجهة رد البائع: رد واحد لكل تقييم، نافذة S38 يوم (A4.2)</td></tr>
+<tr><td>&#x2713;</td><td>إجراءات المدير: HIDE_TEXT، INVALIDATE، REINSTATE (A4.2)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── C3.3 ──────────────── -->
+<div class="decided" id="c33">
+<h2><span class="decided-tag">تم الاعتماد</span> C3.3 &mdash; واجهة الشكاوى (Complaints UI)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>فصل الدعم عن الشكوى (التوجيه التلقائي حسب A4.3: اختيار الطلب + حالته يحدد القناة)</td></tr>
+<tr><td>&#x2713;</td><td>نموذج تقديم الشكوى (الفئة، الوصف، رفع الأدلة حسب A4.3)</td></tr>
+<tr><td>&#x2713;</td><td>عرض التوجيه التلقائي (حالة الطلب تحدد: مشكلة دعم أم شكوى)</td></tr>
+<tr><td>&#x2713;</td><td>متتبع حالة الشكوى (حالات دورة حياة A4.3: OPEN / UNDER_REVIEW / VERIFIED / REJECTED / CLOSED_INSUFFICIENT)</td></tr>
+<tr><td>&#x2713;</td><td>واجهة إضافة أدلة للشكاوى القائمة</td></tr>
+<tr><td>&#x2713;</td><td>عرض الحل للمشتري (إشعارات A4.3)</td></tr>
+<tr><td>&#x2713;</td><td>واجهة قائمة انتظار الشكاوى للمدير (سير عمل التحقيق A4.4)</td></tr>
+<tr><td>&#x2713;</td><td>مؤشر الشكاوى المحققة (عند الصلة)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── C3.4 ──────────────── -->
+<div class="decided" id="c34">
+<h2><span class="decided-tag">تم الاعتماد</span> C3.4 &mdash; عرض ثقة المشتري (Buyer Trust Display) <small>(مرئي للبائع)</small></h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>نقاط ثقة المشتري مرئية للبائع أثناء مراجعة الطلب والتفاوض (A4.1)</td></tr>
+<tr><td>&#x2713;</td><td>شارة "مشتري جديد (بدون سجل)" حتى يكمل المشتري <code>min_orders_for_buyer_stable_score</code> (S56، افتراضي: 5) طلبات (A4.7)</td></tr>
+<tr><td>&#x2713;</td><td>تفصيل فئات المشتري: موثوقية الدفع، الالتزام، الاستجابة (A4.1)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── C3.5 ──────────────── -->
+<div class="decided" id="c35">
+<h2><span class="decided-tag">تم الاعتماد</span> C3.5 &mdash; عرض الإيقاف والتشديد (Suspension &amp; Tightening Display)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>شارة "ثقة منخفضة" على ملف البائع عندما تكون النقاط &lt; S30 (تشديد A4.1، تجميلي فقط)</td></tr>
+<tr><td>&#x2713;</td><td>عرض حالة WARNING / SOFT_BLOCK / TEMP_SUSPENDED مع الشرح ومسار الاسترداد (A4.6)</td></tr>
+<tr><td>&#x2713;</td><td>"البائع لا يقبل طلبات جديدة حالياً" لبائعي SOFT_BLOCK (المستوى 2، A4.6)</td></tr>
+<tr><td>&#x2713;</td><td>رسالة ملف PERMANENTLY_SUSPENDED: "هذا البائع لم يعد نشطاً على InduMarket" (المستوى 4، A4.6)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="c2-pricing.html">&rarr; C2 شفافية التسعير</a>
+<a href="c4-error-ux.html">C4 واجهة الأخطاء &larr;</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

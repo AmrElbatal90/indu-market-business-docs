@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0002-A2 — نموذج الدفع</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="a-index.html">A) صحة منطق الأعمال</a> / A2 — نموذج الدفع
+</div>
+
+<h1>A2) نموذج الدفع &mdash; Payment Model</h1>
+
+<!-- ──────────────── A2.0 ──────────────── -->
+<div class="card" id="a20">
+<h2>A2.0 &mdash; النطاق وخريطة الوثيقة (Scope &amp; Document Map)</h2>
+
+<h3>ماذا يغطي A2</h3>
+<ul>
+<li>اختيار نموذج الدفع (المرحلة X / المرحلة Y)</li>
+<li>نموذج سياسة الدفع (لكل بائع)</li>
+<li>إعداد طرق الدفع (لكل مصنع)</li>
+<li>إدارة الحساب البنكي للبائع</li>
+<li>تأثير تصنيف المشتري على الدفع</li>
+<li>مرجع نموذج الإيرادات</li>
+<li>حالات الدفع والتدفق (مرجع مشترك مع A1)</li>
+</ul>
+
+<h3>فهرس المحتويات</h3>
+<table>
+<tr><th style="width:10%">#</th><th style="width:30%">القسم</th><th style="width:60%">الموضوع</th></tr>
+<tr><td><a href="#a21">A2.1</a></td><td>اختيار نموذج الدفع</td><td>استراتيجية المراحل X/Y، المرفوض Z، السياسات، البيانات البنكية</td></tr>
+<tr><td><a href="#a22">A2.2</a></td><td>حالات الدفع والتدفق</td><td>الحالات، الانتقالات، رفع الإثبات، أكواد الرفض، إعادة المحاولة</td></tr>
+<tr><td><a href="#a23">A2.3</a></td><td>مهلة تحقق البائع</td><td>مهلة استجابة البائع، التذكيرات، التصعيد</td></tr>
+<tr><td><a href="#a24">A2.4</a></td><td>إشعارات الدفع</td><td>كل محفّزات الإشعارات المتعلقة بالدفع (N1&ndash;N10, N7b)</td></tr>
+<tr><td><a href="#a25">A2.5</a></td><td>التصعيد والخلافات</td><td>تحقيق الإداري، الإجراءات المتاحة، القيود</td></tr>
+<tr><td><a href="#a26">A2.6</a></td><td>المرحلة Y (مستقبلي)</td><td>أسئلة مستقبلية معروفة، توجيهات معمارية لـ B2</td></tr>
+</table>
+
+<h3>العلاقة مع A1</h3>
+<ul>
+<li><strong>A1 يحدد الكيفية</strong> &mdash; آلة الحالات، الانتقالات، المهل الزمنية</li>
+<li><strong>A2 يحدد ماذا ولماذا</strong> &mdash; قرارات النموذج، السياسات، الإعدادات</li>
+<li>حالات الدفع (<code>AWAITING_PAYMENT</code>، <code>PAYMENT_SUBMITTED</code>، <code>PAYMENT_CONFIRMED</code>، <code>PAYMENT_REJECTED</code>) معرّفة في A1.3</li>
+</ul>
+
+<h4>مراجع A1 التفصيلية</h4>
+<table>
+<tr><th style="width:15%">قسم A1</th><th style="width:45%">ماذا يحدد للدفع</th><th style="width:40%">مرجع A2</th></tr>
+<tr><td>A1.1</td><td>فحص توفر المنتج عند الشراء &mdash; يؤثر على إجمالي الطلب عند AWAITING_PAYMENT</td><td>A2.1 (إجمالي الطلب = الكمية المعدّلة عند الشراء)</td></tr>
+<tr><td>A1.2</td><td>تقسيم السلة إلى طلبات (متعدد البائعين) &mdash; كل طلب = تدفق دفع مستقل</td><td>A2.1 تنسيق الدفع متعدد البائعين</td></tr>
+<tr><td>A1.3</td><td>تعريفات حالات الدفع (4 حالات)</td><td>A2.2 يوفر السياق التجاري</td></tr>
+<tr><td>A1.8</td><td>T7 إطار مهلة <code>payment_window_hours</code>، التذكيرات</td><td>A2.2 منطق إعادة المحاولة، A2.4 (إشعار N2)</td></tr>
+<tr><td>A1.9</td><td>حساب قفل المخزون، سياسة عدم الدفع (S14&ndash;S17)، الحماية من الإغراق</td><td>A2.1 تصنيف المشتري</td></tr>
+<tr><td>A1.11</td><td>مساءلة البائع SLA، سلسلة تصعيد S6/S11</td><td>A2.3 مهلة تحقق البائع</td></tr>
+<tr><td>A1.13</td><td>مصفوفة الانتقالات &mdash; الصفوف T-23 إلى T-30c (كل انتقالات الدفع). T-30a/b/c = إجراءات الإداري عند التصعيد</td><td>A2.2 تدفق الدفع، A2.5 التصعيد</td></tr>
+<tr><td>A1.14</td><td>جدول الإعدادات الرئيسي &mdash; يشمل S7 (سقف محاولات الدفع)، S13 (سقف نافذة الدفع)</td><td>A2.2 إعدادات الدفع (السقوف)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A2.1 ──────────────── -->
+<div class="decided" id="a21">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.1 &mdash; اختيار نموذج الدفع (Payment Model Selection)</h2>
+
+<h3>الاستراتيجية: نموذج على مرحلتين</h3>
+<table>
+<tr><th style="width:10%">المرحلة</th><th style="width:12%">الحالة</th><th style="width:78%">الوصف</th></tr>
+<tr>
+<td><span class="highlight">X</span></td>
+<td><span class="decided-tag">الحالية</span></td>
+<td>تحويل بنكي خارج المنصة &mdash; المشتري يحوّل مباشرة لحساب البائع البنكي، ثم يرفع إثبات الدفع على المنصة. البائع يراجع الإثبات ويؤكد أو يرفض.</td>
+</tr>
+<tr>
+<td>Y</td>
+<td><span class="new-tag">مستقبلية</span></td>
+<td>بوابة دفع داخل المنصة &mdash; نمط Marketplace Direct Settlement (مثل Stripe Connect / PayTabs Marketplace). معطلة افتراضيا بـ Feature Flag. تُفعّل لكل مصنع بعد اتفاقية + KYC. تشمل: وسيط دفع، escrow محتمل، تحقق تلقائي.</td>
+</tr>
+<tr>
+<td><del>Z</del></td>
+<td><span class="warn">مرفوض</span></td>
+<td>بوابة دفع خاصة بالبائع (callback) &mdash; <strong>رُفض:</strong> تكامل مختلف لكل بائع، استحالة توحيد التجربة، مشاكل تتبع وتسوية.</td>
+</tr>
+</table>
+
+<h3>ماذا تدير المنصة في المرحلة X؟</h3>
+<table>
+<tr><th style="width:30%">تدير</th><th style="width:30%">لا تدير</th></tr>
+<tr>
+<td>حالات الدفع (State Machine)</td>
+<td>تحويل الأموال الفعلي</td>
+</tr>
+<tr>
+<td>رفع وتخزين إثبات الدفع</td>
+<td>التحقق البنكي الآلي</td>
+</tr>
+<tr>
+<td>نوافذ الدفع والمهل الزمنية</td>
+<td>الحساب الوسيط (Escrow)</td>
+</tr>
+<tr>
+<td>محاولات الدفع وسياسات إعادة المحاولة</td>
+<td>العمولة (لا عمولة في المرحلة X)</td>
+</tr>
+<tr>
+<td>التصعيد لمدير المنصة عند الفشل</td>
+<td>استرداد الأموال التلقائي</td>
+</tr>
+</table>
+
+<h3>لماذا التحويل البنكي أولا؟</h3>
+<ul>
+<li><strong>واقعية الإطلاق:</strong> لا حاجة لعقود مع بوابات دفع أو تراخيص مالية</li>
+<li><strong>مألوف في السوق:</strong> التحويل البنكي هو الطريقة الأكثر شيوعا في تعاملات B2B في المنطقة</li>
+<li><strong>لا مخاطر مالية على المنصة:</strong> الأموال تنتقل مباشرة بين الطرفين</li>
+<li><strong>قابل للترقية:</strong> إضافة بوابة الدفع لاحقا لا يتطلب تغيير آلة الحالات &mdash; فقط إضافة قناة دفع جديدة</li>
+</ul>
+
+<div class="note">
+<strong>المخاطرة المقبولة:</strong> المنصة لا تستطيع التحقق من حدوث التحويل فعلا &mdash; تعتمد على صدق البائع عند التأكيد. التصعيد لمدير المنصة (A2.5) يغطي حالات الخلاف.
+</div>
+</div>
+
+<!-- ──────────────── A2.1 — سياسة الدفع ──────────────── -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.1.1 &mdash; نموذج سياسة الدفع (Payment Policy Model)</h2>
+
+<p>سياسة الدفع تُحدد <strong>على مستوى البائع</strong> (وليس على مستوى المنتج).</p>
+
+<table>
+<tr><th style="width:25%">السياسة</th><th style="width:45%">التدفق</th><th style="width:15%">المرحلة</th></tr>
+<tr>
+<td><code><strong>APPROVE_THEN_PAY</strong></code></td>
+<td>البائع يوافق على الطلب &rarr; المشتري يدفع خلال النافذة الزمنية</td>
+<td><span class="decided-tag">المرحلة X</span></td>
+</tr>
+<tr>
+<td><code>PREPAY_REQUIRED</code></td>
+<td>المشتري يدفع أولا &rarr; البائع يبدأ التنفيذ &mdash; يتطلب تغيير في آلة الحالات (تخطي/إعادة ترتيب خطوة الموافقة)</td>
+<td><span class="new-tag">مستقبلية</span></td>
+</tr>
+<tr>
+<td><code>CREDIT_ALLOWED</code></td>
+<td>المشتري الموثوق يحصل على دفع مؤجل &mdash; لا رفع إثبات، فوترة منفصلة</td>
+<td><span class="new-tag">مستقبلية</span></td>
+</tr>
+</table>
+
+<h3>لماذا على مستوى البائع وليس المنتج؟</h3>
+<ul>
+<li>الدفع قرار مالي/إداري، وليس صفة للمنتج</li>
+<li>نفس المشتري يطلب 3 منتجات بـ 3 سياسات دفع مختلفة = فوضى</li>
+<li>صعوبة إدارة المخاطر على مستوى المنتج</li>
+<li>المعيار في الصناعة: سياسة على مستوى البائع مع استثناءات حسب نوع المشتري</li>
+</ul>
+
+<div class="note">
+<strong>المرحلة X:</strong> تنفذ <code>APPROVE_THEN_PAY</code> فقط. تغييرات آلة الحالات المطلوبة لـ <code>PREPAY</code> و <code>CREDIT</code> مؤجلة.
+</div>
+</div>
+
+<!-- ──────────────── A2.1 — طرق الدفع ──────────────── -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.1.2 &mdash; إعداد طرق الدفع لكل مصنع (Payment Method Configuration)</h2>
+
+<h3>نموذج التفعيل على مستويين</h3>
+<ul>
+<li><strong>المستوى الأول: قدرة النظام</strong> (يتحكم فيه السوبر أدمن)
+  <ul><li>هل الدفع عبر المنصة (<code>PLATFORM_CHECKOUT</code>) مُفعّل عالمياً؟ نعم أو لا.</li></ul>
+</li>
+<li><strong>المستوى الثاني: تفعيل لكل مصنع</strong> (يتحكم فيه البائع)
+  <ul><li>هل هذا المصنع لديه اتفاقية؟ لو نعم ← يُفعَّل له.</li></ul>
+</li>
+</ul>
+
+<table>
+<tr><th style="width:15%">المرحلة</th><th style="width:35%">الطرق المتاحة</th><th style="width:50%">اختيار المشتري</th></tr>
+<tr>
+<td><span class="highlight">X</span></td>
+<td><code>BANK_TRANSFER</code> فقط</td>
+<td>لا خيار &mdash; تعيين تلقائي</td>
+</tr>
+<tr>
+<td>Y</td>
+<td><code>BANK_TRANSFER</code> + <code>PLATFORM_CHECKOUT</code> (لكل مصنع)</td>
+<td>المشتري يرى طرق المصنع المتاحة ويختار واحدة</td>
+</tr>
+</table>
+
+<h3>القواعد</h3>
+<ul>
+<li><strong>البائع يحدد</strong> الطرق المتاحة (من قائمة Super Admin المُفعّلة)</li>
+<li><strong>المشتري يختار</strong> من طرق البائع المتاحة عند <code>AWAITING_PAYMENT</code></li>
+<li>عند توفر طريقة واحدة فقط &rarr; تعيين تلقائي، لا خيار يظهر</li>
+<li>عند توفر عدة طرق &rarr; المشتري يرى الجميع ويختار</li>
+</ul>
+
+<h3>متى يختار المشتري؟ &mdash; عند AWAITING_PAYMENT وليس أثناء الشراء</h3>
+<table>
+<tr><th style="width:30%">القاعدة</th><th style="width:70%">السبب</th></tr>
+<tr><td>الاختيار عند AWAITING_PAYMENT</td><td>الدفع إجراء دفع، وليس إجراء طلب</td></tr>
+<tr><td>ليس أثناء Checkout</td><td>البائع قد يُفعّل/يُعطّل طرقا بين الشراء والموافقة. عند AWAITING_PAYMENT المشتري يرى أحدث الطرق المتاحة</td></tr>
+<tr><td>تأثير المرحلة X</td><td>لا خيار &mdash; <code>BANK_TRANSFER</code> فقط، تعيين تلقائي</td></tr>
+<tr><td>تأثير المرحلة Y</td><td>المشتري يفتح صفحة "ادفع الآن" &rarr; يرى الطرق المتاحة &rarr; يختار &rarr; يكمل</td></tr>
+</table>
+
+<h3>متطلبات هيكل البيانات (&rarr; B2)</h3>
+<table>
+<tr><th style="width:35%">الجدول/الحقل</th><th style="width:65%">الغرض</th></tr>
+<tr><td><code>payment_methods</code></td><td>كتالوج النظام (BANK_TRANSFER, PLATFORM_CHECKOUT)</td></tr>
+<tr><td><code>factory_payment_methods</code></td><td>تفعيل لكل مصنع</td></tr>
+<tr><td><code>order.payment_method</code></td><td>اختيار المشتري لهذا الطلب</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A2.1 — نموذج الإيرادات ──────────────── -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.1.3 &mdash; مرجع نموذج الإيرادات (Revenue Model Reference)</h2>
+
+<table>
+<tr><th style="width:15%">المرحلة</th><th style="width:25%">نموذج الإيرادات</th><th style="width:60%">التفاصيل</th></tr>
+<tr>
+<td><span class="highlight">X</span></td>
+<td>اشتراك فقط</td>
+<td>رسوم شهرية للمصنع/التاجر. لا عمولة على كل طلب. لا تعقيد مالي.</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>اشتراك + عمولة</td>
+<td><code>PLATFORM_CHECKOUT</code> يتيح خصم العمولة تلقائيا.</td>
+</tr>
+</table>
+
+<h3>لماذا الاشتراك أولا؟</h3>
+<ul>
+<li>يقلل التعقيد القانوني</li>
+<li>لا حاجة لتكامل دفع Marketplace</li>
+<li>لا حاجة لـ KYC حاليا</li>
+<li>بناء الثقة أولا، اختبار السوق، جمع البيانات</li>
+</ul>
+
+<div class="note">
+تفاصيل نموذج الاشتراك <strong>خارج نطاق A2</strong>. يُوثّق نموذج الإيرادات في وثيقة منفصلة.
+</div>
+</div>
+
+<!-- ──────────────── A2.1 — تصنيف المشتري ──────────────── -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.1.4 &mdash; تصنيف المشتري (Buyer Classification Concept)</h2>
+
+<p>ثلاث فئات للمشتري &mdash; تأثيرها على الدفع مؤجل للمراحل المستقبلية:</p>
+
+<table>
+<tr><th style="width:20%">التصنيف</th><th style="width:40%">المعنى</th><th style="width:40%">تأثير المرحلة X</th></tr>
+<tr>
+<td><code>New Buyer</code></td>
+<td>أول مرة أو سجل محدود</td>
+<td>تسمية فقط &mdash; لا تمييز في شروط الدفع</td>
+</tr>
+<tr>
+<td><code>Regular Buyer</code></td>
+<td>مشتريات متكررة، سجل جيد</td>
+<td>تسمية فقط &mdash; شروط قياسية</td>
+</tr>
+<tr>
+<td><code>Trusted Buyer</code></td>
+<td>نقاط ثقة عالية</td>
+<td>تسمية فقط &mdash; مستقبلا: <code>CREDIT_ALLOWED</code></td>
+</tr>
+</table>
+
+<h3>المرحلة X &mdash; سياسة عدم الدفع (التمييز الوحيد الفعّال)</h3>
+<table>
+<tr><th style="width:15%">المستوى</th><th style="width:40%">المحفّز</th><th style="width:45%">العقوبة</th></tr>
+<tr>
+<td>تحذير (S15)</td>
+<td>3 طلبات منتهية/ملغاة من المشتري خلال 30 يوم (S17)</td>
+<td><code>payment_window_hours</code> تُخفّض إلى <strong>50%</strong> من إعداد البائع</td>
+</tr>
+<tr>
+<td>حظر (S16)</td>
+<td>5 طلبات منتهية/ملغاة من المشتري خلال 30 يوم (S17)</td>
+<td>المشتري <strong>يُحظر من الشراء بالكامل</strong></td>
+</tr>
+</table>
+<ul>
+<li>العدّاد <strong>عام</strong> &mdash; يُحسب عبر كل البائعين، وليس لكل بائع</li>
+<li>نافذة متحركة (S17: 30 يوم) &mdash; الحوادث القديمة تسقط، المشتري يستطيع التعافي</li>
+<li>القواعد الكاملة: انظر A1.9</li>
+</ul>
+
+<h3>الحماية من الإغراق (S14)</h3>
+<div class="card">
+<p><code>S14: max_open_orders_per_buyer_per_seller</code> (الافتراضي: 5)</p>
+<p>الحد الأقصى للطلبات النشطة (غير النهائية) لكل مشتري لكل بائع. يمنع إساءة قفل المخزون المتعمدة.</p>
+<p>يُكمّل سياسة عدم الدفع (S15&ndash;S17): <strong>S14 يحد الضرر مسبقا</strong>، <strong>S15&ndash;S17 يعاقبان المتكررين بعد الحدث</strong>. انظر A1.9.</p>
+</div>
+
+<h3>المستقبل</h3>
+<ul>
+<li>البائع يستطيع تجاوز سياسة الدفع حسب تصنيف المشتري</li>
+<li><code>CREDIT_ALLOWED</code> يُفتح للمشتري الموثوق</li>
+<li>معايير التصنيف تُعرّف في A4 (محرك الثقة)</li>
+</ul>
+</div>
+
+<!-- ──────────────── A2.1 — الحساب البنكي ──────────────── -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.1.5 &mdash; إدارة الحساب البنكي للبائع (Seller Bank Account Management)</h2>
+
+<h3>ماذا يرى المشتري عند AWAITING_PAYMENT</h3>
+<table>
+<tr><th style="width:30%">الحقل</th><th style="width:70%">المصدر</th></tr>
+<tr><td>اسم البنك</td><td>الحساب البنكي الافتراضي للبائع</td></tr>
+<tr><td>اسم صاحب الحساب</td><td>الحساب البنكي الافتراضي للبائع</td></tr>
+<tr><td>IBAN / رقم الحساب</td><td>الحساب البنكي الافتراضي للبائع</td></tr>
+<tr><td>رقم المحفظة (إن وُجد)</td><td>الحساب البنكي الافتراضي للبائع</td></tr>
+<tr><td>المبلغ المطلوب تحويله</td><td>إجمالي الطلب</td></tr>
+<tr><td>رمز مرجع الطلب</td><td>يُولّد تلقائيا من النظام للتتبع. يجب أن يُدرجه المشتري في مذكرة التحويل البنكي. الصيغة مؤجلة إلى B2</td></tr>
+</table>
+
+<h3>مسار تسجيل الحساب البنكي</h3>
+<h4>مرحلة التسجيل</h4>
+<ol>
+<li>البائع يُسجّل حسابه (التسجيل سريع &mdash; البيانات البنكية اختيارية، يمكن إدخالها أو تخطيها).</li>
+<li>الإداري يوافق على التسجيل.</li>
+<li>البائع يستطيع: التصفح، إدارة الحساب، عرض السوق.</li>
+<li>لكن <strong>لا يستطيع:</strong> إضافة منتجات (مصنع) أو البيع (تاجر) بدون بيانات بنكية معتمدة.</li>
+</ol>
+
+<h4>المسار أ &mdash; البيانات البنكية أُدخلت أثناء التسجيل</h4>
+<ol>
+<li>الإداري يراجع البيانات البنكية ضمن مراجعة التسجيل.</li>
+<li><strong>موافقة:</strong> البائع يُفتح بالكامل.</li>
+<li><strong>رفض (مع السبب):</strong> البائع يعيد الإرسال ← الإداري يراجع مجدداً (بدون حد لعدد المحاولات).</li>
+</ol>
+
+<h4>المسار ب &mdash; البيانات البنكية تم تخطيها أثناء التسجيل</h4>
+<ol>
+<li>البائع يُدخل البيانات لاحقاً من لوحة التحكم.</li>
+<li>الإداري يراجع ويوافق.</li>
+<li><strong>موافقة:</strong> البائع يُفتح بالكامل.</li>
+<li><strong>رفض (مع السبب):</strong> البائع يعيد الإرسال ← الإداري يراجع مجدداً (بدون حد لعدد المحاولات).</li>
+</ol>
+
+<div class="note">
+<strong>بوابة الحجب:</strong> البائع <strong>لا يستطيع إضافة منتجات (مصنع) أو بيع منتجات (تاجر)</strong> حتى يتم إدخال البيانات البنكية واعتمادها من الإداري. الأنشطة الأخرى (التصفح، إدارة الحساب، عرض السوق) مسموحة بدون بيانات بنكية.
+</div>
+
+<h3>من يجب أن يوفر البيانات البنكية قبل التشغيل؟</h3>
+<table>
+<tr><th style="width:25%">نوع البائع</th><th style="width:30%">متى مطلوب؟</th><th style="width:45%">ماذا يُحجب بدونه؟</th></tr>
+<tr><td><strong>مصنع</strong></td><td>قبل إضافة المنتجات</td><td>لا يستطيع عرض أي منتج في السوق</td></tr>
+<tr><td><strong>تاجر</strong> (بائع)</td><td>قبل البيع</td><td>لا يستطيع تفعيل خاصية البيع</td></tr>
+<tr><td>تاجر (مشتري فقط)</td><td>غير مطلوب</td><td>يستطيع التصفح والشراء كمشتري بدون بيانات بنكية</td></tr>
+</table>
+
+<h3>مراجعة الإداري للبيانات البنكية</h3>
+<table>
+<tr><th style="width:30%">القاعدة</th><th style="width:70%">القرار</th></tr>
+<tr><td>سبب الرفض مطلوب؟</td><td><strong>نعم</strong> &mdash; الإداري يجب أن يوفر رمز سبب عند الرفض</td></tr>
+<tr><td>حد إعادة الإرسال؟</td><td><strong>بدون حد</strong> &mdash; البائع يستطيع إعادة الإرسال بعدد غير محدود</td></tr>
+<tr><td>هل البائع محجوب أثناء إعادة الإرسال؟</td><td><strong>نعم</strong> &mdash; محجوب من أنشطة المنتجات/البيع حتى الموافقة</td></tr>
+<tr><td>SLA مراجعة الإداري؟</td><td>نفس قائمة مراجعة الإداري للتسجيل &mdash; لا SLA منفصل</td></tr>
+</table>
+
+<h4>رموز أسباب رفض البيانات البنكية</h4>
+<table>
+<tr><th style="width:30%">الرمز</th><th style="width:70%">المعنى</th></tr>
+<tr><td><code>INVALID_IBAN</code></td><td>صيغة IBAN خاطئة أو لا تجتاز التحقق</td></tr>
+<tr><td><code>MISMATCHED_NAME</code></td><td>اسم صاحب الحساب لا يطابق اسم الشركة المسجل</td></tr>
+<tr><td><code>UNSUPPORTED_BANK</code></td><td>البنك غير مدرج في القائمة المدعومة</td></tr>
+<tr><td><code>INCOMPLETE_INFO</code></td><td>حقول مطلوبة ناقصة</td></tr>
+<tr><td><code>OTHER</code></td><td>سبب آخر &mdash; نص حر إلزامي</td></tr>
+</table>
+
+<h3>قواعد الحساب البنكي</h3>
+<table>
+<tr><th style="width:30%">القاعدة</th><th style="width:70%">القرار</th></tr>
+<tr>
+<td>متى يُدخل؟</td>
+<td><strong>اختياري أثناء التسجيل</strong> (تسجيل سريع). يمكن إضافته لاحقا من لوحة التحكم. مطلوب قبل إضافة المنتجات (مصنع) أو البيع (تاجر).</td>
+</tr>
+<tr>
+<td>هل يتطلب موافقة إداري؟</td>
+<td><strong>نعم</strong> &mdash; الإداري يوافق قبل أن يستطيع البائع إضافة منتجات أو البيع</td>
+</tr>
+<tr>
+<td>حسابات متعددة؟</td>
+<td>نعم &mdash; البائع يختار حسابا افتراضيا. المشتري يرى الافتراضي فقط.</td>
+</tr>
+<tr>
+<td>التحقق؟</td>
+<td>تحقق من صيغة IBAN (خوارزمي) + اسم البنك من قائمة منسدلة. لا تحقق من الملكية (مخاطرة مقبولة).</td>
+</tr>
+<tr>
+<td>ظهور للمشتري؟</td>
+<td>فقط عند <code>AWAITING_PAYMENT</code> &mdash; لا يظهر في ملف البائع</td>
+</tr>
+<tr>
+<td>تغيير أثناء طلبات الدفع؟</td>
+<td>مسموح &mdash; لكن البيانات البنكية <strong>تُنسخ snapshot على الطلب</strong> عند دخوله <code>AWAITING_PAYMENT</code>. التغيير ينطبق على الطلبات المستقبلية فقط.</td>
+</tr>
+<tr>
+<td>بيانات بنكية مفقودة؟</td>
+<td>النظام يحجب إضافة المنتجات (مصنع) والبيع (تاجر) حتى يتم إدخالها واعتمادها. التصفح والشراء مسموح.</td>
+</tr>
+</table>
+</div>
+
+<!-- ──────────────── A2.1 — الإعدادات ──────────────── -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> إعدادات A2.1</h2>
+<table>
+<tr><th style="width:5%">#</th><th style="width:28%">الإعداد</th><th style="width:12%">المستوى</th><th style="width:12%">النطاق</th><th style="width:10%">الافتراضي</th><th style="width:33%">الوصف</th></tr>
+<tr>
+<td>S19</td>
+<td><code>platform_checkout_enabled</code></td>
+<td>Super Admin</td>
+<td>عام</td>
+<td><code>false</code></td>
+<td>Feature Flag: هل PLATFORM_CHECKOUT متاح على مستوى النظام</td>
+</tr>
+<tr>
+<td>S20</td>
+<td><code>default_currency</code></td>
+<td>Super Admin</td>
+<td>عام</td>
+<td><code>SAR</code></td>
+<td>عملة المنصة. كل الأسعار والطلبات والمدفوعات بهذه العملة. تعدد العملات مؤجل للمرحلة Y</td>
+</tr>
+<tr>
+<td>&mdash;</td>
+<td><code>enabled_payment_methods</code></td>
+<td>البائع</td>
+<td>لكل مصنع</td>
+<td><code>[BANK_TRANSFER]</code></td>
+<td>طرق الدفع التي يوفرها هذا المصنع</td>
+</tr>
+<tr>
+<td>&mdash;</td>
+<td><code>default_bank_account_id</code></td>
+<td>البائع</td>
+<td>لكل مصنع</td>
+<td>أول حساب معتمد</td>
+<td>الحساب البنكي الذي يراه المشتري عند الدفع</td>
+</tr>
+</table>
+
+<div class="note">
+الإعدادات S7، S13 (سقف المحاولات/النافذة) موجودة في A1.14. الإعدادات S15&ndash;S17 (سياسة عدم الدفع) موجودة في A1.9.
+</div>
+</div>
+
+<!-- ──────────────── A2.1 — العملة ──────────────── -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.1.6 &mdash; العملة (Currency)</h2>
+
+<table>
+<tr><th style="width:30%">القاعدة</th><th style="width:70%">القرار</th></tr>
+<tr><td>عملة المرحلة X</td><td>عملة واحدة على مستوى المنصة. يحددها Super Admin (<code>S20: default_currency</code>). الافتراضي: <code>SAR</code></td></tr>
+<tr><td>إجمالي الطلب</td><td>دائما بعملة المنصة</td></tr>
+<tr><td>التحقق من مبلغ الإثبات</td><td>البائع يتحقق أن المبلغ بعملة المنصة يطابق إجمالي الطلب</td></tr>
+<tr><td>حساب البائع البنكي</td><td>يجب أن يكون بعملة المنصة</td></tr>
+<tr><td>تعدد العملات</td><td>مؤجل للمرحلة Y أو لاحقا. يتطلب أسعار صرف، منطق تحويل، توزيع مخاطر</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A2.1 — تنسيق الدفع المتعدد ──────────────── -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.1.7 &mdash; تنسيق الدفع لعدة بائعين (Multi-Seller Payment)</h2>
+
+<p>عندما يشتري المشتري من عدة بائعين، السلة تنقسم إلى طلبات منفصلة لكل بائع (A1.2). كل طلب مستقل.</p>
+
+<table>
+<tr><th style="width:30%">القاعدة</th><th style="width:70%">القرار</th></tr>
+<tr><td>التحويلات</td><td>واحد لكل بائع كحد أدنى. المشتري يحوّل لحساب كل بائع على حدة</td></tr>
+<tr><td>رفع الإثبات</td><td>إثبات واحد لكل طلب. كل طلب يحصل على إثباته الخاص</td></tr>
+<tr><td>المؤقتات المستقلة</td><td>كل طلب له مؤقت <code>payment_window_hours</code> خاص به</td></tr>
+<tr><td>نجاح جزئي</td><td>نعم &mdash; بعض الطلبات قد تنجح وأخرى تنتهي صلاحيتها. طبيعي حسب A1</td></tr>
+<tr><td>تحويل مجمع لنفس البائع</td><td><strong>غير مسموح في المرحلة X.</strong> إثبات واحد لكل طلب، المبلغ يجب أن يطابق إجمالي الطلب. يبقي التحقق بسيطا</td></tr>
+</table>
+
+<div class="note">
+المرحلة Y (<code>PLATFORM_CHECKOUT</code>) قد تدعم الدفع المجمع أو Checkout لعدة بائعين &mdash; نطاق مستقبلي.
+</div>
+</div>
+
+<!-- ──────────────── A2.2 ──────────────── -->
+<div class="decided" id="a22">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.2 &mdash; حالات الدفع والتدفق (Payment States &amp; Flow)</h2>
+
+<div class="note">
+<strong>مرجع:</strong> حالات الدفع معرّفة في A1.3. هذا القسم يوفر السياق التجاري والقواعد.
+</div>
+
+<h3>حالات الدفع</h3>
+<table>
+<tr><th style="width:25%">الحالة</th><th style="width:15%">صاحب القرار</th><th style="width:60%">المعنى</th></tr>
+<tr><td><code>AWAITING_PAYMENT</code></td><td>المشتري</td><td>نافذة الدفع مفتوحة &mdash; المشتري يجب أن يرفع إثبات الدفع خلال <code>payment_window_hours</code></td></tr>
+<tr><td><code>PAYMENT_SUBMITTED</code></td><td>البائع</td><td>المشتري رفع إثبات الدفع &mdash; بانتظار مراجعة البائع</td></tr>
+<tr><td><code>PAYMENT_CONFIRMED</code></td><td>&mdash;</td><td>البائع أكد استلام المبلغ في حسابه البنكي &mdash; الطلب يتقدم للتنفيذ</td></tr>
+<tr><td><code>PAYMENT_REJECTED</code></td><td>&mdash;</td><td>البائع رفض الإثبات (<strong>حالة عبور مسجلة</strong>) &mdash; النظام يوجّه تلقائيا وفوريا: محاولات متبقية &rarr; <code>AWAITING_PAYMENT</code> بمؤقت جديد، نفدت المحاولات &rarr; تصعيد. المشتري لا يرى الطلب في هذه الحالة &mdash; يرى إشعار الرفض (N5) ويجد الطلب في <code>AWAITING_PAYMENT</code></td></tr>
+</table>
+
+<div class="rule">
+<h3>البوابة الصلبة (Hard Gate)</h3>
+<p><strong>لا يمكن لأي طلب الوصول إلى <code>READY</code> بدون المرور بـ <code>PAYMENT_CONFIRMED</code>.</strong></p>
+<ul>
+<li>النظام يرفض أي محاولة للتقدم إلى <code>READY</code> من أي حالة دفع أخرى</li>
+<li>هذا <strong>غير قابل للتفاوض</strong></li>
+<li>في التدفق الطبيعي، <strong>فقط البائع</strong> (مدير المصنع أو موظفه) يستطيع تأكيد الدفع</li>
+<li>في حالات التصعيد، الإداري يستطيع التأكيد القسري بشروط صارمة مبنية على أدلة (انظر <a href="#a25">A2.5 T-30a</a>) &mdash; هذا <strong>الاستثناء الوحيد</strong></li>
+</ul>
+</div>
+
+<h3>تدفق الدفع</h3>
+<h4>بداية تدفق الدفع</h4>
+<ol>
+<li>الطلب يُعتمد (<code>APPROVED</code>) &mdash; حالة عبور مسجلة تلقائياً.</li>
+<li>ينتقل فوراً إلى بانتظار الدفع (<code>AWAITING_PAYMENT</code>).</li>
+</ol>
+
+<h4>المشتري يرفع إثبات دفع</h4>
+<ol>
+<li>الحالة تصبح: إثبات مُقدَّم (<code>PAYMENT_SUBMITTED</code>).</li>
+<li><strong>البائع يؤكد:</strong> الدفع مؤكد (<code>PAYMENT_CONFIRMED</code>) ← ينتقل إلى التنفيذ.</li>
+<li><strong>البائع يرفض:</strong> الدفع مرفوض (<code>PAYMENT_REJECTED</code>).
+  <ul>
+  <li><strong>لو في محاولات متبقية:</strong> يرجع بانتظار الدفع (<code>AWAITING_PAYMENT</code>). المؤقت يُعاد.</li>
+  <li><strong>لو نفدت المحاولات:</strong> يُصعَّد لمدير المنصة. الخيارات:
+    <ul>
+    <li>تأكيد قسري مبني على أدلة (T-30a).</li>
+    <li>منح محاولة إضافية (T-30b).</li>
+    <li>إلغاء مع تحديد اللوم (T-30c).</li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li><strong>البائع يُوقف أثناء المراجعة:</strong> الطلب يُجمَّد (<code>FROZEN</code>). الإداري يتولى (انظر A2.5 T-32).</li>
+</ol>
+
+<h4>سيناريوهات أخرى أثناء بانتظار الدفع</h4>
+<ul>
+<li><strong>المشتري يلغي:</strong> الطلب يُلغى (<code>CANCELLED</code>). يُسجّل على المشتري.</li>
+<li><strong>البائع يلغي:</strong> الطلب يُلغى (<code>CANCELLED</code>). يُسجّل على البائع مع سبب إلزامي.</li>
+<li><strong>البائع يُوقف:</strong> الطلب يُلغى (<code>CANCELLED</code>) بسبب إيقاف البائع (<code>SELLER_SUSPENDED</code>). إشعار عاجل للمشتري: "لا تحوّل أموال" (انظر N9).</li>
+<li><strong>انتهاء المهلة:</strong> الطلب ينتهي (<code>EXPIRED</code>) بسبب انتهاء مهلة الدفع (<code>PAYMENT_TIMEOUT</code>). المخزون يتحرر.</li>
+</ul>
+
+<h3>تأثير الموافقة الجزئية على الدفع</h3>
+<div class="note">
+عندما يوافق البائع جزئيا على الطلب (A1.6)، فقط البنود المعتمدة تتقدم إلى <code>AWAITING_PAYMENT</code>. إجمالي الطلب يعكس البنود المعتمدة فقط. عروض أسعار البنود المرفوضة تعود إلى حالة ACTIVE فورا &mdash; المشتري يستطيع إنشاء طلب جديد منها بدون إعادة تفاوض. كل طلب ناتج له تدفق دفع مستقل خاص به.
+</div>
+
+<h3>تأثير الإلغاء على الثقة</h3>
+<ul>
+<li>إلغاء المشتري بعد APPROVED (بما فيها AWAITING_PAYMENT) يُحسب كحادثة عدم دفع (S15&ndash;S17). انظر A2.1.4 و A1.9. <a class="example-link" onclick="openExample('ex-a2-02')">سيناريو: تصعيد عقوبة المشتري</a></li>
+<li>إلغاء البائع بعد APPROVED يُحسب كمخالفة ثقة تجاه عتبة مساءلة البائع (S6). انظر A1.11. <a class="example-link" onclick="openExample('ex-a2-03')">سيناريو: مخالفات البائع</a></li>
+</ul>
+
+<h3>انتقال APPROVED &rarr; AWAITING_PAYMENT</h3>
+<ul>
+<li><code>APPROVED</code> هي <strong>حالة عبور مسجلة</strong> &mdash; تُسجل في <code>order_state_history</code> للتدقيق والإحصائيات</li>
+<li>النظام ينقل الطلب <strong>تلقائيا وفوريا</strong> إلى <code>AWAITING_PAYMENT</code></li>
+<li>المشتري يرى الطلب في حالة <code>AWAITING_PAYMENT</code> مع زر <strong>"ادفع الآن"</strong></li>
+<li>لا انتظار عند حالة APPROVED &mdash; انتقال فوري</li>
+</ul>
+
+<div class="note">
+<strong>تعديل نقص المخزون:</strong> إذا كان المخزون المتاح أقل من الكمية المتفاوض عليها عند الشراء (A1.2)، المشتري يستطيع قبول الكمية المخفّضة بنفس السعر المتفاوض عليه. إجمالي الطلب عند <code>AWAITING_PAYMENT</code> يعكس <strong>كمية الشراء المعدّلة</strong>، وليس الكمية المتفاوض عليها الأصلية. لا حاجة لإعادة تفاوض &mdash; السعر يبقى مقفلا.
+</div>
+
+<h3>إثبات الدفع &mdash; ماذا يرفع المشتري</h3>
+<table>
+<tr><th style="width:30%">المطلوب</th><th style="width:70%">التفاصيل</th></tr>
+<tr><td>صورة/مستند إيصال التحويل</td><td>يُظهر: المبلغ المحوّل، رقم الحساب، التاريخ/الوقت، رقم العملية (إن وجد)</td></tr>
+</table>
+
+<h3>قيود رفع إثبات الدفع</h3>
+<table>
+<tr><th style="width:25%">القاعدة</th><th style="width:75%">القرار</th></tr>
+<tr><td>الصيغ المقبولة</td><td><code>JPG</code>، <code>PNG</code>، <code>PDF</code></td></tr>
+<tr><td>حجم الملف الأقصى</td><td>5 ميجابايت لكل ملف</td></tr>
+<tr><td>عدد الملفات</td><td>1&ndash;3 ملفات لكل عملية رفع إثبات</td></tr>
+<tr><td>التخزين</td><td>تخزين المنصة &mdash; يُحتفظ به للتدقيق</td></tr>
+<tr><td>الرؤية</td><td>المشتري (إثباته فقط)، البائع (للمراجعة)، الإداري (عند التصعيد فقط)</td></tr>
+<tr><td>إعادة الرفع عند المحاولة</td><td>رفع جديد لكل محاولة. الإثبات السابق يُحفظ في سجل التدقيق</td></tr>
+</table>
+
+<h3>مراجعة البائع</h3>
+<ul>
+<li>البائع يراجع الإثبات يدويا</li>
+<li>يتحقق: هل المبلغ يطابق إجمالي الطلب؟ هل الحساب المستلم صحيح؟</li>
+<li>يوافق أو يرفض مع <strong>كود سبب إلزامي</strong></li>
+</ul>
+
+<h3>أكواد رفض الدفع</h3>
+<table>
+<tr><th style="width:25%">الكود</th><th style="width:75%">المعنى</th></tr>
+<tr><td><code>WRONG_AMOUNT</code></td><td>المبلغ لا يطابق إجمالي الطلب</td></tr>
+<tr><td><code>WRONG_ACCOUNT</code></td><td>التحويل لحساب بنكي خاطئ</td></tr>
+<tr><td><code>UNREADABLE_PROOF</code></td><td>الصورة غير واضحة / مقصوصة</td></tr>
+<tr><td><code>DUPLICATE_RECEIPT</code></td><td>نفس الإيصال استُخدم سابقا</td></tr>
+<tr><td><code>EXPIRED_RECEIPT</code></td><td>عملية قديمة، ليست لهذا الطلب</td></tr>
+<tr><td><code>OTHER</code></td><td>سبب آخر &mdash; نص حر إلزامي</td></tr>
+</table>
+
+<div class="note">
+<strong>تأثير على الثقة:</strong> سجل رفض الدفع (الأكواد، التكرار، الأنماط) يُغذي نقاط ثقة المشتري (انظر A4). معدلات رفض عالية عبر الطلبات قد تدل على رفع إثباتات مهمل، إثباتات مزيفة، أو مشاكل دفع مستمرة &mdash; مما يؤثر على تصنيف المشتري بمرور الوقت.
+</div>
+
+<h3>منطق إعادة المحاولة عند الرفض</h3>
+<table>
+<tr><th style="width:30%">القاعدة</th><th style="width:70%">التفاصيل</th></tr>
+<tr><td>إعادة المؤقت</td><td>عند كل رفض، مؤقت <code>payment_window_hours</code> <strong>يُعاد بالكامل</strong> &mdash; المشتري يحصل على نافذة جديدة كاملة</td></tr>
+<tr><td>الحد الأقصى</td><td><code>payment_attempts</code> يحدده البائع (1 إلى S7=5). الافتراضي: 3</td></tr>
+<tr><td>أسوأ حالة للقفل</td><td>انظر A1.9 &mdash; يشمل مرحلة الموافقة + كل نوافذ إعادة المحاولة. A2 لا يملك هذا الحساب. <a class="example-link" onclick="openExample('ex-a2-01')">سيناريو: حساب أسوأ حالة</a></td></tr>
+<tr><td>عند نفاد المحاولات</td><td><strong>لا يُلغى تلقائيا</strong> &mdash; الطلب يبقى في PAYMENT_SUBMITTED (علامة FROZEN حسب A1.13 T-34). الإداري يستلم تذكرة تصعيد. انظر A2.5 لإجراءات الإداري (T-30a/b/c)</td></tr>
+</table>
+
+<h3>ماذا يُحسب في عدّاد عدم الدفع (S15&ndash;S17) وماذا لا يُحسب</h3>
+<table>
+<tr><th style="width:50%">يُحسب (عدم دفع)</th><th style="width:50%">لا يُحسب (المشتري كان يحاول)</th></tr>
+<tr>
+<td><code>PAYMENT_TIMEOUT</code> &mdash; النافذة انتهت، المشتري لم يرفع إثبات أبدا</td>
+<td><code>PAYMENT_MAX_ATTEMPTS_EXCEEDED</code> &mdash; المشتري رفع إثباتات، البائع رفضها كلها &rarr; تصعيد</td>
+</tr>
+<tr>
+<td>إلغاء المشتري عند <code>AWAITING_PAYMENT</code></td>
+<td>التصعيد لمدير المنصة &mdash; المشتري حاول الدفع، الخطأ غير واضح</td>
+</tr>
+</table>
+<div class="note">
+<strong>القاعدة:</strong> المشتري الذي يرفع 5 إثباتات ويُرفض 5 مرات كان <strong>يحاول الدفع</strong>. معاقبته كمتخلف عن الدفع غير عادلة &mdash; مدير المنصة يحقق في من المخطئ (انظر A2.5).
+</div>
+
+<h3>إعدادات الدفع</h3>
+<table>
+<tr><th style="width:10%">المستوى</th><th style="width:25%">الإعداد</th><th style="width:15%">النطاق</th><th style="width:15%">الافتراضي</th><th style="width:35%">الوصف</th></tr>
+<tr><td>البائع</td><td><code>payment_window_hours</code></td><td>1 &ndash; S13</td><td>48</td><td>ساعات المهلة لرفع إثبات الدفع</td></tr>
+<tr><td>البائع</td><td><code>payment_attempts</code></td><td>1 &ndash; S7</td><td>3</td><td>عدد المحاولات قبل التصعيد</td></tr>
+<tr><td>Super Admin</td><td><code>S7: max_payment_attempts</code></td><td>عام</td><td>5</td><td>سقف محاولات الدفع</td></tr>
+<tr><td>Super Admin</td><td><code>S13: max_payment_window_hours</code></td><td>عام</td><td>48</td><td>سقف نافذة الدفع &mdash; يمنع قفل المخزون طويلا</td></tr>
+</table>
+
+<div class="note">
+<strong>تخفيض المتخلفين عن الدفع:</strong> عندما يكون عداد المشتري للتخلف عن الدفع ≥ S15 <code>soft_threshold</code> (A1.9)، يتم <strong>تنصيف</strong> مهلة <code>payment_window_hours</code> الخاصة به (تُقرَّب لأعلى). مثال: 48 ساعة عادية ← 24 ساعة. هذا يقلل مدة حجز المخزون للمتخلفين المتكررين مع إعطائهم فرصة للدفع.
+</div>
+
+<div class="note">
+<strong>بعد <code>PAYMENT_CONFIRMED</code>:</strong> الطلب يدخل مرحلة التنفيذ. إيقاف البائع (T-36) وتجاوز مهلة التنفيذ (T-37) معرّفة في A1.10/A1.11 &mdash; خارج نطاق A2.
+</div>
+</div>
+
+<!-- ──────────────── A2.3 ──────────────── -->
+<div class="decided" id="a23">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.3 &mdash; مهلة تحقق البائع من الدفع (Seller Payment Verification SLA)</h2>
+
+<div class="note">
+<strong>مرجع:</strong> مهلة استجابة البائع العامة معرّفة في A1.11. هذا القسم يحدد القواعد الخاصة بالدفع.
+</div>
+
+<h3>مهلة استجابة البائع عند PAYMENT_SUBMITTED</h3>
+<p>البائع يجب أن يؤكد أو يرفض إثبات الدفع خلال <code>seller_response_hours</code> (يحدده البائع، السقف S11: 48 ساعة).</p>
+
+<table>
+<tr><th style="width:25%">القاعدة</th><th style="width:75%">التفاصيل</th></tr>
+<tr><td>المهلة</td><td><code>seller_response_hours</code> تنطبق على PAYMENT_SUBMITTED (نفس الإعداد المستخدم لكل خطوات استجابة البائع)</td></tr>
+<tr><td>السقف</td><td>S11: <code>max_seller_response_days</code> = يومين</td></tr>
+<tr><td>التذكيرات</td><td>النظام يذكّر البائع عند 50% و 75% من المهلة (انظر A2.4 إشعار N4)</td></tr>
+<tr><td>عدم الاستجابة</td><td>التجاوز = مخالفة تجاه عتبة S6 + انخفاض الترتيب</td></tr>
+<tr><td>التصعيد</td><td>بعد تجاوز S11 &rarr; تصعيد لمدير المنصة + مخالفة تلقائية</td></tr>
+<tr><td>التجاوزات المتكررة</td><td>عتبة S6 (3 مخالفات) &rarr; مدير المنصة يحقق &rarr; إيقاف محتمل</td></tr>
+</table>
+
+<div class="card">
+<h4><code>S6: seller_no_response_escalation_threshold</code> (الافتراضي: 3)</h4>
+<ul>
+<li>يحسب المخالفات عبر <strong>كل خطوات استجابة البائع</strong> &mdash; ليس فقط تحقق الدفع. تأخر الموافقة (A1.5)، مراجعة إثبات الدفع (A2.3)، تأخر التحضير (A1.10)، تأخر الشحن (A1.10) &mdash; كلها تُحسب في نفس العدّاد.</li>
+<li>بعد S6 مخالفات &rarr; مدير المنصة يحقق &rarr; إيقاف محتمل.</li>
+<li>الإطار الكامل: انظر A1.11 (مساءلة البائع).</li>
+</ul>
+</div>
+
+<h3>ما لا يستطيع البائع فعله</h3>
+<ul>
+<li>لا يستطيع تجاهل الإثبات للأبد &mdash; النظام يفرض المهلة</li>
+<li>لا يستطيع التخطي إلى READY بدون تأكيد الدفع (البوابة الصلبة &mdash; انظر A2.2)</li>
+</ul>
+</div>
+
+<!-- ──────────────── A2.4 ──────────────── -->
+<div class="decided" id="a24">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.4 &mdash; إشعارات الدفع (Payment Notifications)</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:25%">الحدث</th><th style="width:10%">المستلم</th><th style="width:20%">التوقيت</th><th style="width:40%">محتوى الرسالة</th></tr>
+<tr>
+<td>N1</td>
+<td>الطلب يدخل AWAITING_PAYMENT</td>
+<td>المشتري</td>
+<td>فوري</td>
+<td>"ادفع الآن — لديك X ساعة" + بيانات حساب البائع البنكي</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>اقتراب مهلة الدفع</td>
+<td>المشتري</td>
+<td>75% من <code>payment_window_hours</code></td>
+<td>"متبقي X ساعة لرفع إثبات الدفع"</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>رفع الإثبات (PAYMENT_SUBMITTED)</td>
+<td>البائع</td>
+<td>فوري</td>
+<td>"المشتري رفع إثبات الدفع — المراجعة مطلوبة خلال X ساعة"</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>اقتراب مهلة مراجعة البائع</td>
+<td>البائع</td>
+<td>50% و 75% من <code>seller_response_hours</code></td>
+<td>"إثبات بانتظار مراجعتك — متبقي X ساعة"</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>رفض الدفع</td>
+<td>المشتري</td>
+<td>فوري</td>
+<td>"الإثبات رُفض: [السبب]. المحاولة N من M. نافذة جديدة: X ساعة"</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>تحذير المحاولة الأخيرة</td>
+<td>المشتري</td>
+<td>عند آخر محاولة تدخل AWAITING_PAYMENT</td>
+<td>"هذه محاولتك الأخيرة"</td>
+</tr>
+<tr>
+<td>N7</td>
+<td>تأكيد الدفع من البائع (T-28)</td>
+<td>المشتري</td>
+<td>فوري</td>
+<td>"تم تأكيد الدفع — البائع سيبدأ التحضير"</td>
+</tr>
+<tr>
+<td>N7b</td>
+<td>تأكيد الدفع من الإداري (T-30a)</td>
+<td>المشتري</td>
+<td>فوري</td>
+<td>"تم تأكيد الدفع بمراجعة الإداري. فريقنا يدير طلبك وسيُحدثك بالخطوات القادمة."</td>
+</tr>
+<tr>
+<td>N8</td>
+<td>انتهاء مهلة الدفع</td>
+<td>الطرفان</td>
+<td>فوري</td>
+<td>المشتري: "انتهت صلاحية الطلب." البائع: "انتهت صلاحية الطلب — تم تحرير المخزون"</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>إيقاف البائع (طلب في AWAITING_PAYMENT)</td>
+<td>المشتري</td>
+<td>فوري</td>
+<td><strong>عاجل:</strong> "البائع لم يعد نشطا. <strong>لا تحوّل أموال.</strong> الطلب أُلغي. تواصل مع الدعم إذا حوّلت مسبقا." <a class="example-link" onclick="openExample('ex-a2-04')">سيناريو: إيقاف بائع أثناء الدفع</a></td>
+</tr>
+<tr>
+<td>N10</td>
+<td>إيقاف البائع (طلب في PAYMENT_SUBMITTED)</td>
+<td>المشتري</td>
+<td>فوري</td>
+<td>"حساب البائع مُعلّق. إثبات الدفع الخاص بك تحت مراجعة الإداري. <strong>لا تقلق</strong> &mdash; الإداري سيحقق ويحمي حقوقك."</td>
+</tr>
+</table>
+
+<div class="note">
+قناة الإشعار (بريد إلكتروني، إشعار فوري، داخل التطبيق) هي تفصيل تنفيذي &mdash; لا تُحدد هنا. جميع الإشعارات يجب أن تُسجّل للتدقيق.
+</div>
+</div>
+
+<!-- ──────────────── A2.5 ──────────────── -->
+<div class="decided" id="a25">
+<h2><span class="decided-tag">تم الاعتماد</span> A2.5 &mdash; التصعيد والخلافات (Payment Escalation &amp; Disputes)</h2>
+
+<h3>متى يبدأ التصعيد</h3>
+<ul>
+<li><strong>نفاد محاولات الدفع</strong> &mdash; المشتري استخدم كل <code>payment_attempts</code>، البائع رفض كل الإثباتات</li>
+<li><strong>عدم استجابة البائع للإثبات</strong> &mdash; البائع تجاوز <code>seller_response_hours</code> عند PAYMENT_SUBMITTED (انظر A2.3)</li>
+</ul>
+
+<h3>مسار تحقيق الإداري</h3>
+<div class="flow">التصعيد يبدأ
+    ▼
+الإداري يستلم القضية
+    ▼
+يطلب إثبات من المشتري (إيصال التحويل، رقم المرجع)
+    ▼
+يطلب تحقق من البائع (فحص الحساب البنكي، كشف حساب)
+    ▼
+يقارن الأدلة (المبلغ، التاريخ، المرجع)
+    ▼
+├─ البائع مخطئ + لا يستجيب → تأكيد قسري (T-30a) + مخالفة على البائع
+├─ البائع مخطئ + يستجيب → يأمر البائع بالتأكيد بنفسه + مخالفة
+├─ المشتري مخطئ → إلغاء (T-30c) + مخالفة على المشتري
+└─ غير واضح → منح محاولة إضافية (T-30b) أو إلغاء بدون لوم</div>
+
+<h3>الإجراءات المتاحة للإداري</h3>
+<table>
+<tr><th style="width:25%">الإجراء</th><th style="width:35%">النتيجة</th><th style="width:40%">متى يُستخدم</th></tr>
+<tr><td>التحقيق والوساطة</td><td>طلب أدلة من الطرفين، مقارنة</td><td>دائما الخطوة الأولى</td></tr>
+<tr><td>منح محاولة إضافية</td><td>الطلب &rarr; AWAITING_PAYMENT (نافذة جديدة)</td><td>خطأ صادق من المشتري، يحتاج محاولة أخرى</td></tr>
+<tr><td>أمر البائع بالتحقق</td><td>توجيه البائع لفحص البنك + تحديد مهلة</td><td>البائع ربما فاته التحويل</td></tr>
+<tr><td>تسجيل مخالفة على البائع</td><td>مخالفة في نقاط ثقة البائع</td><td>البائع يرفض التحقق أو يخدع</td></tr>
+<tr><td>تسجيل مخالفة على المشتري</td><td>مخالفة في نقاط ثقة المشتري</td><td>المشتري يقدم إثباتات مزيفة</td></tr>
+<tr><td>إلغاء الطلب + لوم</td><td>الطلب &rarr; CANCELLED مع لوم على الطرف المناسب</td><td>خلاف لا يمكن حله</td></tr>
+<tr><td>إيقاف الطرف</td><td>إيقاف مؤقت لحساب المشتري أو البائع</td><td>نمط إساءة متكرر</td></tr>
+<tr><td><strong>استرداد إجباري (Phase X)</strong></td><td>الإداري يأمر البائع بإعادة المبلغ عبر التحويل البنكي + مهلة + مخالفة إذا رفض</td><td>إلغاء بعد الدفع حيث المشتري يحتاج استرداد. انظر "الاسترداد الإجباري في سياق Phase X" أدناه</td></tr>
+</table>
+
+<h3>التأكيد القسري من الإداري (T-30a) &mdash; الملاذ الأخير</h3>
+
+<div class="note">
+في التدفق الطبيعي، فقط البائع يؤكد الدفع. لكن إذا <strong>كذب البائع بشأن عدم استلام المبلغ</strong> أو <strong>رفض الرد نهائيا</strong>، يستطيع الإداري التأكيد القسري بشروط صارمة.
+</div>
+
+<h4>الشروط &mdash; يجب تحقق جميعها:</h4>
+<table>
+<tr><th style="width:5%">#</th><th style="width:95%">الشرط</th></tr>
+<tr><td>1</td><td>التصعيد تم تفعيله (نفاد المحاولات أو عدم استجابة البائع)</td></tr>
+<tr><td>2</td><td>المشتري يقدم تأكيد تحويل صادر من البنك (وليس مجرد لقطة شاشة) &mdash; يُظهر: المبلغ، حساب المستلم، التاريخ، رقم المرجع</td></tr>
+<tr><td>3</td><td>المبلغ يطابق إجمالي الطلب</td></tr>
+<tr><td>4</td><td>حساب المستلم يطابق <strong>الحساب البنكي المسجل للبائع</strong> في المنصة</td></tr>
+<tr><td>5</td><td>البائع مُنح مهلة 48 ساعة للرد ولم يستجب &mdash; أو أدلة المشتري تناقض ادعاء البائع صراحة</td></tr>
+</table>
+
+<h4>نتائج التأكيد القسري:</h4>
+<table>
+<tr><th style="width:30%">البند</th><th style="width:70%">التفصيل</th></tr>
+<tr><td>يُسجّل كـ</td><td><code>ADMIN_FORCE_CONFIRMED</code> (مختلف عن <code>SELLER_CONFIRMED</code> العادي)</td></tr>
+<tr><td>مخالفة تلقائية</td><td>تُسجّل على البائع &mdash; عدم استجابة أو عدم صدق</td></tr>
+<tr><td>إشعار للبائع</td><td>"تم تأكيد الدفع بواسطة الإداري بناء على أدلة المشتري. إذا لم تستلم المبلغ، تواصل مع الدعم فورا مع كشف حساب بنكي."</td></tr>
+<tr><td>نزاع بعد التأكيد</td><td>البائع يستطيع فتح نزاع إذا لم يستلم المبلغ فعلا &rarr; الإداري يعيد التحقيق &rarr; إذا زوّر المشتري الأدلة &rarr; عكس القرار + إيقاف المشتري</td></tr>
+</table>
+
+<p><a class="example-link" onclick="openExample('ex-a2-05')">سيناريو: بائع لا يرد والمشتري حوّل فعلا</a></p>
+
+<h3>إيقاف البائع بعد رفع الإثبات (T-32)</h3>
+
+<div class="note">
+عندما يُوقف البائع والطلب في <code>PAYMENT_SUBMITTED</code> (المشتري رفع الإثبات بالفعل، وقد يكون حوّل المبلغ):
+</div>
+
+<table>
+<tr><th style="width:30%">القاعدة</th><th style="width:70%">التفصيل</th></tr>
+<tr><td>حالة الطلب</td><td>يبقى في PAYMENT_SUBMITTED &mdash; <strong>مُجمّد (FROZEN)</strong>. لا إلغاء تلقائي (بخلاف T-27 عند AWAITING_PAYMENT)</td></tr>
+<tr><td>لماذا لا يُلغى؟</td><td>المشتري ربما حوّل المبلغ بالفعل. الإلغاء = المشتري يخسر أمواله بدون حل</td></tr>
+<tr><td>إشعار المشتري</td><td>N10: "حساب البائع مُعلّق. إثباتك تحت مراجعة الإداري. لا تقلق."</td></tr>
+<tr><td>الإداري يتولى</td><td>يراجع إثبات المشتري كما لو كان مكان البائع</td></tr>
+<tr><td>خيارات الإداري</td><td>(1) الأدلة تُثبت التحويل &rarr; تأكيد قسري (T-30a) &rarr; المنصة تدير التنفيذ أو ترتب وساطة استرداد.<br>(2) لا دليل على تحويل &rarr; إلغاء (T-30c)، بدون لوم على المشتري</td></tr>
+<tr><td>التنفيذ بعد التأكيد القسري</td><td>المنصة تقرر: نقل لبائع آخر، أو ترتيب تنفيذ مباشر، أو إلغاء + وساطة استرداد. حسب الحالة</td></tr>
+</table>
+
+<div class="note">
+<strong>الفرق الجوهري عن T-27:</strong> عند AWAITING_PAYMENT (T-27)، الإلغاء آمن &mdash; المشتري لم يدفع بعد (أو يُحذر ألا يدفع). عند PAYMENT_SUBMITTED (T-32)، المال ربما في حساب البائع &mdash; الإلغاء بدون تحقيق يتخلى عن المشتري.
+</div>
+
+<h4>إجراءات الإداري الثلاثة عند التصعيد (A1.13):</h4>
+<table>
+<tr><th style="width:10%">#</th><th style="width:30%">الإجراء</th><th style="width:25%">النتيجة</th><th style="width:35%">الشرط</th></tr>
+<tr><td>T-30a</td><td>تأكيد قسري (مبني على أدلة)</td><td>PAYMENT_CONFIRMED</td><td>كل الشروط أعلاه متحققة</td></tr>
+<tr><td>T-30b</td><td>منح محاولة إضافية</td><td>AWAITING_PAYMENT (نافذة جديدة)</td><td>خطأ صادق من المشتري</td></tr>
+<tr><td>T-30c</td><td>إلغاء الطلب</td><td>CANCELLED (<code>ADMIN_CANCELLED</code>)</td><td>خلاف لا يمكن حله + تحديد اللوم</td></tr>
+</table>
+
+<div class="critical">
+<h3>"استرداد إجباري" في سياق المرحلة X</h3>
+<div class="note">
+<strong>المنصة لا تستطيع تنفيذ الاسترداد</strong> &mdash; الأموال في حساب البائع البنكي، وليس في حساب المنصة. "الاسترداد الإجباري" يعني:
+<ol>
+<li>الإداري يأمر البائع باسترداد المبلغ عبر تحويل بنكي</li>
+<li>الإداري يحدد مهلة للاسترداد (مثلا 48 ساعة)</li>
+<li>البائع يجب أن يقدم إثبات تحويل الاسترداد</li>
+<li>إذا رفض البائع &rarr; تُسجّل مخالفة + تهديد بالإيقاف</li>
+<li>إذا تجاهل البائع &rarr; إيقاف + تصعيد قانوني</li>
+</ol>
+المرحلة Y (بوابة الدفع) ستتيح استردادا تلقائيا من النظام. انظر Y4 في <a href="#a26">A2.6</a>.
+</div>
+
+<h3>ما لا يزال الإداري لا يستطيع فعله</h3>
+<ul>
+<li><strong>لا يستطيع التأكيد بدون أدلة</strong> &mdash; التأكيد القسري يتطلب إثبات موثق من بنك المشتري يطابق حساب البائع المسجل</li>
+<li><strong>لا يستطيع التأكيد بشكل عرضي</strong> &mdash; هذا ملاذ أخير بعد التحقيق، وليس اختصار</li>
+<li>الإداري يضغط على البائع أولا عبر التحقيق + المخالفات + تهديد الإيقاف. التأكيد القسري فقط عندما يكون البائع غير مستجيب أو ثبت كذبه</li>
+</ul>
+<p>مبدأ المرحلة X: <strong>المنصة لا تلمس الأموال</strong>، لكن <strong>تحمي المشترين من البائعين غير الصادقين</strong> عندما تكون الأدلة واضحة.</p>
+</div>
+</div>
+
+<!-- ──────────────── A2.6 ──────────────── -->
+<div class="system" id="a26">
+<h2><span class="future-tag">مستقبلي</span> A2.6 &mdash; المرحلة Y: بوابة الدفع المستقبلية (Phase Y Placeholder)</h2>
+
+<div class="note">
+<strong>الحالة:</strong> لم يُقرر بعد. هذه أسئلة مستقبلية معروفة مُعلّمة حتى يصمم B2 (المخطط) هياكل قابلة للتوسع.
+</div>
+
+<h3>ما تم اعتماده (يُنقل للأمام)</h3>
+<table>
+<tr><th style="width:30%">البند</th><th style="width:45%">القرار</th><th style="width:25%">المصدر</th></tr>
+<tr><td>Feature Flag عام</td><td>S19: <code>platform_checkout_enabled</code> = <code>false</code></td><td>A2.1.2</td></tr>
+<tr><td>تفعيل لكل مصنع</td><td>جدول <code>factory_payment_methods</code> مع اتفاقية + KYC</td><td>A2.1.2</td></tr>
+<tr><td>النمط</td><td>Marketplace Direct Settlement (Stripe Connect / PayTabs Marketplace)</td><td>A2.1</td></tr>
+<tr><td>تأثير الإيرادات</td><td>يتيح خصم العمولة &mdash; نموذج اشتراك + عمولة</td><td>A2.1.3</td></tr>
+<tr><td>اختيار المشتري</td><td>عند توفر طريقتين، المشتري يختار عند AWAITING_PAYMENT</td><td>A2.1.2</td></tr>
+</table>
+
+<h3>ما لم يُقرر بعد (TBD &mdash; المرحلة Y)</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:25%">السؤال</th><th style="width:45%">لماذا يهم لهندسة المرحلة X</th><th style="width:10%">الحالة</th></tr>
+<tr>
+<td>Y1</td>
+<td>نموذج خصم العمولة</td>
+<td>المخطط يحتاج حقل <code>commission_rate</code> (لكل مصنع أو لكل تصنيف). B2 يجب أن يحجزه</td>
+<td><span class="warn">TBD</span></td>
+</tr>
+<tr>
+<td>Y2</td>
+<td>متطلبات KYC</td>
+<td>ملف البائع يجب أن يستوعب حقول KYC (حتى لو مخفية حاليا)</td>
+<td><span class="warn">TBD</span></td>
+</tr>
+<tr>
+<td>Y3</td>
+<td>توقيت التسوية</td>
+<td>فوري؟ دفعات يومية؟ محجوز حتى التسليم؟ يؤثر على منطق إتمام الطلب</td>
+<td><span class="warn">TBD</span></td>
+</tr>
+<tr>
+<td>Y4</td>
+<td>قدرة الاسترداد</td>
+<td>المرحلة Y تتيح استرداد تلقائي. هل يغير تدفق الإلغاء؟ (CANCELLED &rarr; REFUND_PENDING &rarr; REFUNDED)</td>
+<td><span class="warn">TBD</span></td>
+</tr>
+<tr>
+<td>Y5</td>
+<td>نموذج الحساب الوسيط</td>
+<td>حجز الدفع حتى التسليم؟ حتى تأكيد المشتري؟ أم تسوية فورية؟ قرار ثقة جوهري</td>
+<td><span class="warn">TBD</span></td>
+</tr>
+<tr>
+<td>Y6</td>
+<td>الدفع الجزئي / الأقساط</td>
+<td>هل تدعم المرحلة Y تقسيم الدفع؟ تأثيرات على المخطط وآلة الحالات</td>
+<td><span class="warn">TBD</span></td>
+</tr>
+<tr>
+<td>Y7</td>
+<td>تعدد العملات</td>
+<td>هل المرحلة Y تفتح تعدد العملات؟ مصدر أسعار الصرف؟ التسعير، الإجمالي، عملة التسوية</td>
+<td><span class="warn">TBD</span></td>
+</tr>
+</table>
+
+<h3>توجيهات معمارية لـ B2</h3>
+<p>حتى لو المرحلة Y لم تُقرر، B2 يجب أن:</p>
+<ul>
+<li>يصمم جدول <code>payment_methods</code> قابل للتوسع (ليس مُثبّت على BANK_TRANSFER)</li>
+<li>يحجز حقل <code>commission_rate</code> nullable على المصنع/التصنيف</li>
+<li>يصمم <code>order.payment_method</code> كـ FK لكتالوج (ليس enum)</li>
+<li>يبقي تخزين إثبات الدفع مجرّد (المرحلة Y لن تحتاج رفع إثبات لمدفوعات البوابة)</li>
+<li>يضمن أن <code>order_state_history</code> يستطيع تسجيل بيانات البوابة (transaction ID، مرجع البوابة)</li>
+</ul>
+</div>
+
+<div class="page-nav">
+  <a href="a1-part6.html">&rarr; السابق: A1.G + A1.SC الملاحق</a>
+  <a href="a-index.html">التالي: الفهرس &larr;</a>
+</div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- ═══════════ Example Popups / Modals ═══════════ -->
+<!-- ══════════════════════════════════════════════════ -->
+
+<!-- E-A2-01: Stock Lock Worst Case -->
+<div class="modal-overlay" id="ex-a2-01">
+<div class="modal-box">
+<button class="modal-close" onclick="closeExample()">&times;</button>
+<div class="example-id">E-A2-01</div>
+<h3>سيناريو: حساب أسوأ حالة لقفل المخزون</h3>
+
+<h4>إعدادات البائع (أقصى القيم)</h4>
+<table>
+<tr><th style="width:40%">الإعداد</th><th style="width:60%">القيمة</th></tr>
+<tr><td><code>approval_timeout_hours</code></td><td>72 ساعة (سقف S18)</td></tr>
+<tr><td><code>payment_window_hours</code></td><td>48 ساعة (سقف S13)</td></tr>
+<tr><td><code>payment_attempts</code></td><td>5 (سقف S7)</td></tr>
+</table>
+
+<h4>الجدول الزمني</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="day">اليوم 0</span> <span class="event">الطلب SUBMITTED &rarr; المخزون يُقفل</span></div>
+<div class="timeline-step"><span class="day">اليوم 0&ndash;3</span> <span class="event">مرحلة الموافقة: البائع يأخذ 72 ساعة كاملة &rarr; APPROVED</span></div>
+<div class="timeline-step"><span class="day">اليوم 3</span> <span class="event">APPROVED &rarr; AWAITING_PAYMENT (فوري)</span></div>
+<div class="timeline-step"><span class="day">اليوم 3&ndash;5</span> <span class="event">المحاولة 1: المشتري يأخذ 48 ساعة، يرفع إثبات &rarr; البائع يرفض</span></div>
+<div class="timeline-step"><span class="day">اليوم 5&ndash;7</span> <span class="event">المحاولة 2: نافذة جديدة 48 ساعة &rarr; يرفع &rarr; يُرفض</span></div>
+<div class="timeline-step"><span class="day">اليوم 7&ndash;9</span> <span class="event">المحاولة 3: نافذة جديدة 48 ساعة &rarr; يرفع &rarr; يُرفض</span></div>
+<div class="timeline-step"><span class="day">اليوم 9&ndash;11</span> <span class="event">المحاولة 4: نافذة جديدة 48 ساعة &rarr; يرفع &rarr; يُرفض</span></div>
+<div class="timeline-step"><span class="day">اليوم 11&ndash;13</span> <span class="event">المحاولة 5: نافذة جديدة 48 ساعة &rarr; يرفع &rarr; يُرفض</span></div>
+<div class="timeline-step"><span class="day">اليوم 13</span> <span class="event">نفدت المحاولات &rarr; تصعيد لمدير المنصة</span></div>
+</div>
+
+<div class="timeline-result">
+الحساب: 3 أيام (موافقة) + 5 &times; 2 يوم (دفع) = <strong>13 يوم</strong> أقصى قفل للمخزون
+</div>
+
+<div class="timeline-result warn-result">
+لهذا السبب A2 لا يملك هذا الحساب &mdash; الرقم الأصلي "10 أيام" كان خاطئا لأنه لم يشمل مرحلة الموافقة. الحساب الصحيح في A1.9.
+</div>
+</div>
+</div>
+
+<!-- E-A2-02: Buyer Non-Payer Escalation -->
+<div class="modal-overlay" id="ex-a2-02">
+<div class="modal-box">
+<button class="modal-close" onclick="closeExample()">&times;</button>
+<div class="example-id">E-A2-02</div>
+<h3>سيناريو: تصعيد عقوبة عدم الدفع للمشتري</h3>
+
+<h4>الإعدادات</h4>
+<table>
+<tr><th style="width:40%">الإعداد</th><th style="width:60%">القيمة</th></tr>
+<tr><td>S15 (عتبة التحذير)</td><td>3 حوادث</td></tr>
+<tr><td>S16 (عتبة الحظر)</td><td>5 حوادث</td></tr>
+<tr><td>S17 (النافذة المتحركة)</td><td>30 يوم</td></tr>
+</table>
+
+<h4>الجدول الزمني</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="day">الأسبوع 1</span> <span class="event">المشتري يطلب من البائع أ &rarr; لا يدفع &rarr; EXPIRED. العدّاد: <strong>1</strong></span></div>
+<div class="timeline-step"><span class="day">الأسبوع 1</span> <span class="event">المشتري يطلب من البائع ب &rarr; يلغي أثناء AWAITING_PAYMENT &rarr; CANCELLED. العدّاد: <strong>2</strong></span></div>
+<div class="timeline-step"><span class="day">الأسبوع 2</span> <span class="event">المشتري يطلب من البائع أ &rarr; لا يدفع &rarr; EXPIRED. العدّاد: <strong>3</strong></span></div>
+</div>
+
+<div class="timeline-result warn-result">
+S15 تحقق! نافذة الدفع تُخفّض إلى 50% من إعداد البائع<br>
+مثال: البائع يحدد 48 ساعة &rarr; المشتري يحصل على 24 ساعة فقط
+</div>
+
+<div class="timeline">
+<div class="timeline-step"><span class="day">الأسبوع 3</span> <span class="event">المشتري يطلب من البائع ج &rarr; نافذة أقصر &rarr; لا يدفع &rarr; EXPIRED. العدّاد: <strong>4</strong></span></div>
+<div class="timeline-step"><span class="day">الأسبوع 3</span> <span class="event">المشتري يطلب من البائع أ &rarr; لا يدفع &rarr; EXPIRED. العدّاد: <strong>5</strong></span></div>
+</div>
+
+<div class="timeline-result critical-result">
+S16 تحقق! المشتري <strong>محظور من الشراء بالكامل</strong>
+</div>
+
+<h4>التعافي</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="day">اليوم 31</span> <span class="event">الحادثة الأولى تسقط من نافذة الـ 30 يوم. العدّاد: <strong>4</strong> &rarr; الشراء يُستعاد (أقل من S16)</span></div>
+<div class="timeline-step"><span class="day">اليوم 31+</span> <span class="event">لكن لا يزال فوق S15 &rarr; نافذة الدفع مخفّضة تستمر</span></div>
+<div class="timeline-step"><span class="day">تدريجيا</span> <span class="event">كلما سقطت حوادث أقدم من النافذة، المشتري يتعافى تدريجيا</span></div>
+</div>
+
+<div class="timeline-result">
+العدّاد <strong>عام</strong> عبر كل البائعين &mdash; لا يمكن التحايل بالتنقل بين البائعين. النافذة المتحركة تسمح بالتعافي.
+</div>
+</div>
+</div>
+
+<!-- E-A2-03: Seller Cancellation Strikes -->
+<div class="modal-overlay" id="ex-a2-03">
+<div class="modal-box">
+<button class="modal-close" onclick="closeExample()">&times;</button>
+<div class="example-id">E-A2-03</div>
+<h3>سيناريو: مخالفات إلغاء البائع بعد الموافقة</h3>
+
+<h4>الإعدادات</h4>
+<table>
+<tr><th style="width:40%">الإعداد</th><th style="width:60%">القيمة</th></tr>
+<tr><td>S6 (عتبة التصعيد)</td><td>3 مخالفات</td></tr>
+</table>
+
+<h4>الجدول الزمني</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="day">الشهر 1</span> <span class="event">البائع يوافق على الطلب #10، ثم يلغي أثناء AWAITING_PAYMENT. <strong>مخالفة 1.</strong> السبب إلزامي. يُسجّل.</span></div>
+<div class="timeline-step"><span class="day">الشهر 2</span> <span class="event">البائع يوافق على الطلب #25، ثم يلغي بعد APPROVED. <strong>مخالفة 2.</strong> الإداري يتلقى تنبيه: البائع يقترب من العتبة.</span></div>
+<div class="timeline-step"><span class="day">الشهر 3</span> <span class="event">البائع يلغي الطلب #40 بعد APPROVED. <strong>مخالفة 3.</strong></span></div>
+</div>
+
+<div class="timeline-result critical-result">
+S6 تحقق! تصعيد تلقائي لمدير المنصة
+</div>
+
+<h4>إجراءات مدير المنصة</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="event">التحقيق في نمط الإلغاء &mdash; هل هناك سبب مشروع؟</span></div>
+<div class="timeline-step"><span class="event">النتائج المحتملة: تحذير رسمي، إيقاف مؤقت، أو مراجعة الحساب</span></div>
+<div class="timeline-step"><span class="event">كل إلغاء بعد APPROVED يؤثر أيضا على ترتيب البائع في نتائج البحث</span></div>
+</div>
+
+<div class="timeline-result">
+الإلغاء قبل APPROVED (أثناء مراجعة الطلب) له عقوبات أقل &mdash; الإلغاء بعد الموافقة هو الأخطر لأن المشتري اعتمد على الموافقة.
+</div>
+</div>
+</div>
+
+<!-- E-A2-04: Seller Suspended During Payment -->
+<div class="modal-overlay" id="ex-a2-04">
+<div class="modal-box">
+<button class="modal-close" onclick="closeExample()">&times;</button>
+<div class="example-id">E-A2-04</div>
+<h3>سيناريو: إيقاف بائع أثناء فترة الدفع</h3>
+
+<h4>الوضع</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="day">الساعة 0</span> <span class="event">البائع يوافق على طلب المشتري &rarr; APPROVED &rarr; AWAITING_PAYMENT</span></div>
+<div class="timeline-step"><span class="day">الساعة 0</span> <span class="event">المشتري يرى صفحة "ادفع الآن" مع بيانات الحساب البنكي للبائع</span></div>
+<div class="timeline-step"><span class="day">الساعة 2</span> <span class="event">المشتري يذهب للبنك ويبدأ عملية التحويل</span></div>
+<div class="timeline-step"><span class="day">الساعة 3</span> <span class="event">مدير المنصة يوقف البائع بسبب مخالفات (S6 تحقق)</span></div>
+</div>
+
+<div class="timeline-result critical-result">
+النظام فورا: الطلب &rarr; CANCELLED (SELLER_SUSPENDED)<br>
+إشعار N9 عاجل للمشتري: "لا تحوّل أموال — البائع لم يعد نشطا"
+</div>
+
+<h4>السيناريوهات المحتملة</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="event"><strong>لم يحوّل بعد:</strong> المشتري يرى الإشعار قبل التحويل &rarr; لا ضرر. المخزون يُحرر. المشتري يطلب من بائع آخر.</span></div>
+<div class="timeline-step"><span class="event"><strong>حوّل مسبقا:</strong> المشتري يرى الإشعار بعد التحويل &rarr; يتواصل مع الدعم &rarr; مدير المنصة يتدخل مع البائع الموقوف لاسترداد المبلغ &rarr; تصعيد قانوني إذا لزم.</span></div>
+</div>
+
+<div class="timeline-result warn-result">
+هذا السيناريو يوضح لماذا الإشعار العاجل (N9) حرج: يجب أن يصل المشتري <strong>بأسرع وقت ممكن</strong> &mdash; عبر كل القنوات المتاحة (بريد + إشعار فوري + رسالة داخل التطبيق).
+</div>
+
+<div class="timeline-result">
+<strong>المخاطرة المقبولة:</strong> في المرحلة X، المنصة لا تتحكم بالتحويل البنكي. إذا حوّل المشتري قبل وصول الإشعار، المنصة تساعد بالوساطة لكن لا تضمن الاسترداد. المرحلة Y (بوابة دفع) تحل هذه المشكلة بالكامل.
+</div>
+</div>
+</div>
+
+<!-- ── Example E-A2-05: Admin Force-Confirm ── -->
+<div class="modal-overlay" id="ex-a2-05">
+<div class="modal-box">
+<button class="modal-close" onclick="closeExample()">&times;</button>
+<div class="example-id">E-A2-05</div>
+<h3>سيناريو: بائع لا يرد والمشتري حوّل فعلا</h3>
+
+<h4>الوضع</h4>
+<p>المشتري "أحمد" طلب صمامات صناعية من مصنع "السلام". محاولات الدفع = 3.</p>
+
+<div class="timeline">
+<div class="timeline-step"><span class="day">اليوم 1</span> <span class="event">الطلب يُوافق عليه &rarr; AWAITING_PAYMENT. أحمد يحوّل 15,000 ريال لحساب مصنع السلام</span></div>
+<div class="timeline-step"><span class="day">اليوم 1</span> <span class="event">أحمد يرفع إثبات (لقطة شاشة التحويل) &rarr; PAYMENT_SUBMITTED</span></div>
+<div class="timeline-step"><span class="day">اليوم 2</span> <span class="event">السلام يرفض: <code>WRONG_AMOUNT</code> &mdash; "يظهر 14,500 وليس 15,000" &rarr; محاولة 2</span></div>
+<div class="timeline-step"><span class="day">اليوم 2</span> <span class="event">أحمد يرفع لقطة أوضح &rarr; PAYMENT_SUBMITTED</span></div>
+<div class="timeline-step"><span class="day">اليوم 3</span> <span class="event">السلام يرفض: <code>UNREADABLE_PROOF</code> &mdash; "لا يظهر رقم العملية" &rarr; محاولة 3 (الأخيرة)</span></div>
+<div class="timeline-step"><span class="day">اليوم 3</span> <span class="event">أحمد يرفع كشف حساب بنكي PDF &rarr; PAYMENT_SUBMITTED</span></div>
+<div class="timeline-step"><span class="day">اليوم 4</span> <span class="event">السلام يرفض: <code>WRONG_ACCOUNT</code> &mdash; "ليس حسابنا" &rarr; <strong>نفاد المحاولات &rarr; تصعيد</strong></span></div>
+</div>
+
+<h4>تدخل الإداري</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="day">اليوم 5</span> <span class="event">الإداري يتواصل مع السلام: "تحقق من حسابك. المشتري يُظهر تحويل 15,000 ريال لـ IBAN المنتهي بـ 4521، مرجع #TRX-98765. لديك 48 ساعة."</span></div>
+<div class="timeline-step"><span class="day">اليوم 7</span> <span class="event"><strong>السلام لا يرد</strong></span></div>
+</div>
+
+<div class="timeline-result">
+الإداري يراجع الأدلة:<br>
+&#x2705; كشف حساب أحمد البنكي يُظهر 15,000 ريال<br>
+&#x2705; IBAN يطابق حساب السلام المسجل في المنصة<br>
+&#x2705; التاريخ ضمن نافذة الدفع<br>
+&#x2705; رقم المرجع واضح
+</div>
+
+<h4>القرار: تأكيد قسري (T-30a)</h4>
+<div class="timeline-result critical-result">
+الإداري يُفعّل التأكيد القسري &rarr; <code>PAYMENT_CONFIRMED</code> (سبب: <code>ADMIN_FORCE_CONFIRMED</code>)<br>
++ مخالفة تلقائية على مصنع السلام (عدم استجابة + 3 رفضات غير مبررة)<br>
++ إشعار للسلام: "تم تأكيد الدفع بواسطة الإداري. إذا لم تستلم المبلغ، تواصل مع الدعم فورا مع كشف حساب بنكي."
+</div>
+
+<h4>ماذا لو السلام فعلا لم يستلم المبلغ؟</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="event"><strong>السلام يفتح نزاع:</strong> يقدم كشف حساب بنكي يُثبت عدم وجود تحويل وارد بالمبلغ المذكور</span></div>
+<div class="timeline-step"><span class="event"><strong>الإداري يعيد التحقيق:</strong> يقارن كشف حساب السلام مع إثبات أحمد</span></div>
+<div class="timeline-step"><span class="event"><strong>إذا أحمد زوّر الأدلة:</strong> عكس القرار + إلغاء الطلب + إيقاف حساب أحمد</span></div>
+</div>
+
+<div class="timeline-result warn-result">
+التأكيد القسري ملاذ أخير لحماية المشتري الصادق. لكنه قابل للعكس إذا ثبت العكس. سجل التدقيق يحفظ كل خطوة.
+</div>
+</div>
+</div>
+
+<script src="sidebar.js"></script>
+</body>
+</html>

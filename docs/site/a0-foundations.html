@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0000 - القرارات التأسيسية (A0)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+
+<h1>A0) القرارات التأسيسية &mdash; Foundational Decisions</h1>
+
+<!-- A0.1 Roles -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A0.1 &mdash; الأدوار والعلاقات (Actors & Roles)</h2>
+
+<h3>هرمية أدوار المنصة</h3>
+<div class="code-tree">Super Admin
+├── Product Admin(s)
+├── Registration Admin(s)
+├── Support Admin(s)
+├── Content Admin(s)
+├── Trust/Moderation Admin(s)
+├── Finance Admin(s)                [Future]
+│
+├── System-Automated:
+│   ├── Auto-assignment (shortest queue)
+│   ├── Performance dashboards
+│   ├── Alerts & escalation rules
+│   └── Audit logs & reports
+│
+└── Global Settings, Trade Matrix, Create Admins</div>
+
+<h3>Super Admin</h3>
+<ul>
+<li>السلطة العليا في المنصة</li>
+<li>ينشئ حسابات الإداريين ويعيّنهم لمجالاتهم (هو فقط)</li>
+<li>يتحكم بكل الإعدادات العامة (مصفوفة التجارة، Feature Flags، الخ)</li>
+<li>يراجع التقارير ولوحات المعلومات <strong>المولّدة تلقائيا من النظام</strong></li>
+<li>يستطيع إلغاء أي قرار إداري</li>
+</ul>
+
+<h3>الإداريون (Admins) &mdash; حسب المجال</h3>
+<table>
+<tr><th style="width:30%">الدور</th><th style="width:70%">المسؤولية</th></tr>
+<tr><td>Product Admin</td><td>موافقة/رفض المنتجات</td></tr>
+<tr><td>Registration Admin</td><td>موافقة/رفض تسجيلات المصانع والتجار</td></tr>
+<tr><td>Support Admin</td><td>التعامل مع تذاكر الدعم والشكاوى</td></tr>
+<tr><td>Content Admin</td><td>إدارة التصنيفات، الخصائص، البانرات</td></tr>
+<tr><td>Trust/Moderation Admin</td><td>المخالفات، الإيقافات، المحتوى المبلغ عنه</td></tr>
+<tr><td><span class="future-tag">مستقبلي</span> Finance Admin</td><td>إشراف على المدفوعات، النزاعات</td></tr>
+</table>
+</div>
+
+<!-- System Automated Oversight -->
+<div class="system">
+<h2><span class="system-tag">مؤتمت</span> الرقابة التلقائية (بدلا من طبقة المشرفين)</h2>
+
+<p>بدلا من وجود مشرفين بشريين (Supervisor / Super Supervisor)، <strong>النظام نفسه</strong> يراقب أداء الإداريين:</p>
+
+<table>
+<tr><th style="width:30%">الميزة</th><th style="width:70%">التفاصيل</th></tr>
+<tr><td>التوزيع التلقائي</td><td>مهمة جديدة &rarr; تُوزّع على الإداري صاحب أقصر طابور. طوابير متساوية &rarr; round-robin</td></tr>
+<tr><td>لوحات الأداء</td><td>زمن الاستجابة، حجم الطابور، معدل القبول/الرفض لكل إداري &mdash; مرئية لـ Super Admin</td></tr>
+<tr><td>تنبيهات تلقائية</td><td>إداري يتأخر، رفض كثير، طابور ينمو فوق الحد &rarr; تنبيه لـ Super Admin</td></tr>
+<tr><td>قواعد التصعيد</td><td>مهمة لم تُعالج خلال SLA &rarr; تصعيد تلقائي لإداري آخر أو تنبيه Super Admin</td></tr>
+<tr><td>سجل التدقيق</td><td>كل إجراء إداري مسجل: الوقت، الفاعل، القيم القديمة/الجديدة</td></tr>
+<tr><td>تقارير النظام</td><td>تقارير أسبوعية/شهرية مولّدة تلقائيا لـ Super Admin</td></tr>
+</table>
+
+<div class="note">
+<strong>ليش ما في طبقة مشرفين؟</strong> عند الإطلاق، فريق الإدارة سيكون صغير (2-5 أشخاص). إضافة أدوار Supervisor / Super Supervisor تعني: تعقيد أكثر في الصلاحيات، شاشات أكثر للتطوير، تكلفة توظيف &mdash; لرقابة النظام يقدر يسويها أفضل وأسرع. لو المنصة نمت لـ 50+ إداري، نضيف طبقة المشرفين لاحقا بدون إعادة بناء.
+</div>
+</div>
+
+<!-- Organization Roles -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> أدوار المنظمة (مصنع / تاجر)</h2>
+
+<div class="code-tree">Organization Owner (مالك المصنع / مالك المتجر)
+├── Accountant (محاسب)
+├── Marketer (مسوّق)
+├── [أدوار فرعية أخرى حسب الحاجة]
+│
+└── الصلاحيات:
+    - المالك → صلاحيات على مستوى الشاشة
+    - المستخدمون الفرعيون → صلاحيات على مستوى الوظائف (بحث، إنشاء، تعديل، حذف)</div>
+
+<ul>
+<li><strong>المالك:</strong> سجّل المنظمة. عنده صلاحيات على مستوى الشاشات</li>
+<li><strong>المستخدمون الفرعيون:</strong> يضيفهم المالك. عندهم صلاحيات على مستوى الوظائف لكل شاشة (بحث، إنشاء، تعديل، حذف)</li>
+<li>المستخدمون الفرعيون يشوفون <strong>فقط</strong> بيانات منظمتهم (عزل المستأجرين)</li>
+</ul>
+<p><span class="setting-tag">مصفوفة الصلاحيات التفصيلية ← انظر B5 (permissions-rbac.md)</span></p>
+</div>
+
+<!-- Customer -->
+<div class="decided">
+<h2>العميل (Customer)</h2>
+<ul>
+<li>مشتري فقط &mdash; لا يبيع</li>
+<li>لا مستخدمين فرعيين</li>
+</ul>
+</div>
+
+<!-- Factory -->
+<div class="decided">
+<h2>المصنع (Factory)</h2>
+<ul>
+<li>يصنع المنتجات</li>
+<li>يستطيع <strong>الشراء</strong> من مصانع أخرى (مواد خام، مكونات، منتجات)</li>
+<li>يبيع لـ: التجار، المصانع الأخرى، العملاء</li>
+<li>يتحكم <strong>لكل منتج</strong> بمن يستطيع رؤيته/شراءه</li>
+</ul>
+</div>
+
+<!-- Merchant -->
+<div class="decided">
+<h2>التاجر (Merchant)</h2>
+<ul>
+<li>الدور الأساسي: الشراء من المصنع</li>
+<li><span class="setting-tag">إعداد Super Admin</span> يحدد: هل يستطيع التاجر إضافة منتجاته الخاصة؟</li>
+<li>بعد اكتمال أمر الشراء &rarr; المنتج ينتقل إلى <strong>مخزون التاجر</strong></li>
+<li>التاجر يستطيع تعديل: السعر، الصور، تعديل محدود على الاسم، الكمية</li>
+<li>قد يبيع جزء خارج المنصة قبل العرض (تقليل الكمية)</li>
+<li>ثم يعرض الكمية المتبقية على الموقع للبيع</li>
+<li>يستطيع أيضا الشراء من تجار آخرين (يتحكم به Super Admin + إعدادات التاجر)</li>
+</ul>
+</div>
+
+<!-- Trade Matrix -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> اتجاهات التجارة المسموحة</h2>
+<table>
+<tr><th style="width:20%">من</th><th style="width:20%">إلى</th><th style="width:15%">مسموح؟</th><th style="width:45%">التحكم</th></tr>
+<tr><td>مصنع</td><td>تاجر</td><td>نعم</td><td>إعدادات رؤية المنتج</td></tr>
+<tr><td>مصنع</td><td>مصنع</td><td>نعم</td><td>إعدادات رؤية المنتج</td></tr>
+<tr><td>مصنع</td><td>عميل</td><td>نعم</td><td>إعدادات رؤية المنتج</td></tr>
+<tr><td>تاجر</td><td>عميل</td><td>نعم</td><td>إعدادات رؤية المنتج</td></tr>
+<tr><td>تاجر</td><td>تاجر</td><td>نعم</td><td>مصفوفة Super Admin + إعدادات التاجر</td></tr>
+<tr><td>تاجر</td><td>مصنع</td><td>لا</td><td>&mdash;</td></tr>
+<tr><td>عميل</td><td>أي أحد</td><td>لا</td><td>&mdash;</td></tr>
+</table>
+</div>
+
+<!-- A0.2 -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A0.2 &mdash; نموذج إعادة بيع التاجر</h2>
+<ul>
+<li>عندما يعيد التاجر بيع منتج المصنع، يصبح <strong>إعلان منفصل</strong> تحت متجر التاجر</li>
+<li>هل يظهر "من تصنيع مصنع Y"؟ &rarr; <span class="setting-tag">إعداد Super Admin</span></li>
+<li>الافتراضي: <strong>مخفي</strong></li>
+<li>السبب: التاجر قد يعترض، والمصنع أيضا قد يعترض (مسؤولية التخزين انتقلت للتاجر)</li>
+</ul>
+</div>
+
+<!-- A0.3 -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> A0.3 &mdash; التحكم بمصفوفة التجارة</h2>
+<ul>
+<li><strong>Super Admin</strong> يتحكم بالمصفوفة العامة (أي دور يبيع لأي دور)</li>
+<li><strong>البائع</strong> يتحكم أيضا من جانبه لكل منتج بمن يستطيع الشراء</li>
+<li>كلا المستويين لازم يسمحان حتى تتم الصفقة (منطق AND)</li>
+</ul>
+</div>
+
+<!-- Super Admin Settings -->
+<div class="settings">
+<h2><span class="setting-tag">سجل إعدادات Super Admin</span></h2>
+<table>
+<tr><th style="width:5%">#</th><th style="width:30%">الإعداد</th><th style="width:15%">النطاق</th><th style="width:15%">الافتراضي</th><th style="width:35%">السبب</th></tr>
+<tr><td>S1</td><td><code>merchant_can_add_own_products</code></td><td>لكل تاجر أو عام</td><td>لم يُحدد</td><td>هل يستطيع التاجر إنشاء منتجاته الخاصة</td></tr>
+<tr><td>S2</td><td><code>show_manufacturer_on_merchant_listing</code></td><td>عام</td><td>مخفي</td><td>هل يظهر اسم المصنع على منتج التاجر</td></tr>
+<tr><td>S3</td><td><code>trade_matrix</code></td><td>عام</td><td>الكل مسموح ما عدا تاجر&rarr;مصنع وعميل&rarr;أي أحد</td><td>أي دور يبيع لأي دور</td></tr>
+</table>
+</div>
+
+<div class="page-nav">
+  <span></span>
+  <a href="overview.html">التالي: نظرة عامة &larr;</a>
+</div>
+
+</div>
+</div>
+<script src="sidebar.js"></script>
+</body>
+</html>

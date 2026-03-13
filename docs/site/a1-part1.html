@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0002-01 — A1.1 الاستفسار والتسعير</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="a-index.html">A) صحة منطق الأعمال</a> / الجزء الأول — A1.1 الاستفسار والتسعير
+</div>
+
+<!-- ──────────────── الجزء الأول — ما قبل الطلب ──────────────── -->
+<div style="background: #0f3460; padding: 15px 25px; border-radius: 10px; margin: 40px 0 20px; text-align: center;">
+<h2 style="color: #00d2ff; margin: 0; font-size: 1.3em;">الجزء الأول — ما قبل الطلب</h2>
+</div>
+
+<!-- ==================== A1.1 ====================  -->
+<div class="decided">
+<h2><span class="decided-tag">تم الاعتماد</span> <span class="new-tag">جديد</span> A1.1 &mdash; دورة حياة الاستفسار والتسعير (Inquiry &amp; Quotation)</h2>
+
+<h3>نظرة عامة</h3>
+<p>التفاوض يحصل <strong>قبل السلة</strong>، كنظام <strong>منفصل</strong> عن دورة حياة الطلب.</p>
+<ul>
+<li>المنتجات المفعّل عليها التفاوض (<code>negotiation_enabled = true</code>) تعرض زر <strong>"تفاوض على السعر"</strong> في صفحة المنتج.</li>
+<li>الزر يظهر فقط لما الكمية المطلوبة تساوي أو تتجاوز الحد الأدنى للتفاوض (<code>negotiation_min_quantity</code>).</li>
+<li>أثناء فترة الانتظار: الزر <strong>معطّل</strong> مع تلميح: "التفاوض متاح مرة ثانية بعد X يوم".</li>
+<li>بعد انتهاء الفترة: الزر يتفعّل تلقائياً.</li>
+</ul>
+
+<h3>ليش منفصل عن الطلب؟</h3>
+<table>
+<tr><th style="width:50%">المشكلة لو التفاوض داخل الطلب</th><th style="width:50%">الحل</th></tr>
+<tr><td>المشتري لازم ينشئ طلب بس عشان يتفاوض (صداع)</td><td>ما يحتاج طلب &mdash; مجرد محادثة</td></tr>
+<tr><td>المشتري يقدر "يلعب" بدون التزام</td><td>الاستفسار يعرض نية حقيقية</td></tr>
+<tr><td>دورة حياة الطلب تصير معقدة (16+ حالة)</td><td>الطلب بسيط؛ التفاوض له دورة حياته</td></tr>
+<tr><td>السعر مش معروف عند الـ Checkout</td><td>السلة دائما فيها أسعار نهائية</td></tr>
+</table>
+
+<h3>تدفق التفاوض</h3>
+<ol>
+<li>المشتري يشوف منتج فيه تفاوض مفعّل. الزر يظهر لو الكمية تساوي أو تتجاوز الحد الأدنى (<code>negotiation_min_quantity</code>).</li>
+<li>المشتري يرسل استفسار (<code>INQUIRY</code>): الكمية المطلوبة + سعر مقترح اختياري.</li>
+<li>البائع يرد بعرض سعر (<code>QUOTATION</code>): سعره لهذي الكمية.</li>
+<li>المشتري والبائع يتبادلون العروض (جولات ذهاب وإياب). التفاوض ينتهي عند أول شرط يتحقق:
+  <ul>
+  <li>الوصول للحد الأقصى من الجولات (<code>max_negotiation_rounds</code>).</li>
+  <li>انتهاء مهلة الدور (<code>negotiation_turn_timeout_hours</code>).</li>
+  <li>انتهاء المهلة الإجمالية (<code>negotiation_timeout_hours</code>).</li>
+  </ul>
+</li>
+</ol>
+
+<h4>النتائج المحتملة</h4>
+<ul>
+<li><strong>اتفاق (<code>AGREED</code>):</strong>
+  <ul>
+  <li>عرض سعر فعّال لمدة (<code>quotation_valid_days</code>).</li>
+  <li>المشتري يضيف للسلة بالسعر المتفاوض عليه.</li>
+  <li>الكمية مقفلة على الكمية المتفاوض عليها.</li>
+  </ul>
+</li>
+<li><strong>انتهاء (<code>EXPIRED</code>):</strong> الجولات خلصت أو المهلة انتهت. المشتري يقدر يبدأ تفاوض جديد بعد فترة الانتظار.</li>
+<li><strong>إلغاء (<code>CANCELLED</code>):</strong> أحد الأطراف ألغى التفاوض. المشتري يقدر يبدأ تفاوض جديد بعد فترة الانتظار.</li>
+</ul>
+
+<h3>حالات التفاوض</h3>
+<table>
+<tr><th style="width:25%">الحالة</th><th style="width:75%">المعنى</th></tr>
+<tr><td>OPEN</td><td>التفاوض جاري &mdash; العروض رايحة جاية</td></tr>
+<tr><td>AGREED</td><td>الطرفين اتفقوا على السعر والكمية</td></tr>
+<tr><td>EXPIRED</td><td>المهلة الزمنية أو عدد الجولات انتهى بدون اتفاق</td></tr>
+<tr><td>CANCELLED</td><td>أحد الأطراف ألغى التفاوض صراحة أثناء OPEN فقط</td></tr>
+</table>
+<p><s>REJECTED</s> &mdash; تم حذفها. مكررة مع CANCELLED. التفاوض هو مجرد عروض رايحة جاية؛ ما في حركة "رفض" &mdash; إما تعرض عرض مقابل، أو توافق، أو تنسحب.</p>
+
+<h3>حالات عرض السعر (بعد AGREED)</h3>
+<table>
+<tr><th style="width:25%">الحالة</th><th style="width:75%">المعنى</th></tr>
+<tr><td>ACTIVE</td><td>السعر المتفق عليه صالح، المشتري يقدر يضيفه للسلة</td></tr>
+<tr><td>EXPIRED</td><td>مدة <code>quotation_valid_days</code> انتهت، لازم يتفاوض من جديد</td></tr>
+<tr><td>USED</td><td>المشتري أضافه للسلة وعمل Checkout &mdash; مربوط ببند الطلب</td></tr>
+</table>
+
+<h3>إعادة استخدام عرض السعر بعد فشل الطلب</h3>
+<p>لما طلب فيه بند متفاوض يوصل حالة نهائية فاشلة، عرض السعر <strong>يرجع ACTIVE</strong> مع مؤقت صلاحية جديد بالكامل:</p>
+<table>
+<tr><th style="width:35%">نتيجة الطلب</th><th style="width:65%">إجراء عرض السعر</th></tr>
+<tr><td>COMPLETED</td><td>يبقى USED (خلاص انتهى)</td></tr>
+<tr><td>REJECTED من البائع</td><td>يرجع <strong>ACTIVE</strong> &mdash; مؤقت <code>quotation_valid_days</code> جديد بالكامل</td></tr>
+<tr><td>CANCELLED (مشتري أو بائع أو نظام)</td><td>يرجع <strong>ACTIVE</strong> &mdash; مؤقت <code>quotation_valid_days</code> جديد بالكامل</td></tr>
+<tr><td>EXPIRED (مهلة الدفع)</td><td>يرجع <strong>ACTIVE</strong> &mdash; مؤقت <code>quotation_valid_days</code> جديد بالكامل</td></tr>
+</table>
+
+<p><strong>القواعد:</strong></p>
+<ul>
+<li>عرض السعر يرجع ACTIVE = المشتري يقدر يضيفه للسلة ويعمل Checkout مرة ثانية</li>
+<li>مؤقت الصلاحية <strong>يُعاد بالكامل</strong> (مدة <code>quotation_valid_days</code> كاملة من لحظة الإرجاع)</li>
+<li>بند الطلب يحتفظ بـ <code>quotation_id</code> كمرجع تاريخي (سجل تدقيق: "هذا الطلب استخدم عرض سعر #123")</li>
+<li>عرض السعر نفسه حر &mdash; لم يعد مرتبطا بالطلب الفاشل</li>
+<li>لو المشتري يبي، يقدر يعيد الـ Checkout فورا بنفس عرض السعر</li>
+</ul>
+
+<h3>إرجاع عرض السعر عند رفض البند (القبول الجزئي)</h3>
+<p>أعلاه يغطي فشل <strong>الطلب ككل</strong>. لكن لما <strong>الطلب ينجح جزئيا</strong> وبس <strong>بند</strong> متفاوض يُرفض:</p>
+<ul>
+<li>البائع يرفض بند فيه <code>quotation_id</code> ← عرض السعر يرجع <strong>ACTIVE</strong> فورا (مؤقت <code>quotation_valid_days</code> جديد)</li>
+<li>الطلب يكمل مع البنود الموافق عليها &mdash; عرض السعر يتحرر من هذا الطلب</li>
+<li>المشتري يتبلّغ: "عرض السعر الخاص بك لـ [المنتج] بسعر [السعر] لا يزال صالح لمدة X يوم"</li>
+<li>بند الطلب يحتفظ بـ <code>quotation_id</code> كمرجع تدقيق (البند رُفض، لكن الرابط يوضح ما تم محاولته)</li>
+</ul>
+<p><strong>ليش فورا؟</strong> المشتري ما استلم المنتج. البائع سبق ووافق على السعر. الانتظار حتى اكتمال الطلب يؤخر المشتري بدون داعي من إعادة الطلب.</p>
+
+<h3>تتبع الدور (<code>waiting_for</code>)</h3>
+<p>كل تفاوض OPEN يتتبع دور مين يرد:</p>
+<table>
+<tr><th style="width:20%">الحقل</th><th style="width:30%">القيمة</th><th style="width:50%">يتعيّن عندما</th></tr>
+<tr><td><code>waiting_for</code></td><td><code>SELLER</code></td><td>المشتري أرسل استفسار أو عرض مقابل</td></tr>
+<tr><td><code>waiting_for</code></td><td><code>BUYER</code></td><td>البائع أرسل عرض سعر أو عرض مقابل</td></tr>
+</table>
+
+<p><strong>مهلة لكل دور:</strong></p>
+<ul>
+<li>كل رد <strong>يعيد تعيين</strong> مؤقت الدور و<strong>يقلب</strong> الطرف المنتظر (<code>waiting_for</code>).</li>
+<li>مهلة الرد لكل طرف (<code>negotiation_turn_timeout_hours</code>): يحددها البائع (مثلاً 24 ساعة).</li>
+<li>تذكير يُرسل للطرف المنتظر عند <strong>75%</strong> من مهلة الدور.</li>
+<li>لو مهلة الدور انتهت: التفاوض ينتهي (<code>EXPIRED</code>). السبب يُسجَّل: عدم رد البائع (<code>SELLER_NO_RESPONSE</code>) أو عدم رد المشتري (<code>BUYER_NO_RESPONSE</code>).</li>
+</ul>
+
+<p><strong>مؤقتين (الأول ينتهي يقتل التفاوض):</strong></p>
+<table>
+<tr><th style="width:30%">المؤقت</th><th style="width:40%">الغرض</th><th style="width:30%">النطاق</th></tr>
+<tr><td><code>negotiation_turn_timeout_hours</code></td><td>لكل دور &mdash; مهلة رد كل طرف</td><td>يُعاد تعيينه كل دور</td></tr>
+<tr><td><code>negotiation_timeout_hours</code></td><td>سقف إجمالي &mdash; أقصى مدة للتفاوض كاملا</td><td>لا يُعاد تعيينه أبدا</td></tr>
+</table>
+
+<h4>مثال: تفاوض من 3 جولات</h4>
+<ul>
+<li>مهلة كل جولة: <strong>24 ساعة</strong></li>
+<li>المهلة الكلية للتفاوض: <strong>72 ساعة</strong></li>
+</ul>
+
+<h4>الجولة الأولى</h4>
+<ol>
+<li>المشتري يرسل الاستفسار.</li>
+<li>الحالة تصبح: بانتظار رد البائع (<code>SELLER</code>).</li>
+<li>يبدأ عدّاد المهلة: 24 ساعة.</li>
+<li>بعد 18 ساعة يتم إرسال تذكير للبائع.</li>
+<li>البائع يرد عند الساعة 20.</li>
+<li>الحالة تتحول إلى: بانتظار رد المشتري (<code>BUYER</code>).</li>
+<li>يتم إعادة ضبط المؤقت إلى 24 ساعة.</li>
+</ol>
+
+<h4>الجولة الثانية</h4>
+<ol>
+<li>بعد 18 ساعة يتم إرسال تذكير للمشتري.</li>
+<li>المشتري يرد عند الساعة 10.</li>
+<li>الحالة تتحول إلى: بانتظار رد البائع (<code>SELLER</code>).</li>
+<li>يتم إعادة ضبط المؤقت إلى 24 ساعة.</li>
+</ol>
+
+<h4>الجولة الثالثة</h4>
+<ol>
+<li>بعد 18 ساعة يتم إرسال تذكير للبائع.</li>
+<li>البائع لا يرد.</li>
+<li>عند الساعة 24 تنتهي المهلة.</li>
+<li>الحالة تصبح: منتهية (<code>EXPIRED</code>) بسبب عدم رد البائع (<code>SELLER_NO_RESPONSE</code>).</li>
+</ol>
+
+<p><strong>ماذا يتيح:</strong></p>
+<ul>
+<li>تذكيرات موجهة للشخص الصحيح كل دور</li>
+<li>لوم عادل &mdash; فقط الطرف اللي ما رد يتأثر</li>
+<li>تتبع سرعة رد البائع في التفاوض (يؤثر على الثقة)</li>
+<li>لوحة تحكم: "3 تفاوضات تنتظر ردك"</li>
+</ul>
+
+<h3>سجل التفاوض</h3>
+<ul>
+<li>كل عرض يُحفظ كـ <strong>جولة</strong> في جدول العروض (<code>negotiation_offers</code>).</li>
+<li>كل جولة تتضمن:
+  <ul>
+  <li>رقم الجولة (<code>round_number</code>)</li>
+  <li>مُقدَّم من (<code>proposed_by</code>)</li>
+  <li>السعر المقترح (<code>proposed_price</code>)</li>
+  <li>الكمية المقترحة (<code>proposed_quantity</code>)</li>
+  <li>الوقت (<code>timestamp</code>)</li>
+  <li>الحالة (<code>status</code>)</li>
+  </ul>
+</li>
+<li>إعادة عرض كامل التفاوض متاحة في أي وقت.</li>
+<li>عرض السعر مربوط ببند الطلب عبر معرّف عرض السعر (<code>quotation_id</code>).</li>
+</ul>
+
+<h3>تفاوضات متعددة</h3>
+<ul>
+<li>نفس المشتري <strong>يقدر</strong> يكون عنده تفاوضات متعددة لنفس المنتج (أو أنواع مختلفة) مع نفس البائع</li>
+<li>كل تفاوض مستقل بعرض سعر خاص</li>
+<li>الحد يُتحكم فيه على مستويين:
+  <ul>
+  <li><strong>السوبر أدمن</strong> يحدد السقف (مثلا 10)</li>
+  <li><strong>البائع</strong> يختار حده من 1 إلى السقف (مثلا 3)</li>
+  </ul>
+</li>
+<li>النطاق: لكل <strong>نوع/فاريانت</strong> من المنتج، مش بس المنتج</li>
+</ul>
+
+<h3>قواعد عرض السعر في السلة</h3>
+<ul>
+<li>عنصر السلة مربوط بـ <code>quotation_id</code></li>
+<li><strong>الكمية مقفلة</strong> على الكمية المتفاوض عليها &mdash; تغيير الكمية = إعادة تفاوض</li>
+<li>لو عرض السعر انتهى وهو في السلة ← يظهر <strong>"انتهت صلاحية السعر، تفاوض مجددا أو احذف"</strong></li>
+<li>المشتري يقدر يعمل Checkout للعناصر الجاهزة فقط؛ العناصر اللي تفاوضها معلق تبقى في السلة (مع تحذير)</li>
+<li>لما التفاوض يخلص بعدين ← المشتري يعمل Checkout ← <strong>طلب جديد</strong></li>
+</ul>
+
+<h3>فترة الانتظار بعد فشل التفاوض</h3>
+<ul>
+<li>بعد تفاوض فاشل &mdash; سواء انتهى (<code>EXPIRED</code>) أو أُلغي (<code>CANCELLED</code>) &mdash; المشتري <strong>ما يقدر</strong> يعيد التفاوض على نفس <strong>متغير المنتج</strong> مع نفس البائع لمدة فترة الانتظار (<code>negotiation_cooldown_days</code>).</li>
+<li>التحكم على مستويين:
+  <ul>
+  <li><strong>السوبر أدمن</strong> يحدد الحد الأدنى (مثلا يوم واحد)</li>
+  <li><strong>البائع</strong> يختار من هذا الحد فأعلى (مثلا 3 أيام)</li>
+  </ul>
+</li>
+<li>بعد انتهاء فترة الانتظار ← المشتري يقدر يبدأ تفاوض جديد</li>
+<li>الهدف: فرض تفاوض جاد، منع السبام، إيجابي للبائع</li>
+</ul>
+
+<h3>تعليق البائع &mdash; التأثير على التفاوضات وعروض الأسعار</h3>
+<p>لما أدمن المنصة يعلّق بائع، التفاوضات وعروض الأسعار النشطة تتأثر:</p>
+<table>
+<tr><th style="width:20%">الكيان</th><th style="width:20%">الحالة</th><th style="width:60%">الإجراء</th></tr>
+<tr><td>تفاوض</td><td>OPEN</td><td>إلغاء تلقائي (<code>SELLER_SUSPENDED</code>). المشتري يتبلّغ. <strong>بدون فترة انتظار</strong> للمشتري</td></tr>
+<tr><td>عرض سعر</td><td>ACTIVE</td><td>انتهاء تلقائي. المشتري يتبلّغ: "عرض السعر لم يعد صالحا &mdash; البائع غير نشط"</td></tr>
+<tr><td>عرض سعر</td><td>في السلة</td><td>عنصر السلة يُعلّم <strong>"غير متوفر &mdash; البائع معلّق"</strong>. محظور من الـ Checkout</td></tr>
+</table>
+
+<p><strong>القواعد:</strong></p>
+<ul>
+<li>المشتري <strong>ما يتحمل فترة انتظار</strong> للإلغاءات بسبب التعليق &mdash; مش غلطته</li>
+<li>المشتري <strong>ما يتحمل علامة ثقة</strong> &mdash; التعليق إجراء منصة مش سلوك مشتري</li>
+<li>لو البائع رجع بعدين، المشتري يقدر يبدأ تفاوض جديد فورا (بدون انتظار)</li>
+</ul>
+
+<h3>إلغاء تفعيل المنتج &mdash; التأثير على التفاوضات وعروض الأسعار</h3>
+<p>لما البائع يلغي تفعيل (أو يحذف) منتج عنده تفاوضات أو عروض أسعار نشطة:</p>
+<table>
+<tr><th style="width:20%">الكيان</th><th style="width:20%">الحالة</th><th style="width:60%">الإجراء</th></tr>
+<tr><td>تفاوض</td><td>OPEN</td><td>إلغاء تلقائي (<code>PRODUCT_DEACTIVATED</code>). المشتري يتبلّغ. <strong>بدون فترة انتظار</strong> للمشتري</td></tr>
+<tr><td>عرض سعر</td><td>ACTIVE</td><td>انتهاء تلقائي. المشتري يتبلّغ: "المنتج لم يعد متوفرا &mdash; عرض السعر ملغي"</td></tr>
+<tr><td>عرض سعر</td><td>في السلة</td><td>عنصر السلة يُعلّم <strong>"غير متوفر &mdash; المنتج معطّل"</strong>. محظور من الـ Checkout</td></tr>
+</table>
+
+<p><strong>القواعد:</strong></p>
+<ul>
+<li>المشتري <strong>ما يتحمل فترة انتظار</strong> &mdash; مش غلطته</li>
+<li>المشتري <strong>ما يتحمل علامة ثقة</strong> &mdash; إلغاء التفعيل إجراء البائع</li>
+<li>لو البائع أعاد تفعيل المنتج بعدين، المشتري يقدر يبدأ تفاوض جديد فورا (بدون انتظار)</li>
+<li>نفس المنطق ينطبق على: حذف المنتج، نفاد المخزون (رسالة مختلفة، نفس السلوك)</li>
+</ul>
+<p><strong>كود سبب إلغاء التفاوض:</strong> <code>PRODUCT_DEACTIVATED</code></p>
+
+<h3>البائع يعطّل التفاوض &mdash; التأثير على التفاوضات وعروض الأسعار النشطة</h3>
+<p>لما البائع يغيّر <code>negotiation_enabled</code> من <code>true</code> إلى <code>false</code> على منتج:</p>
+<table>
+<tr><th style="width:20%">الكيان</th><th style="width:20%">الحالة</th><th style="width:60%">الإجراء</th></tr>
+<tr><td>تفاوض</td><td>OPEN</td><td>إلغاء تلقائي (<code>NEGOTIATION_DISABLED</code>). المشتري يتبلّغ. <strong>بدون فترة انتظار</strong> للمشتري</td></tr>
+<tr><td>عرض سعر</td><td>ACTIVE</td><td><strong>يبقى نشط</strong> حتى انتهاء <code>quotation_valid_days</code> طبيعيا. البائع وافق على السعر &mdash; تعطيل التفاوض المستقبلي لا يلغي اتفاقات قائمة</td></tr>
+<tr><td>عرض سعر</td><td>في السلة</td><td><strong>يبقى صالح</strong>. المشتري يقدر يكمل الشراء بالسعر المتفق عليه حتى انتهاء عرض السعر</td></tr>
+</table>
+
+<p><strong>القواعد:</strong></p>
+<ul>
+<li>المشتري <strong>ما يتحمل فترة انتظار</strong> &mdash; مش غلطته</li>
+<li>المشتري <strong>ما يتحمل علامة ثقة</strong> &mdash; اختيار البائع يعطّل</li>
+<li>فقط التفاوضات <strong>المستقبلية</strong> تُحظر. الاتفاقات الحالية تُحترم</li>
+<li>لو البائع أعاد تفعيل <code>negotiation_enabled</code> بعدين، المشتري يقدر يبدأ تفاوض جديد فورا (بدون انتظار من هذا الحدث)</li>
+</ul>
+<p><strong>كود سبب إلغاء التفاوض:</strong> <code>NEGOTIATION_DISABLED</code></p>
+
+<h3>مبدأ التصميم</h3>
+<ul>
+<li>Multi-round <strong>مصمم من البداية</strong> في الكود</li>
+<li><strong>الإطلاق الأول:</strong> جولة واحدة فقط (المشتري يرسل استفسار، البائع يرد، المشتري يقبل/يرفض)</li>
+<li>لاحقا: تفعيل Multi-round بدون إعادة بناء</li>
+</ul>
+
+<h3>صلاحية التفاوض</h3>
+<ul>
+<li><strong>لا تقييد بالدور</strong> &mdash; أي شخص يرى المنتج يستطيع التفاوض</li>
+<li>الشرط الوحيد: طلب الحد الأدنى من الكمية (<code>negotiation_min_quantity</code>)</li>
+<li>يشمل: تاجر، عميل، مصنع &mdash; أي مشتري</li>
+</ul>
+</div>
+
+<div class="page-nav">
+  <a href="a-index.html">&rarr; السابق: الفهرس</a>
+  <a href="a1-part2.html">التالي: A1.2–A1.4 السلة والطلب &larr;</a>
+</div>
+</div>
+</div>
+<script src="sidebar.js"></script>
+</body>
+</html>

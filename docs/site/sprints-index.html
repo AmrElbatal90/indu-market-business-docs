@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0007 - خارطة السبرنتات (Sprints)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content" dir="ltr" style="text-align:left;">
+
+<h1>Sprint Roadmap &mdash; InduMarket B2B2C</h1>
+<p><strong>10 Sprints</strong> (Sprint 0&ndash;9) = 20 weeks core platform<br>
+Strategy: Core-first &bull; Vertical slices &bull; Production-grade per sprint</p>
+
+<h2>Roadmap Overview</h2>
+<table>
+<tr><th style="width:8%">Sprint</th><th style="width:25%">Name</th><th style="width:52%">Goal</th><th style="width:15%">Status</th></tr>
+<tr><td>0</td><td>Foundation Baseline</td><td>Auth, RBAC, DB skeleton, audit logging</td><td><span class="highlight">PLANNED</span></td></tr>
+<tr><td>1</td><td>Product Catalog &amp; Approval</td><td>Factory publishes, admin approves, merchant browses</td><td>PLANNED</td></tr>
+<tr><td>2</td><td>Order Submission &amp; State Machine</td><td>Buyer submits order, factory approves/rejects</td><td>PLANNED</td></tr>
+<tr><td>3</td><td>Pricing Engine v1</td><td>Price lists, ranges, MOQ, price locking</td><td>PLANNED</td></tr>
+<tr><td>4</td><td>Payment Flow &mdash; Phase X</td><td>Bank transfer proof, factory verification</td><td>PLANNED</td></tr>
+<tr><td>5</td><td>Inventory &amp; Availability</td><td>Stock reservation, release, concurrency protection</td><td>PLANNED</td></tr>
+<tr><td>6</td><td>Cancellations &amp; Responsibility</td><td>Cancel rules, reason codes, blame attribution</td><td>PLANNED</td></tr>
+<tr><td>7</td><td>Pricing v2 &amp; Negotiation</td><td>Relationships, negotiation overrides, bulk discounts</td><td>PLANNED</td></tr>
+<tr><td>8</td><td>Notifications &amp; Escalation</td><td>Alerts, timeouts, admin operational tools</td><td>PLANNED</td></tr>
+<tr><td>9</td><td>Hardening &amp; Production Readiness</td><td>Rate limiting, monitoring, DR, feature flags</td><td>PLANNED</td></tr>
+</table>
+
+<h2 style="margin-top:2rem;">Core vs Non-Core</h2>
+<div class="card">
+<h3>Core Systems (Sprints 0&ndash;9)</h3>
+<table>
+<tr><th style="width:8%">#</th><th style="width:35%">System</th><th style="width:57%">Why Core</th></tr>
+<tr><td>1</td><td>Auth &amp; RBAC</td><td>Nothing works without identity and permissions</td></tr>
+<tr><td>2</td><td>Product Catalog + Admin Approval</td><td>No transactions without products</td></tr>
+<tr><td>3</td><td>Order State Machine</td><td>The central business flow</td></tr>
+<tr><td>4</td><td>Pricing Engine</td><td>Orders need correct prices</td></tr>
+<tr><td>5</td><td>Payment Flow (Phase X)</td><td>Orders need payment to complete</td></tr>
+<tr><td>6</td><td>Inventory &amp; Reservations</td><td>Prevents oversell</td></tr>
+<tr><td>7</td><td>Cancellations &amp; Responsibility</td><td>Business rule completeness</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Non-Core (Backlog &mdash; Post Sprint 9)</h3>
+<table>
+<tr><th style="width:35%">System</th><th style="width:15%">Reference</th><th style="width:50%">Reason Deferred</th></tr>
+<tr><td>Trust Engine &amp; Scores</td><td>A4.0&ndash;A4.1</td><td>No hard dependency on order flow</td></tr>
+<tr><td>Ratings &amp; Reviews</td><td>A4.2</td><td>Enhancement, not transactional</td></tr>
+<tr><td>Complaints &amp; Violations</td><td>A4.3&ndash;A4.6</td><td>Moderation layer, not core flow</td></tr>
+<tr><td>New Seller Fairness</td><td>A4.7</td><td>Depends on Trust Engine</td></tr>
+<tr><td>Phase Y (Online Payment)</td><td>A2.6</td><td>Feature-flagged future capability</td></tr>
+<tr><td>Advanced Analytics</td><td>D1.2</td><td>Reporting, not transactional</td></tr>
+</table>
+</div>
+
+<h2 style="margin-top:2rem;">Agile Workflow Files</h2>
+<table>
+<tr><th style="width:40%">File</th><th style="width:60%">Purpose</th></tr>
+<tr><td><code>Agile/AI_WORKFLOW.md</code></td><td>Core-first rules, vertical slices, sprint cadence, DoD</td></tr>
+<tr><td><code>Agile/SPRINT_TEMPLATE.md</code></td><td>Fillable sprint plan template</td></tr>
+<tr><td><code>Agile/SESSION_STATE.md</code></td><td>Live session state for continuity</td></tr>
+<tr><td><code>Agile/PRODUCTION_CHECKLIST.md</code></td><td>Production readiness checklist per sprint</td></tr>
+<tr><td><code>Agile/DOC_UPDATE_RULES.md</code></td><td>MD + HTML documentation maintenance rules</td></tr>
+<tr><td><code>Agile/SPRINT_ROADMAP.md</code></td><td>Full sprint roadmap with details</td></tr>
+</table>
+
+<div class="page-nav">
+<a href="summary.html">&rarr; الرأي والخلاصة</a>
+<a href="sprints-detail.html">Sprint Details &larr;</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

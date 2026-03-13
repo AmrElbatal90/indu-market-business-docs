@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0003-B4 — جودة الكود</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="b-index.html">B) المتانة التقنية</a> / B4 — جودة الكود
+</div>
+
+<h1>B4) جودة الكود والسلامة &mdash; Code Quality &amp; Safety</h1>
+
+<!-- ──────────────── B4.1 ──────────────── -->
+<div class="decided" id="b41">
+<h2><span class="decided-tag">تم الاعتماد</span> B4.1 &mdash; استراتيجية التحقق (Validation Strategy)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>Backend يتحقق من كل المدخلات &mdash; لا يعتمد على Frontend فقط</td></tr>
+<tr><td>&#x2713;</td><td>Shared validators لقواعد الأعمال</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B4.2 ──────────────── -->
+<div class="decided" id="b42">
+<h2><span class="decided-tag">تم الاعتماد</span> B4.2 &mdash; عدم التكرار (Idempotency)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>تأكيد الدفع (payment confirm) &mdash; استدعاء مكرر لا يسبب مشاكل</td></tr>
+<tr><td>&#x2713;</td><td>إرسال الطلب (submit order) &mdash; Idempotent عند الحاجة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B4.3 ──────────────── -->
+<div class="decided" id="b43">
+<h2><span class="decided-tag">تم الاعتماد</span> B4.3 &mdash; معالجة الأخطاء (Error Handling)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>صيغة خطأ موحدة (consistent error format)</td></tr>
+<tr><td>&#x2713;</td><td>فصل أخطاء الأعمال عن أخطاء النظام (business errors vs system errors)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B4.4 ──────────────── -->
+<div class="decided" id="b44">
+<h2><span class="decided-tag">تم الاعتماد</span> B4.4 &mdash; حدود المعاملات (Transaction Boundaries)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>الانتقالات الحرجة في Transaction واحدة</td></tr>
+<tr><td>&#x2713;</td><td>منع الكتابة الجزئية (prevent partial writes)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B4.5 ──────────────── -->
+<div class="decided" id="b45">
+<h2><span class="decided-tag">تم الاعتماد</span> B4.5 &mdash; استراتيجية الاختبار (Test Coverage Strategy)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>Unit tests للمحركات (Pricing / Trust calc)</td></tr>
+<tr><td>&#x2713;</td><td>State machine transition tests</td></tr>
+<tr><td>&#x2713;</td><td>Integration tests للتدفقات الرئيسية</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="b3-audit.html">&rarr; B3 التتبع</a>
+<a href="b5-security.html">B5 الأمان &larr;</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0004-C1 — واجهة تدفق الطلب</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="c-index.html">C) الواجهة وتجربة المستخدم</a> / C1 — واجهة تدفق الطلب
+</div>
+
+<h1>C1) واجهة تدفق الطلب &mdash; Order UX Correctness</h1>
+
+<!-- ──────────────── C1.1 ──────────────── -->
+<div class="decided" id="c11">
+<h2><span class="decided-tag">تم الاعتماد</span> C1.1 &mdash; وضوح حالة الطلب (Order State Visibility)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>كل حالة لها label مفهوم</td></tr>
+<tr><td>&#x2713;</td><td>timeline واضح (submitted &rarr; negotiation &rarr; approved &rarr; payment &hellip;)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── C1.2 ──────────────── -->
+<div class="decided" id="c12">
+<h2><span class="decided-tag">تم الاعتماد</span> C1.2 &mdash; واجهة التفاوض (Negotiation UX)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>عروض واضحة على مستوى البند (line-level offers)</td></tr>
+<tr><td>&#x2713;</td><td>قبول/رفض لكل بند (accept/reject per line)</td></tr>
+<tr><td>&#x2713;</td><td>سجل العروض (history of offers)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── C1.3 ──────────────── -->
+<div class="decided" id="c13">
+<h2><span class="decided-tag">تم الاعتماد</span> C1.3 &mdash; واجهة القبول الجزئي (Partial Approval UX)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>يوضح أي بنود اتقبلت وأيها اترفضت</td></tr>
+<tr><td>&#x2713;</td><td>إنشاء الطلب الفرعي (child order) واضح للمستخدم</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── C1.4 ──────────────── -->
+<div class="decided" id="c14">
+<h2><span class="decided-tag">تم الاعتماد</span> C1.4 &mdash; واجهة الدفع (Payment UX)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>رفع إثبات التحويل واضح</td></tr>
+<tr><td>&#x2713;</td><td>انتظار تأكيد المصنع واضح + رسائل SLA</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="c-index.html">&rarr; الفهرس</a>
+<a href="c2-pricing.html">C2 شفافية التسعير &larr;</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

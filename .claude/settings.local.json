@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir \"D:\\\\DevArea\\\\InduMarket\\\\GitLab\\\\business\\\\analysis_ar\" /s /b *.html)",
+      "Bash(dir:*)",
+      "Bash(xxd:*)",
+      "Bash(python3:*)",
+      "Bash(node -e:*)",
+      "Bash(wc:*)",
+      "Bash(ls:*)",
+      "Bash(node:*)",
+      "Bash(while read f)",
+      "Bash(do ls -lh \"$f\")",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(for f in *.html)",
+      "Bash(do grep -A5 'class=\"\"page-nav\"\"' \"$f\")",
+      "Bash(start \"\" \"D:\\\\DevArea\\\\InduMarket\\\\GitLab\\\\business\\\\docs\\\\site\\\\overview.html\")"
+    ]
+  }
+}

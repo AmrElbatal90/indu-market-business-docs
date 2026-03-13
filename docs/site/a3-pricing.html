@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0002-A3 — محرك التسعير</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="a-index.html">A) صحة منطق الأعمال</a> / A3 — محرك التسعير
+</div>
+
+<h1>A3) محرك التسعير &mdash; Pricing Engine</h1>
+
+<!-- ──────────────── A3.0 ──────────────── -->
+<div class="card" id="a30">
+<h2>A3.0 &mdash; النطاق وخريطة الوثيقة (Scope &amp; Document Map)</h2>
+
+<h3>ماذا يغطي A3</h3>
+<ul>
+<li>هيكل قوائم الأسعار وأنواعها</li>
+<li>قواعد النطاقات الكمية (Range / Tier)</li>
+<li>خوارزمية أولوية التسعير (Priority Algorithm)</li>
+<li>تأثير علاقة المشتري-البائع على السعر</li>
+<li>قواعد تجميد السعر (Snapshot)</li>
+<li>تجاوزات التفاوض (Negotiated Overrides)</li>
+<li>دلالات السعر على بطاقة المنتج (UI Contract)</li>
+</ul>
+
+<h3>فهرس المحتويات</h3>
+<table>
+<tr><th style="width:10%">#</th><th style="width:30%">القسم</th><th style="width:60%">الموضوع</th></tr>
+<tr><td><a href="#a31">A3.1</a></td><td>هيكل قوائم الأسعار</td><td>التعريف، النطاق، الحقول، أنواع الطبقات، القائمة الافتراضية، الربط بالمنتج، الصلاحية الزمنية</td></tr>
+<tr><td><a href="#a32">A3.2</a></td><td>قواعد النطاقات</td><td>min/max qty، سياسة الفجوات، التحقق</td></tr>
+<tr><td><a href="#a33">A3.3</a></td><td>أولوية التسعير</td><td>سلم الأولوية الثابت، خوارزمية الحل، تتبع المصدر</td></tr>
+<tr><td><a href="#a34">A3.4</a></td><td>تأثير العلاقة التجارية</td><td>السعر المخصص، ربط قائمة أسعار بالعلاقة، نافذة الصلاحية</td></tr>
+<tr><td><a href="#a35">A3.5</a></td><td>قواعد التجميد</td><td>Snapshot عند الإرسال، Snapshot بعد التفاوض، الحماية من التغيير</td></tr>
+<tr><td><a href="#a36">A3.6</a></td><td>تجاوزات التفاوض</td><td>Contract Override، التوثيق، خارج النطاق</td></tr>
+<tr><td><a href="#a37">A3.7</a></td><td>عرض السعر على بطاقة المنتج</td><td>"يبدأ من"، MOQ، عدم التضليل</td></tr>
+<tr><td><a href="#a38">A3.8</a></td><td>قواعد الخصم بالكمية</td><td>Bulk Discount Rules، أنواع الخصم، نطاق التطبيق، استهداف التجار</td></tr>
+<tr><td><a href="#a39">A3.9</a></td><td>ملحق التوضيحات</td><td>Admin Override، سلوك الكمية خارج النطاق</td></tr>
+<tr><td><a href="#a3g">A3.G</a></td><td>الفجوات المعروفة</td><td>GAP 47&ndash;76: مطابقة الكود مع المواصفات + تحليل عميق + تحليل تقاطعي</td></tr>
+</table>
+
+<h3>العلاقة مع A1 و A2</h3>
+<ul>
+<li><strong>A1 يحدد متى يُجمَّد السعر</strong> &mdash; عند Order Submission (A1.2)، وعند قبول التفاوض (A1.1)</li>
+<li><strong>A2 يستخدم الإجمالي النهائي</strong> &mdash; مبلغ الدفع = مجموع (locked_price &times; quantity) من A1.4</li>
+<li><strong>A3 يحدد كيف يُحسب السعر</strong> &mdash; الخوارزمية، الأولوية، القواعد</li>
+</ul>
+
+<h4>مراجع A1 التفصيلية</h4>
+<table>
+<tr><th style="width:15%">قسم A1</th><th style="width:45%">ماذا يحدد للتسعير</th><th style="width:40%">مرجع A3</th></tr>
+<tr><td>A1.1</td><td>الاستفسار والتسعير &mdash; التفاوض متعدد الجولات، عرض السعر</td><td>A3.6 تجاوزات التفاوض</td></tr>
+<tr><td>A1.2</td><td>إنشاء الطلب &mdash; إعادة حساب السعر عند الإرسال</td><td>A3.5 قواعد التجميد (Snapshot)</td></tr>
+<tr><td>A1.4</td><td>بنود الطلب &mdash; <code>locked_price</code>، <code>price_source</code> (LISTED/NEGOTIATED)</td><td>A3.3 تتبع مصدر السعر</td></tr>
+<tr><td>A1.14</td><td>جدول الإعدادات الرئيسي</td><td>A3.1 إعدادات التسعير (S21&ndash;S23)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A3.1 ──────────────── -->
+<div class="decided" id="a31">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.1 &mdash; هيكل قوائم الأسعار (Price List Structure)</h2>
+
+<h3>التعريف</h3>
+<p>
+قائمة الأسعار (Price List) هي مجموعة مُسمّاة ومحددة زمنياً من الأسعار ينشرها المصنع.
+كل قائمة تنتمي لمصنع واحد فقط (tenant-scoped). المصنع يمكنه إنشاء قوائم متعددة لأغراض مختلفة.
+</p>
+
+<h3>النطاق (Scoping)</h3>
+<ul>
+<li>كل قائمة أسعار مرتبطة بـ <code>tenant_id</code> واحد (= المصنع)</li>
+<li>لا توجد قوائم أسعار مشتركة بين مصانع (cross-factory)</li>
+<li>المصنع يمكنه إنشاء عدة قوائم لأغراض مختلفة (جملة، تجزئة، موسمية، عقود)</li>
+</ul>
+
+<h3>حقول الكيان</h3>
+<table>
+<tr><th style="width:18%">الحقل</th><th style="width:12%">النوع</th><th style="width:8%">مطلوب</th><th style="width:62%">الوصف</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>&#x2713;</td><td>معرّف فريد</td></tr>
+<tr><td><code>tenant_id</code></td><td>UUID (FK)</td><td>&#x2713;</td><td>المصنع المالك</td></tr>
+<tr><td><code>name</code></td><td>String</td><td>&#x2713;</td><td>اسم وصفي (مثلاً: "قائمة الجملة 2025")</td></tr>
+<tr><td><code>tier</code></td><td>Enum</td><td>&#x2713;</td><td>نوع القائمة (انظر أنواع الطبقات)</td></tr>
+<tr><td><code>is_default</code></td><td>Boolean</td><td>&#x2713;</td><td>هل هي القائمة الافتراضية؟ (واحدة فقط لكل مصنع)</td></tr>
+<tr><td><code>valid_from</code></td><td>Timestamp</td><td></td><td>بداية الصلاحية (null = فوري)</td></tr>
+<tr><td><code>valid_until</code></td><td>Timestamp</td><td></td><td>نهاية الصلاحية (null = دائم)</td></tr>
+<tr><td><code>is_active</code></td><td>Boolean</td><td>&#x2713;</td><td>حالة التفعيل</td></tr>
+<tr><td><code>metadata</code></td><td>JSONB</td><td></td><td>بيانات إضافية مرنة</td></tr>
+<tr><td><code>created_at</code></td><td>Timestamp</td><td>&#x2713;</td><td>تاريخ الإنشاء</td></tr>
+<tr><td><code>updated_at</code></td><td>Timestamp</td><td>&#x2713;</td><td>آخر تحديث</td></tr>
+</table>
+
+<h3>أنواع الطبقات (Tier Types)</h3>
+<table>
+<tr><th style="width:15%">Tier</th><th style="width:25%">المعنى</th><th style="width:60%">الاستخدام</th></tr>
+<tr>
+<td><code><strong>DEFAULT</strong></code></td>
+<td>القائمة الأساسية للمصنع</td>
+<td>إلزامية &mdash; كل مصنع لازم عنده وحدة. تُستخدم عند عدم وجود قائمة أعلى أولوية</td>
+</tr>
+<tr>
+<td><code>WHOLESALE</code></td>
+<td>أسعار الجملة</td>
+<td>للتجّار المسجلين أو العلاقات التجارية</td>
+</tr>
+<tr>
+<td><code>RETAIL</code></td>
+<td>أسعار التجزئة</td>
+<td>للعملاء النهائيين أو الطلبات الصغيرة</td>
+</tr>
+<tr>
+<td><code>PROMOTIONAL</code></td>
+<td>أسعار موسمية/ترويجية</td>
+<td>عروض رمضان، تخفيضات، حملات مؤقتة &mdash; تتطلب <code>valid_from</code> / <code>valid_until</code></td>
+</tr>
+<tr>
+<td><code>CONTRACT</code></td>
+<td>أسعار عقد خاص</td>
+<td>أسعار متفاوض عليها مسبقاً لعلاقة تجارية محددة</td>
+</tr>
+</table>
+
+<div class="note">
+<strong>&#x26A0; تنبيه تسمية (GAP 58):</strong> طبقة <code>CONTRACT</code> هنا هي <strong>نوع قائمة أسعار</strong> — تُربط بعلاقة وتُحل عند <strong>P3 RELATIONSHIP</strong> في سلم الأولوية (A3.3). لا تخلط بينها وبين <code>CONTRACT</code> كـ <code>price_source</code> في A3.3 الذي يعني <strong>RelationshipCustomPrice</strong> ويُحل عند <strong>P1</strong>. المطلوب: إعادة تسمية أحدهما (مثلاً: P1 &rarr; <code>CUSTOM</code> أو الطبقة &rarr; <code>DEDICATED</code>).
+</div>
+
+<div class="note">
+<strong>تطبيع مع الكود:</strong> الكود الحالي يستخدم <code>factory, merchant, retail, promotional, contract</code>.
+التطبيع المطلوب: <code>factory</code> &rarr; <code>DEFAULT</code>، <code>merchant</code> &rarr; <code>WHOLESALE</code>، الباقي يبقى كما هو.
+</div>
+
+<h3>قواعد القائمة الافتراضية</h3>
+<ol>
+<li>كل مصنع <strong>يجب</strong> أن يملك قائمة واحدة بالضبط بـ <code>is_default = true</code></li>
+<li>القائمة الافتراضية دائماً من نوع <code>DEFAULT</code></li>
+<li>لا يمكن حذف القائمة الافتراضية (يجب تعيين بديل أولاً)</li>
+<li>لا يمكن تعطيل القائمة الافتراضية (<code>is_active = true</code> دائماً)</li>
+<li>عند إنشاء مصنع جديد &rarr; تُنشأ قائمة افتراضية فارغة تلقائياً</li>
+</ol>
+
+<h3>ربط المنتج بقوائم الأسعار</h3>
+<ul>
+<li>العلاقة many-to-many عبر كيان <code>Price</code> (كل صف = <code>price_list_id</code> + <code>product_id</code> + <code>variant_id</code>)</li>
+<li>المنتج يمكن أن يظهر في قوائم متعددة بأسعار/نطاقات مختلفة</li>
+<li><strong>إلزامي:</strong> كل منتج نشط يجب أن يملك سعراً واحداً على الأقل في القائمة الافتراضية</li>
+<li>نفس المنتج في قوائم مختلفة = أسعار مختلفة حسب السياق (جملة أقل، تجزئة أعلى، إلخ)</li>
+</ul>
+
+<h3>الصلاحية الزمنية &mdash; مستويان</h3>
+<table>
+<tr><th style="width:20%">المستوى</th><th style="width:30%">الحقول</th><th style="width:50%">التأثير</th></tr>
+<tr>
+<td><strong>مستوى القائمة</strong></td>
+<td><code>PriceList.valid_from</code> / <code>valid_until</code></td>
+<td>القائمة بأكملها تصبح غير فعالة خارج النطاق الزمني</td>
+</tr>
+<tr>
+<td><strong>مستوى السعر</strong></td>
+<td><code>Price.valid_from</code> / <code>valid_until</code></td>
+<td>سعر محدد ينتهي بينما القائمة لا تزال فعالة</td>
+</tr>
+</table>
+
+<ul>
+<li><strong>كلا المستويين</strong> يجب أن يكونا صالحين عند حساب السعر</li>
+<li><code>valid_until = NULL</code> &rarr; بلا انتهاء (دائم)</li>
+<li>القوائم الترويجية (<code>PROMOTIONAL</code>) يُنصح بتحديد <code>valid_from</code> و <code>valid_until</code> دائماً</li>
+</ul>
+
+<h3>عمليات دورة الحياة</h3>
+<table>
+<tr><th style="width:15%">العملية</th><th style="width:45%">الوصف</th><th style="width:40%">القيود</th></tr>
+<tr><td><strong>إنشاء</strong></td><td>الاسم + النوع مطلوبان، التواريخ اختيارية</td><td>لا يمكن إنشاء قائمتين افتراضيتين</td></tr>
+<tr><td><strong>تفعيل/تعطيل</strong></td><td>تبديل <code>is_active</code></td><td>القائمة الافتراضية لا تُعطّل</td></tr>
+<tr><td><strong>تعديل</strong></td><td>تحديث الاسم، التواريخ، البيانات الوصفية</td><td>لا يؤثر على الطلبات المؤكدة (snapshot)</td></tr>
+<tr><td><strong>أرشفة</strong></td><td>حذف ناعم (soft-delete)</td><td>يحفظ السجل للتدقيق</td></tr>
+<tr><td><strong>نسخ</strong></td><td>استنساخ القائمة للتعديلات الموسمية</td><td>يُنشئ قائمة جديدة بحالة معطّلة</td></tr>
+</table>
+
+<h3>العملة</h3>
+<ul>
+<li>تتبع الإعداد العام <code>S20: default_currency = SAR</code></li>
+<li>عملة واحدة لكل منصة في المرحلة الحالية</li>
+</ul>
+<div class="note">
+<strong>تنبيه:</strong> الكود الحالي يستخدم "KWD" كقيمة افتراضية &mdash; يحتاج مواءمة مع S20 (<code>SAR</code>).
+</div>
+
+<h3>الإعدادات</h3>
+<table>
+<tr><th style="width:30%">الإعداد</th><th style="width:15%">القيمة</th><th style="width:55%">الوصف</th></tr>
+<tr><td><code>S21: max_price_lists_per_factory</code></td><td>20</td><td>الحد الأقصى لعدد قوائم الأسعار لكل مصنع</td></tr>
+<tr><td><code>S22: require_default_price_list</code></td><td>true</td><td>فرض وجود قائمة افتراضية لكل مصنع</td></tr>
+<tr><td><code>S23: allow_overlapping_promotional_dates</code></td><td>false</td><td>منع تداخل تواريخ القوائم الترويجية (لتجنب الغموض)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A3.2+ Placeholder ──────────────── -->
+<!-- ──────────────── A3.2 ──────────────── -->
+<div class="decided" id="a32">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.2 &mdash; قواعد النطاقات الكمية (Range / Tier Rules)</h2>
+
+<h3>التعريف</h3>
+<p>
+داخل كل قائمة أسعار، يُحدَّد لكل منتج (أو variant) مجموعة من <strong>النطاقات الكمية</strong> &mdash; كل نطاق يربط حداً أدنى وأقصى للكمية بسعر وحدة.
+</p>
+
+<h3>حقول كيان السعر (Price Entity)</h3>
+<table>
+<tr><th style="width:18%">الحقل</th><th style="width:12%">النوع</th><th style="width:8%">مطلوب</th><th style="width:62%">الوصف</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>&#x2713;</td><td>معرّف فريد</td></tr>
+<tr><td><code>price_list_id</code></td><td>UUID (FK)</td><td>&#x2713;</td><td>القائمة التابع لها</td></tr>
+<tr><td><code>product_id</code></td><td>UUID (FK)</td><td>&#x2713;</td><td>المنتج</td></tr>
+<tr><td><code>variant_id</code></td><td>UUID (FK)</td><td></td><td>المتغير (null = ينطبق على المنتج الأساسي)</td></tr>
+<tr><td><code>price</code></td><td>Decimal</td><td>&#x2713;</td><td>سعر الوحدة لهذا النطاق</td></tr>
+<tr><td><code>compare_at_price</code></td><td>Decimal</td><td></td><td>سعر المقارنة "قبل التخفيض" (للعرض الترويجي)</td></tr>
+<tr><td><code>cost_price</code></td><td>Decimal</td><td></td><td>سعر التكلفة (داخلي، لا يظهر للمشتري)</td></tr>
+<tr><td><code>currency</code></td><td>String</td><td>&#x2713;</td><td>العملة &mdash; تتبع S20 (<code>SAR</code>)</td></tr>
+<tr><td><code>min_quantity</code></td><td>Integer</td><td>&#x2713;</td><td>بداية النطاق (&ge;1)</td></tr>
+<tr><td><code>max_quantity</code></td><td>Integer</td><td></td><td>نهاية النطاق (null = &infin;)</td></tr>
+<tr><td><code>valid_from</code></td><td>Timestamp</td><td></td><td>بداية صلاحية هذا السعر</td></tr>
+<tr><td><code>valid_until</code></td><td>Timestamp</td><td></td><td>نهاية صلاحية هذا السعر</td></tr>
+<tr><td><code>is_active</code></td><td>Boolean</td><td>&#x2713;</td><td>حالة التفعيل</td></tr>
+</table>
+
+<p><strong>Unique constraint:</strong> <code>(price_list_id, product_id, variant_id, min_quantity, valid_from)</code></p>
+
+<h3>قواعد التحقق الخمس</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:25%">القاعدة</th><th style="width:70%">التفصيل</th></tr>
+<tr><td>R1</td><td><strong>البداية من 1</strong></td><td>أول نطاق يجب أن يبدأ من <code>min_quantity = 1</code></td></tr>
+<tr><td>R2</td><td><strong>لا فجوات</strong></td><td>كل نطاق يبدأ من <code>prev.max_quantity + 1</code> &mdash; لا توجد كمية بدون سعر</td></tr>
+<tr><td>R3</td><td><strong>لا تداخل</strong></td><td>نطاقان لا يمكن أن يغطيا نفس الكمية</td></tr>
+<tr><td>R4</td><td><strong>&infin; فقط في الأخير</strong></td><td><code>max_quantity = NULL</code> مسموح فقط للنطاق الأخير</td></tr>
+<tr><td>R5</td><td><strong>نطاق &infin; واحد فقط</strong></td><td>لا يمكن وجود أكثر من نطاق بـ <code>max_quantity = NULL</code></td></tr>
+</table>
+
+<h3>سياسة اتجاه السعر</h3>
+<ul>
+<li>لا يُفرض ترتيب تنازلي (ليس كل المنتجات "أرخص كلما زادت الكمية")</li>
+<li>بعض المنتجات لها تسعير U-shaped (كميات صغيرة عادية، متوسطة أرخص، كبيرة جداً أغلى بسبب logistics)</li>
+<li><strong>التحقق الوحيد:</strong> النطاقات يجب أن تكون متصلة وبلا فجوات</li>
+</ul>
+
+<h3>مثال عملي</h3>
+<div class="flow">المنتج: أنابيب حديد 6 متر
+القائمة: الافتراضية
+
+النطاق 1:   1&ndash;9     &rarr; 45.00 ريال/وحدة
+النطاق 2:  10&ndash;49    &rarr; 42.00 ريال/وحدة
+النطاق 3:  50&ndash;199   &rarr; 38.50 ريال/وحدة
+النطاق 4: 200&ndash;&infin;     &rarr; 35.00 ريال/وحدة</div>
+
+<h3>حالة المنتج بدون variant</h3>
+<ul>
+<li><code>variant_id = NULL</code> &rarr; السعر ينطبق على المنتج مباشرة</li>
+<li>إذا المنتج عنده variants &rarr; كل variant يحتاج نطاقاته الخاصة</li>
+</ul>
+
+<h3>الإعدادات</h3>
+<table>
+<tr><th style="width:35%">الإعداد</th><th style="width:10%">القيمة</th><th style="width:55%">الوصف</th></tr>
+<tr><td><code>S24: max_price_ranges_per_product_per_list</code></td><td>10</td><td>الحد الأقصى لعدد النطاقات لكل منتج في قائمة واحدة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A3.3 ──────────────── -->
+<div class="decided" id="a33">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.3 &mdash; قواعد أولوية التسعير (Pricing Priority Rules)</h2>
+
+<h3>المبدأ الأساسي</h3>
+<p>
+أولوية ثابتة حتمية (Deterministic Fixed Priority) &mdash; <strong>أول مرشح مطابق يفوز</strong> وليس الأرخص.
+</p>
+
+<h3>سلم الأولوية</h3>
+<table>
+<tr><th style="width:8%">الأولوية</th><th style="width:18%">المصدر</th><th style="width:34%">الوصف</th><th style="width:40%">شرط التفعيل</th></tr>
+<tr>
+<td><strong>P1</strong></td>
+<td><code>CONTRACT</code></td>
+<td>سعر عقد مخصص &mdash; <code>RelationshipCustomPrice</code> متفاوض عليه لمنتج محدد ضمن علاقة تجارية</td>
+<td>وجود RelationshipCustomPrice نشط + صالح زمنياً + يطابق المنتج + يطابق الكمية</td>
+</tr>
+<tr>
+<td><strong>P2</strong></td>
+<td><code>PROMOTIONAL</code></td>
+<td>قائمة ترويجية &mdash; قائمة أسعار من نوع PROMOTIONAL مرتبطة بالعلاقة أو عامة</td>
+<td>القائمة نشطة + صالحة زمنياً + المنتج موجود فيها + نطاق كمية مطابق</td>
+</tr>
+<tr>
+<td><strong>P3</strong></td>
+<td><code>RELATIONSHIP</code></td>
+<td>قائمة العلاقة &mdash; قائمة أسعار مرتبطة بالعلاقة التجارية (WHOLESALE/RETAIL/أخرى)</td>
+<td>وجود علاقة نشطة + القائمة مربوطة بالعلاقة + المنتج موجود + نطاق مطابق</td>
+</tr>
+<tr>
+<td><strong>P4</strong></td>
+<td><code>DEFAULT</code></td>
+<td>القائمة الافتراضية &mdash; قائمة الأسعار الافتراضية للمصنع</td>
+<td>دائماً موجودة (S22) &mdash; الشبكة الأخيرة</td>
+</tr>
+</table>
+
+<h3>خوارزمية الحل</h3>
+<div class="flow">calculatePrice(productId, variantId, quantity, buyerId, sellerId):
+
+  1. relationship = findActiveRelationship(buyerId, sellerId)
+
+  2. IF relationship EXISTS:
+     a. customPrice = findCustomPrice(relationship, product, variant, quantity)
+        IF found AND valid &rarr; return (price, source="CONTRACT")
+
+     b. promoList = findPromotionalList(sellerId, product, NOW)
+        IF found AND hasMatchingRange(quantity) &rarr; return (price, source="PROMOTIONAL")
+
+     c. relList = relationship.priceListId
+        IF relList AND active AND hasProduct AND hasMatchingRange(quantity)
+           &rarr; return (price, source="RELATIONSHIP")
+
+  3. defaultList = findDefaultList(sellerId)
+     IF hasProduct AND hasMatchingRange(quantity)
+        &rarr; return (price, source="DEFAULT")
+
+  4. &rarr; return ERROR: NO_PRICE_FOUND</div>
+
+<h3>تتبع مصدر السعر</h3>
+<ul>
+<li>كل حساب سعر يُرجع <code>price_source</code> ضمن الاستجابة</li>
+<li>يُخزَّن مع بند الطلب في <code>order_line.price_source</code> (مرجع A1.4)</li>
+<li>القيم: <code>CONTRACT</code> | <code>PROMOTIONAL</code> | <code>RELATIONSHIP</code> | <code>DEFAULT</code> | <code>NEGOTIATED</code> (من A3.6)</li>
+</ul>
+
+<h3>حقول الاستجابة</h3>
+<table>
+<tr><th style="width:25%">الحقل</th><th style="width:75%">الوصف</th></tr>
+<tr><td><code>unit_price</code></td><td>السعر المحسوب</td></tr>
+<tr><td><code>price_source</code></td><td>مصدر السعر (أي مستوى أولوية فاز)</td></tr>
+<tr><td><code>price_list_id</code></td><td>معرّف القائمة المستخدمة (null للعقد المخصص)</td></tr>
+<tr><td><code>relationship_id</code></td><td>معرّف العلاقة (null إذا DEFAULT)</td></tr>
+<tr><td><code>selected_range_min</code> / <code>max</code></td><td>النطاق الكمي المطابق</td></tr>
+<tr><td><code>is_in_range</code></td><td>هل الكمية ضمن نطاق مباشر أم fallback</td></tr>
+<tr><td><code>compare_at_price</code></td><td>سعر المقارنة (إن وُجد)</td></tr>
+<tr><td><code>error_code</code></td><td>كود الخطأ إن فشل الحساب</td></tr>
+</table>
+
+<h3>حالة عدم وجود سعر</h3>
+<ul>
+<li>يحدث إذا المنتج ليس له سعر في القائمة الافتراضية</li>
+<li><strong>يمنع إضافة المنتج للسلة</strong> &mdash; لا يمكن شراء منتج بدون سعر</li>
+<li>يجب أن يُعرض تنبيه للبائع في لوحة التحكم: "منتج بدون سعر"</li>
+</ul>
+
+<div class="note">
+<strong>قرار التوافق مع الكود:</strong> الكود الحالي يطبق P1/P3/P4 (يفتقد P2 الترويجية كطبقة منفصلة). المطلوب: إضافة فحص القوائم الترويجية بين P1 و P3.
+</div>
+
+<div class="note">
+<strong>قاعدة تعدد القوائم الترويجية (GAP 61):</strong> إذا وُجدت عدة قوائم <code>PROMOTIONAL</code> نشطة وصالحة زمنياً وتحتوي نفس المنتج &mdash; القائمة ذات <code>created_at</code> الأحدث تفوز. S23 يمنع تداخل التواريخ لكن لا يمنع تغطية نفس المنتج في قوائم مختلفة.
+</div>
+</div>
+
+<!-- ──────────────── A3.4 ──────────────── -->
+<div class="decided" id="a34">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.4 &mdash; تأثير العلاقة التجارية على التسعير (Buyer-Seller Relationship Impact)</h2>
+
+<h3>التعريف</h3>
+<p>
+العلاقة التجارية (Relationship) هي رابط معتمد بين مشتري وبائع يحدد شروط التعامل بينهما، بما فيها مستوى التسعير.
+</p>
+
+<h3>كيف تؤثر العلاقة على السعر</h3>
+<table>
+<tr><th style="width:20%">الآلية</th><th style="width:20%">المستوى</th><th style="width:60%">الوصف</th></tr>
+<tr>
+<td><strong>ربط قائمة أسعار</strong></td>
+<td>العلاقة &larr; قائمة</td>
+<td>العلاقة تحدد <code>price_list_id</code> &mdash; المشتري يرى أسعار تلك القائمة (P3 في سلم الأولوية)</td>
+</tr>
+<tr>
+<td><strong>سعر مخصص</strong></td>
+<td>العلاقة &larr; منتج</td>
+<td><code>RelationshipCustomPrice</code> &mdash; سعر خاص لمنتج محدد ضمن هذه العلاقة فقط (P1 في سلم الأولوية)</td>
+</tr>
+<tr>
+<td><strong>لا علاقة</strong></td>
+<td>افتراضي</td>
+<td>المشتري يرى القائمة الافتراضية فقط (P4)</td>
+</tr>
+</table>
+
+<h3>حقول كيان السعر المخصص (RelationshipCustomPrice)</h3>
+<table>
+<tr><th style="width:18%">الحقل</th><th style="width:12%">النوع</th><th style="width:8%">مطلوب</th><th style="width:62%">الوصف</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>&#x2713;</td><td>معرّف فريد</td></tr>
+<tr><td><code>relationship_id</code></td><td>UUID (FK)</td><td>&#x2713;</td><td>العلاقة التجارية</td></tr>
+<tr><td><code>product_id</code></td><td>UUID (FK)</td><td>&#x2713;</td><td>المنتج</td></tr>
+<tr><td><code>variant_id</code></td><td>UUID (FK)</td><td></td><td>المتغير (null = المنتج الأساسي)</td></tr>
+<tr><td><code>custom_price</code></td><td>Decimal</td><td>&#x2713;</td><td>السعر المخصص</td></tr>
+<tr><td><code>min_quantity</code></td><td>Integer</td><td>&#x2713;</td><td>الحد الأدنى للكمية لتفعيل هذا السعر</td></tr>
+<tr><td><code>valid_from</code></td><td>Timestamp</td><td></td><td>بداية الصلاحية</td></tr>
+<tr><td><code>valid_until</code></td><td>Timestamp</td><td></td><td>نهاية الصلاحية (null = دائم)</td></tr>
+<tr><td><code>is_active</code></td><td>Boolean</td><td>&#x2713;</td><td>حالة التفعيل</td></tr>
+</table>
+
+<h3>قواعد العلاقة</h3>
+<ol>
+<li><strong>علاقة واحدة بين كل زوج (مشتري، بائع)</strong> &mdash; لا يمكن وجود علاقتين نشطتين بين نفس الطرفين</li>
+<li><strong>نافذة صلاحية:</strong> العلاقة لها <code>valid_from</code> / <code>valid_until</code> &mdash; خارج النافذة تُعامل كأنها غير موجودة</li>
+<li><strong>ربط القائمة اختياري:</strong> علاقة بدون <code>price_list_id</code> &rarr; لا يزال يمكن أن تحمل أسعاراً مخصصة (P1)</li>
+<li><strong>الأسعار المخصصة تتجاوز القوائم:</strong> حتى لو العلاقة مربوطة بقائمة WHOLESALE، السعر المخصص (P1) يتغلب عليها</li>
+<li><strong>السعر المخصص لا يخضع لقواعد النطاقات (R1&ndash;R5):</strong> هو سعر ثابت بحد أدنى للكمية فقط، وليس نطاقاً</li>
+</ol>
+
+<h3>سيناريو توضيحي</h3>
+<div class="flow">المشتري: شركة الأمل (تاجر جملة)
+البائع: مصنع الحديد المتحد
+
+العلاقة:
+  - price_list_id &rarr; "قائمة الجملة 2025" (WHOLESALE)
+  - أسعار مخصصة:
+    - أنابيب 6م &rarr; 33.00 ريال (min_qty=500)</div>
+
+<h4>الطلب: 500 أنبوب 6م</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="event">P1: customPrice(500) = 33.00 &#x2713;</span></div>
+</div>
+<div class="timeline-result">
+النتيجة: <strong>33.00 ريال</strong>، source = <code>CONTRACT</code>
+</div>
+
+<h4>الطلب: 50 أنبوب 6م</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="event">P1: customPrice &mdash; min_qty 500 &#x2717; لا ينطبق</span></div>
+<div class="timeline-step"><span class="event">P2: لا توجد قائمة ترويجية &#x2717;</span></div>
+<div class="timeline-step"><span class="event">P3: قائمة الجملة &rarr; نطاق 50&ndash;199 = 38.50 &#x2713;</span></div>
+</div>
+<div class="timeline-result">
+النتيجة: <strong>38.50 ريال</strong>، source = <code>RELATIONSHIP</code>
+</div>
+
+<h3>انتهاء صلاحية السعر المخصص (GAP 63)</h3>
+<ul>
+<li>عند انتهاء <code>valid_until</code> على <code>RelationshipCustomPrice</code> &rarr; الأولوية تسقط من P1 إلى P2/P3/P4 (السعر قد يرتفع)</li>
+<li><strong>إشعار مطلوب:</strong> إذا كان المنتج في السلة بسعر مخصص وانتهت صلاحيته &rarr; السلة تعرض تحذير: "سعر العقد الخاص لـ [المنتج] انتهت صلاحيته. السعر الحالي: [السعر الجديد]"</li>
+<li>عند Checkout يُعاد الحساب تلقائياً (SP1 من A3.5) &mdash; المشتري يرى السعر الجديد قبل التأكيد</li>
+</ul>
+
+<h3>التكامل مع A4 (Trust Engine)</h3>
+<ul>
+<li>مستوى الثقة قد يؤثر على قبول/رفض إنشاء العلاقة (مرجع A4 &mdash; مستقبلي)</li>
+<li>لا يؤثر مباشرة على حساب السعر ضمن علاقة قائمة</li>
+</ul>
+</div>
+
+<div class="decided" id="a35">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.5 &mdash; قواعد التجميد (Snapshot Rules)</h2>
+
+<h3>التعريف</h3>
+<p>
+التجميد (Snapshot) هو عملية نسخ السعر المحسوب وتثبيته داخل بند الطلب (<code>order_line</code>) لحظة إرسال الطلب أو قبول التفاوض، بحيث لا يتأثر بأي تغيير لاحق في قوائم الأسعار أو النطاقات أو العلاقات التجارية.
+</p>
+
+<h3>لماذا التجميد ضروري</h3>
+<table>
+<tr><th style="width:35%">بدون تجميد</th><th style="width:65%">المشكلة</th></tr>
+<tr><td>المصنع يعدّل قائمة الأسعار بعد الإرسال</td><td>المشتري يُفاجأ بمبلغ مختلف عند الدفع</td></tr>
+<tr><td>موسم ترويجي ينتهي بعد الإرسال</td><td>السعر يقفز فجأة</td></tr>
+<tr><td>علاقة تجارية تنتهي صلاحيتها</td><td>المشتري يفقد السعر المتفق عليه</td></tr>
+<tr><td>تتغير النطاقات الكمية</td><td>سعر الوحدة يتغير دون علم المشتري</td></tr>
+</table>
+
+<h3>نقطتا التجميد</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:20%">النقطة</th><th style="width:25%">المحفِّز</th><th style="width:30%">ماذا يُجمَّد</th><th style="width:20%">المرجع</th></tr>
+<tr>
+<td><strong>SP1</strong></td>
+<td>إرسال الطلب</td>
+<td>المشتري يضغط "إرسال الطلب" (Checkout)</td>
+<td>السعر المحسوب من محرك التسعير (A3.3) يُنسخ إلى <code>order_line.locked_price</code></td>
+<td>A1.2</td>
+</tr>
+<tr>
+<td><strong>SP2</strong></td>
+<td>قبول التفاوض</td>
+<td>الطرفان يتفقان على سعر (AGREED)</td>
+<td>السعر المتفاوض عليه يُخزَّن في عنصر السلة، ثم يُنقل إلى <code>locked_price</code> عند الإرسال</td>
+<td>A1.1</td>
+</tr>
+</table>
+
+<h3>آلية التجميد عند الإرسال (SP1)</h3>
+<div class="flow">عند checkout:
+
+لكل عنصر في السلة:
+  IF price_source = NEGOTIATED:
+      locked_price = quotation.agreed_price    &larr; لا يُعاد الحساب
+      price_source = NEGOTIATED
+  ELSE:
+      result = calculatePrice(product, variant, quantity, buyer, seller)
+      &larr; calculatePrice يشمل خصم الكمية (A3.8) &mdash; النتيجة هي السعر النهائي بعد الخصم
+      locked_price = result.final_unit_price    &larr; يُحسب الآن ويُجمَّد (بعد خصم A3.8 إن وُجد)
+      price_source = result.price_source        &larr; CONTRACT|PROMOTIONAL|RELATIONSHIP|DEFAULT
+
+  locked_quantity = cart_item.quantity
+  line_total = locked_price &times; locked_quantity</div>
+
+<h3>الحقول المُجمَّدة على بند الطلب</h3>
+<table>
+<tr><th style="width:20%">الحقل</th><th style="width:15%">النوع</th><th style="width:65%">الوصف</th></tr>
+<tr><td><code>locked_price</code></td><td>Decimal</td><td>سعر الوحدة المُجمَّد</td></tr>
+<tr><td><code>locked_quantity</code></td><td>Integer</td><td>الكمية المُجمَّدة</td></tr>
+<tr><td><code>line_total</code></td><td>Decimal</td><td><code>locked_price &times; locked_quantity</code></td></tr>
+<tr><td><code>price_source</code></td><td>Enum</td><td>مصدر السعر: <code>LISTED</code> | <code>NEGOTIATED</code> (A1.4)</td></tr>
+<tr><td><code>quotation_id</code></td><td>UUID/null</td><td>رابط لسجل التفاوض (إن وُجد)</td></tr>
+</table>
+
+<div class="note">
+<strong>ملاحظة تناسق:</strong> A1.4 يستخدم <code>LISTED</code> / <code>NEGOTIATED</code> كقيم لـ <code>price_source</code> على بند الطلب.
+A3.3 يُرجع مصادر أكثر تفصيلاً (<code>CONTRACT</code> / <code>PROMOTIONAL</code> / <code>RELATIONSHIP</code> / <code>DEFAULT</code>).
+القيم التفصيلية تُسجَّل في <code>order_line_audit</code> أو حقل إضافي <code>price_resolution_source</code> &mdash; بينما <code>price_source</code> الرئيسي يبقى LISTED أو NEGOTIATED للتوافق مع A1.
+<br><br>
+<strong>&#x2713; (GAP 62 &mdash; تم الحل):</strong> حقل <code>price_resolution_source</code> أُضيف في A1.4 (Price Source Tracking + Line-Level Data Fields) بقيم <code>CONTRACT | PROMOTIONAL | RELATIONSHIP | DEFAULT</code>. يُعبّأ فقط عندما <code>price_source = LISTED</code>.
+</div>
+
+<h3>خمس قواعد للتجميد</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:25%">القاعدة</th><th style="width:70%">التفصيل</th></tr>
+<tr><td>SN1</td><td><strong>التجميد لحظي</strong></td><td>يحدث فوراً عند Checkout &mdash; لا يوجد تأخير أو حساب لاحق</td></tr>
+<tr><td>SN2</td><td><strong>لا يتأثر بتغييرات لاحقة</strong></td><td>بعد التجميد: تعديل القوائم، تعطيل العلاقة، انتهاء الموسم &mdash; كلها لا تؤثر على الطلب</td></tr>
+<tr><td>SN3</td><td><strong>التفاوض يتجاوز إعادة الحساب</strong></td><td>عنصر بـ <code>price_source = NEGOTIATED</code> لا يُعاد حسابه عند Checkout &mdash; السعر المتفاوض عليه يُنقل كما هو</td></tr>
+<tr><td>SN4</td><td><strong>التجميد نهائي</strong></td><td>بعد إنشاء الطلب لا يمكن تعديل <code>locked_price</code> برمجياً &mdash; التغيير الوحيد عبر التفاوض (Counter Offer من A1.1) الذي يُنشئ نسخة جديدة</td></tr>
+<tr><td>SN5</td><td><strong>الحفاظ على سجل المقارنة</strong></td><td>عند التجميد يُحفظ أيضاً <code>compare_at_price</code> (إن وُجد من A3.2) لعرض "كان / أصبح" في واجهة الطلب</td></tr>
+</table>
+
+<div class="note">&#x2713; <strong>GAP 66 &mdash; تم الحل:</strong> قاعدة SN5 تفترض حفظ <code>compare_at_price</code> على بند الطلب. أُضيف الحقل في جدول A1.4 Line-Level Data Fields.</div>
+
+<h3>سيناريو توضيحي &mdash; سعر مدرج</h3>
+<div class="flow">التوقيت: الأحد 10:00 صباحاً
+
+المشتري: شركة الأمل
+البائع: مصنع الحديد المتحد
+المنتج: أنابيب حديد 6م &mdash; 200 وحدة</div>
+
+<div class="timeline">
+<div class="timeline-step"><span class="event">10:00 &mdash; المشتري يضغط Checkout</span></div>
+</div>
+<div class="flow">محرك التسعير يحسب:
+  P1: لا يوجد سعر عقد &#x2717;
+  P2: لا توجد قائمة ترويجية &#x2717;
+  P3: قائمة الجملة &rarr; نطاق 200&ndash;&infin; = 35.00 &#x2713;</div>
+<div class="timeline-result">
+النتيجة: <code>locked_price</code> = <strong>35.00</strong>، <code>price_source</code> = <code>LISTED</code><br>
+<code>line_total</code> = 35.00 &times; 200 = <strong>7,000.00 ريال</strong>
+</div>
+
+<div class="timeline">
+<div class="timeline-step"><span class="event">10:30 &mdash; المصنع يعدّل قائمة الجملة: نطاق 200&ndash;&infin; = 37.00 ريال (زيادة)</span></div>
+<div class="timeline-step"><span class="event">11:00 &mdash; المشتري يفتح طلبه &rarr; السعر لا يزال 35.00 ريال</span></div>
+</div>
+<div class="timeline-result">
+التجميد يحمي المشتري &mdash; السعر لم يتغير رغم تعديل القائمة.
+</div>
+
+<h3>سيناريو التفاوض</h3>
+<div class="flow">المشتري تفاوض واتفق على سعر 33.00 ريال لـ 500 وحدة
+quotation.agreed_price = 33.00, quotation.state = ACTIVE
+
+المشتري يضيف للسلة &rarr; price = 33.00, quantity = 500 (مقفلة)</div>
+
+<div class="timeline">
+<div class="timeline-step"><span class="event">عند Checkout: price_source = NEGOTIATED &rarr; لا يُعاد الحساب</span></div>
+</div>
+<div class="timeline-result">
+<code>locked_price</code> = <strong>33.00</strong> &larr; من الاتفاق مباشرة<br>
+<code>locked_quantity</code> = 500، <code>quotation_id</code> = #Q-789<br>
+<code>line_total</code> = 33.00 &times; 500 = <strong>16,500.00 ريال</strong>
+</div>
+
+<h3>التكامل مع الأقسام الأخرى</h3>
+<table>
+<tr><th style="width:12%">القسم</th><th style="width:88%">العلاقة</th></tr>
+<tr><td>A1.1</td><td>التفاوض يُنتج سعراً متفاوضاً &mdash; يُجمَّد كما هو عند Checkout (SN3)</td></tr>
+<tr><td>A1.2</td><td>Pre-checkout validation تُعيد حساب الأسعار المدرجة (listed) وتُجمِّدها</td></tr>
+<tr><td>A1.4</td><td><code>locked_price</code>، <code>price_source</code>، <code>quotation_id</code> &mdash; الحقول المُجمَّدة على بند الطلب</td></tr>
+<tr><td>A2</td><td>مبلغ الدفع = مجموع <code>line_total</code> لكل البنود المعتمدة</td></tr>
+<tr><td>A3.3</td><td>محرك التسعير يُحسب السعر &mdash; التجميد يأخذ نسخة منه</td></tr>
+<tr><td>A3.6</td><td>Counter Offer يُنشئ نسخة جديدة بسعر مختلف (لا يُعدَّل التجميد الأصلي)</td></tr>
+</table>
+
+<div class="note">&#x26A0; <strong>GAP 69 &mdash; سيناريو PRICING_ERROR:</strong> إذا فشل محرك التسعير عند Checkout (خطأ تقني، بيانات ناقصة، أو NO_PRICE_FOUND) &mdash; قسم A1.7 يُعرّف <code>PRICING_ERROR</code> كسبب إلغاء. مسار التعامل المقترح:<br>
+&bull; إذا فشل <code>calculatePrice()</code> لعنصر واحد: يُستبعد العنصر من الطلب مع إشعار المشتري (مشابه لنقص المخزون في A1.2)<br>
+&bull; إذا فشل لكل العناصر: لا يُنشأ الطلب ويُعاد المشتري للسلة مع رسالة خطأ<br>
+<strong>المطلوب:</strong> توثيق مسار PRICING_ERROR رسمياً في A3.5 أو ربطه بـ A1.7</div>
+
+<h3>التوافق مع الكود</h3>
+<table>
+<tr><th style="width:25%">النقطة</th><th style="width:15%">الحالة</th><th style="width:60%">التفصيل</th></tr>
+<tr><td><code>PricingService.calculatePrice()</code></td><td>يُستدعى عند Checkout</td><td>&#x2713; الكود يحسب ويُرجع النتيجة &mdash; لكن التجميد يحدث في طبقة Order Service</td></tr>
+<tr><td><code>locked_price</code> field</td><td>غير موجود في PricingService</td><td>&#x2713; صحيح &mdash; التجميد مسؤولية OrderService وليس PricingService</td></tr>
+<tr><td>Currency "KWD" في الكود</td><td>يحتاج مواءمة</td><td>&#x26A0; نفس المشكلة من A3.1 &mdash; الكود يستخدم KWD بينما S20 = SAR</td></tr>
+<tr><td><code>price_source</code> mapping</td><td>اختلاف القيم</td><td>&#x26A0; الكود يستخدم <code>"custom"</code>, <code>"relationship"</code>, <code>"default"</code>, <code>"manual"</code> &mdash; المواصفة تستخدم <code>CONTRACT</code>, <code>RELATIONSHIP</code>, <code>DEFAULT</code>. يحتاج توحيد</td></tr>
+</table>
+</div>
+
+<div class="decided" id="a36">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.6 &mdash; تجاوزات التفاوض (Negotiated Price Overrides)</h2>
+
+<h3>التعريف</h3>
+<p>
+التجاوز التفاوضي (Negotiated Override) هو سعر يتم الاتفاق عليه بين المشتري والبائع عبر عملية تفاوض رسمية (A1.1)، ويُسمح له بالخروج عن قواعد النطاقات (R1&ndash;R5) وسلم الأولوية (P1&ndash;P4) بالكامل &mdash; لأنه اتفاق خاص بين طرفين.
+</p>
+
+<h3>المبدأ الأساسي</h3>
+<table>
+<tr><th style="width:30%">المفهوم</th><th style="width:70%">الوصف</th></tr>
+<tr><td><strong>قوائم الأسعار</strong> (Price Lists)</td><td>سياسة تسعير افتراضية &mdash; يطبّقها النظام تلقائياً</td></tr>
+<tr><td><strong>التفاوض</strong> (Negotiation)</td><td>اتفاق خاص (Contract Override) &mdash; يتجاوز كل السياسات الافتراضية</td></tr>
+</table>
+
+<div class="note">
+السعر المتفاوض عليه <strong>لا يمر</strong> بمحرك التسعير (A3.3) عند Checkout &mdash; يُنقل مباشرة من الاتفاق إلى <code>locked_price</code> (قاعدة SN3 من A3.5).
+</div>
+
+<h3>متى يحدث التجاوز التفاوضي</h3>
+<p>التفاوض يحدث <strong>قبل السلة</strong> عبر مسار مستقل تماماً عن دورة حياة الطلب (A1.1):</p>
+<div class="flow">1. المشتري يرسل استفسار (Inquiry) بالكمية المطلوبة + سعر مقترح (اختياري)
+2. البائع يرد بعرض سعر (Quotation)
+3. جولات تفاوض (Counter Offers) &mdash; حتى max_negotiation_rounds أو انتهاء المهلة
+4. النتيجة:
+   AGREED &rarr; عرض سعر نشط (ACTIVE) &mdash; المشتري يضيف للسلة بالسعر المتفق عليه
+   EXPIRED &rarr; انتهت الجولات أو المهلة
+   CANCELLED &rarr; أحد الأطراف انسحب</div>
+
+<h3>الفرق بين CONTRACT (P1) و NEGOTIATED</h3>
+<table>
+<tr><th style="width:18%">الخاصية</th><th style="width:41%">CONTRACT (P1 &mdash; A3.4)</th><th style="width:41%">NEGOTIATED (A3.6)</th></tr>
+<tr><td><strong>المصدر</strong></td><td><code>RelationshipCustomPrice</code> &mdash; سعر مُعد مسبقاً على العلاقة</td><td>تفاوض مباشر عبر Inquiry/Quotation (A1.1)</td></tr>
+<tr><td><strong>التوقيت</strong></td><td>يُعد مسبقاً قبل أي طلب</td><td>يحدث عند رغبة المشتري بالتفاوض على منتج محدد</td></tr>
+<tr><td><strong>يمر بمحرك التسعير</strong></td><td>نعم &mdash; P1 في سلم الأولوية</td><td>لا &mdash; يتجاوز المحرك بالكامل</td></tr>
+<tr><td><strong>يخضع لقواعد النطاقات</strong></td><td>لا يخضع لـ R1&ndash;R5 (لكن له <code>min_quantity</code>)</td><td>لا يخضع لأي قاعدة &mdash; السعر حر تماماً</td></tr>
+<tr><td><strong>التوثيق</strong></td><td>سجل واحد في <code>relationship_custom_prices</code></td><td>سجل جولات كامل في <code>negotiation_offers</code> + <code>quotations</code></td></tr>
+<tr><td><strong><code>price_source</code></strong></td><td><code>CONTRACT</code></td><td><code>NEGOTIATED</code></td></tr>
+</table>
+
+<h3>قواعد التجاوز التفاوضي</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:25%">القاعدة</th><th style="width:70%">التفصيل</th></tr>
+<tr><td>NE1</td><td><strong>السعر حر تماماً</strong></td><td>يمكن أن يكون أقل أو أعلى من أي نطاق في أي قائمة &mdash; لا قيود</td></tr>
+<tr><td>NE2</td><td><strong>الكمية مقفلة</strong></td><td>الكمية المتفق عليها تُثبَّت &mdash; لا يمكن تعديلها في السلة (A1.2)</td></tr>
+<tr><td>NE3</td><td><strong>التوثيق إلزامي</strong></td><td>كل جولة تفاوض تُخزَّن كسجل مستقل في <code>negotiation_offers</code> (round_number, proposed_by, proposed_price, proposed_quantity, timestamp)</td></tr>
+<tr><td>NE4</td><td><strong>المسؤولية على الطرفين</strong></td><td>البائع مسؤول عن السعر الذي قبله. المشتري مسؤول عن السعر الذي وافق عليه. المنصة مسجل محايد فقط</td></tr>
+<tr><td>NE5</td><td><strong>لا إعادة حساب</strong></td><td>عنصر بـ <code>price_source = NEGOTIATED</code> لا يُعاد حسابه عند Checkout ولا بعده (SN3 من A3.5)</td></tr>
+<tr><td>NE6</td><td><strong>الصلاحية محدودة</strong></td><td>عرض السعر المتفق عليه (Quotation) صالح لمدة <code>quotation_valid_days</code> فقط &mdash; بعدها يجب إعادة التفاوض</td></tr>
+</table>
+
+<h3>هيكل بيانات التفاوض</h3>
+
+<h4>جدول <code>negotiation_offers</code> (سجل الجولات)</h4>
+<table>
+<tr><th style="width:18%">الحقل</th><th style="width:12%">النوع</th><th style="width:70%">الوصف</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>معرّف فريد</td></tr>
+<tr><td><code>negotiation_id</code></td><td>UUID (FK)</td><td>جلسة التفاوض</td></tr>
+<tr><td><code>round_number</code></td><td>Integer</td><td>رقم الجولة (1, 2, 3...)</td></tr>
+<tr><td><code>proposed_by</code></td><td>Enum</td><td><code>BUYER</code> | <code>SELLER</code></td></tr>
+<tr><td><code>proposed_price</code></td><td>Decimal</td><td>السعر المقترح في هذه الجولة</td></tr>
+<tr><td><code>proposed_quantity</code></td><td>Integer</td><td>الكمية المقترحة</td></tr>
+<tr><td><code>timestamp</code></td><td>Timestamp</td><td>وقت تقديم العرض</td></tr>
+<tr><td><code>status</code></td><td>Enum</td><td><code>PENDING</code> | <code>ACCEPTED</code> | <code>COUNTERED</code> | <code>EXPIRED</code></td></tr>
+</table>
+
+<h4>جدول <code>quotations</code> (الاتفاق النهائي)</h4>
+<table>
+<tr><th style="width:18%">الحقل</th><th style="width:12%">النوع</th><th style="width:70%">الوصف</th></tr>
+<tr><td><code>id</code></td><td>UUID</td><td>معرّف فريد</td></tr>
+<tr><td><code>negotiation_id</code></td><td>UUID (FK)</td><td>جلسة التفاوض الأصلية</td></tr>
+<tr><td><code>product_id</code></td><td>UUID (FK)</td><td>المنتج</td></tr>
+<tr><td><code>variant_id</code></td><td>UUID (FK/null)</td><td>المتغير</td></tr>
+<tr><td><code>buyer_id</code></td><td>UUID (FK)</td><td>المشتري</td></tr>
+<tr><td><code>seller_id</code></td><td>UUID (FK)</td><td>البائع</td></tr>
+<tr><td><code>agreed_price</code></td><td>Decimal</td><td>السعر المتفق عليه</td></tr>
+<tr><td><code>agreed_quantity</code></td><td>Integer</td><td>الكمية المتفق عليها</td></tr>
+<tr><td><code>state</code></td><td>Enum</td><td><code>ACTIVE</code> | <code>EXPIRED</code> | <code>USED</code></td></tr>
+<tr><td><code>valid_until</code></td><td>Timestamp</td><td>تاريخ انتهاء الصلاحية (<code>quotation_valid_days</code> من لحظة AGREED)</td></tr>
+</table>
+
+<h3>ما يُسجَّل عند التجميد</h3>
+<table>
+<tr><th style="width:25%">الحقل على <code>order_line</code></th><th style="width:25%">القيمة</th><th style="width:50%">المصدر</th></tr>
+<tr><td><code>locked_price</code></td><td>السعر المتفق عليه</td><td><code>quotation.agreed_price</code></td></tr>
+<tr><td><code>locked_quantity</code></td><td>الكمية المتفق عليها</td><td><code>quotation.agreed_quantity</code></td></tr>
+<tr><td><code>price_source</code></td><td><code>NEGOTIATED</code></td><td>ثابت</td></tr>
+<tr><td><code>quotation_id</code></td><td>معرّف الاتفاق</td><td><code>quotation.id</code></td></tr>
+<tr><td><code>line_total</code></td><td><code>locked_price &times; locked_quantity</code></td><td>محسوب</td></tr>
+</table>
+
+<h3>سيناريو توضيحي &mdash; تفاوض يكسر النطاق</h3>
+<div class="flow">المنتج: صفائح ألمنيوم 2مم
+القائمة الافتراضية:
+  نطاق 1&ndash;49   &rarr; 120.00 ريال/وحدة
+  نطاق 50&ndash;199  &rarr; 105.00 ريال/وحدة
+  نطاق 200&ndash;&infin;  &rarr; 95.00 ريال/وحدة</div>
+
+<div class="timeline">
+<div class="timeline-step"><span class="event">الجولة 1: المشتري يطلب 300 وحدة بسعر 85.00 &larr; أقل من أي نطاق</span></div>
+<div class="timeline-step"><span class="event">الجولة 2: البائع يعرض 90.00</span></div>
+<div class="timeline-step"><span class="event">الجولة 3: المشتري يقبل 90.00</span></div>
+</div>
+<div class="timeline-result">
+<code>agreed_price</code> = <strong>90.00</strong> (أقل من P4 الافتراضي = 95.00)<br>
+<code>agreed_quantity</code> = 300، <code>state</code> = <code>ACTIVE</code>
+</div>
+
+<h4>عند Checkout</h4>
+<div class="timeline">
+<div class="timeline-step"><span class="event">price_source = NEGOTIATED &rarr; لا يُعاد الحساب</span></div>
+</div>
+<div class="timeline-result">
+<code>locked_price</code> = <strong>90.00</strong> &larr; صالح رغم أنه أقل من أقل نطاق (95.00)<br>
+البائع وافق صراحةً &mdash; هو المسؤول
+</div>
+
+<h3>إعادة استخدام الاتفاق (Quotation Reuse)</h3>
+<table>
+<tr><th style="width:35%">نتيجة الطلب</th><th style="width:65%">ماذا يحدث للاتفاق</th></tr>
+<tr><td>COMPLETED</td><td>يبقى <code>USED</code> (انتهى)</td></tr>
+<tr><td>REJECTED بواسطة البائع</td><td>يعود إلى <code>ACTIVE</code> &mdash; مؤقت صلاحية جديد (<code>quotation_valid_days</code>)</td></tr>
+<tr><td>CANCELLED (أي طرف أو النظام)</td><td>يعود إلى <code>ACTIVE</code> &mdash; مؤقت صلاحية جديد</td></tr>
+<tr><td>EXPIRED (مهلة الدفع)</td><td>يعود إلى <code>ACTIVE</code> &mdash; مؤقت صلاحية جديد</td></tr>
+</table>
+<div class="note">المرجع: A1.1 &mdash; Quotation Reuse After Order Failure</div>
+
+<h3>التكامل مع الأقسام الأخرى</h3>
+<table>
+<tr><th style="width:12%">القسم</th><th style="width:88%">العلاقة</th></tr>
+<tr><td>A1.1</td><td>مسار التفاوض الكامل: Inquiry &rarr; Offers &rarr; AGREED &rarr; Quotation &rarr; Cart</td></tr>
+<tr><td>A1.2</td><td>السلة: عنصر بـ <code>price_source = NEGOTIATED</code> &rarr; الكمية مقفلة، السعر لا يُعاد حسابه</td></tr>
+<tr><td>A1.4</td><td>حقول بند الطلب: <code>locked_price</code>، <code>price_source = NEGOTIATED</code>، <code>quotation_id</code></td></tr>
+<tr><td>A3.3</td><td>سلم الأولوية: التفاوض <strong>لا يدخل</strong> السلم &mdash; يتجاوزه بالكامل</td></tr>
+<tr><td>A3.5</td><td>قاعدة SN3: السعر المتفاوض عليه لا يُعاد حسابه عند Checkout</td></tr>
+</table>
+
+<h3>التوافق مع الكود</h3>
+<table>
+<tr><th style="width:25%">النقطة</th><th style="width:15%">الحالة</th><th style="width:60%">التفصيل</th></tr>
+<tr><td><code>PricingService</code> لا يعالج NEGOTIATED</td><td>&#x2713; صحيح</td><td>محرك التسعير لا يتدخل &mdash; التفاوض في طبقة مختلفة (Quotation/Negotiation Service)</td></tr>
+<tr><td><code>negotiation_offers</code> table</td><td>يحتاج تأكيد</td><td>&#x26A0; يجب التحقق من وجود الجدول في الكود والتأكد من حفظ كل الجولات</td></tr>
+<tr><td><code>quotation.state</code> management</td><td>يحتاج تأكيد</td><td>&#x26A0; منطق Reuse (إعادة الاتفاق لـ ACTIVE بعد فشل الطلب) يحتاج تحقق</td></tr>
+<tr><td><code>price_source = "NEGOTIATED"</code></td><td>متوافق</td><td>&#x2713; A1.4 يحدد القيمة &mdash; لا تعارض</td></tr>
+</table>
+</div>
+
+<div class="decided" id="a37">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.7 &mdash; عرض السعر على بطاقة المنتج (Product Card Price Semantics)</h2>
+
+<h3>التعريف</h3>
+<p>
+بطاقة المنتج (Product Card) هي العنصر المرئي الأول الذي يعرض السعر للمشتري &mdash; سواء في صفحة الكتالوج أو نتائج البحث أو صفحة المنتج. السعر المعروض <strong>تسويقي/إرشادي</strong> وليس ملزماً &mdash; السعر الملزم يُحدد عند Checkout فقط (A3.5).
+</p>
+
+<div class="note">
+<strong>المبدأ الأساسي:</strong> لا تُضلل المشتري. السعر المعروض يجب أن يكون واقعياً وقابلاً للتحقيق بالنسبة للمشتري الحالي.
+</div>
+
+<h3>ماذا يُعرض على بطاقة المنتج</h3>
+<table>
+<tr><th style="width:20%">العنصر</th><th style="width:40%">الوصف</th><th style="width:40%">مثال</th></tr>
+<tr>
+<td><strong>"يبدأ من"</strong> (Starting From)</td>
+<td>أقل سعر وحدة متاح للمشتري الحالي + الكمية المطلوبة للوصول إليه</td>
+<td><code>يبدأ من 35.00 ريال (عند شراء 200+ وحدة)</code></td>
+</tr>
+<tr>
+<td><strong>سعر MOQ</strong></td>
+<td>سعر الوحدة عند الحد الأدنى للطلب (أول نطاق)</td>
+<td><code>الحد الأدنى: 1 وحدة = 45.00 ريال</code></td>
+</tr>
+<tr>
+<td><strong>سعر المقارنة</strong> (اختياري)</td>
+<td><code>compare_at_price</code> &mdash; السعر قبل التخفيض (للقوائم الترويجية)</td>
+<td><del>50.00</del> 38.50 ريال</td>
+</tr>
+<tr>
+<td><strong>تنبيه التفاوض</strong> (اختياري)</td>
+<td>إذا المنتج <code>negotiation_enabled = true</code></td>
+<td>قابل للتفاوض</td>
+</tr>
+</table>
+
+<h3>خوارزمية حساب سعر البطاقة</h3>
+<div class="flow">getCardPrice(productId, variantId, viewer):
+
+  1. تحديد القائمة المناسبة:
+     IF viewer = ANONYMOUS:
+         list = defaultList(sellerId)
+     ELSE:
+         list = resolveListByPriority(product, variant, viewer, seller)
+
+  2. جلب كل النطاقات النشطة من القائمة الفائزة:
+     ranges = getActiveRanges(list, productId, variantId)
+
+  3. حساب القيم:
+     starting_from_price = MIN(range.price)
+     starting_from_qty   = range.min_quantity WHERE range.price = MIN
+     moq_price           = range[0].price
+     moq_quantity        = range[0].min_quantity
+
+  4. الإرجاع:
+     starting_from_price, starting_from_quantity,
+     moq_price, moq_quantity,
+     compare_at_price, is_negotiable, currency</div>
+
+<h3>أربع قواعد لعرض السعر</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:28%">القاعدة</th><th style="width:67%">التفصيل</th></tr>
+<tr><td>PC1</td><td><strong>السعر مُخصَّص للمشاهد</strong></td><td>زائر مجهول يرى سعر القائمة الافتراضية. تاجر بعلاقة يرى سعر قائمة العلاقة. لا يوجد سعر "عام" واحد للجميع</td></tr>
+<tr><td>PC2</td><td><strong>"يبدأ من" يشترط الكمية</strong></td><td>السعر الأقل يجب أن يُعرض دائماً مع الكمية المطلوبة &mdash; عرض السعر بدون الكمية مُضلل</td></tr>
+<tr><td>PC3</td><td><strong>السعر إرشادي وليس ملزماً</strong></td><td>تغير القائمة أو انتهاء الموسم أو تعديل العلاقة بين العرض والـ Checkout = السعر يتغير. التجميد فقط عند Checkout (A3.5)</td></tr>
+<tr><td>PC4</td><td><strong>لا تعرض نطاقاً لا يمكن الوصول إليه</strong></td><td>إذا كان <code>min_order_quantity = 50</code> والنطاق الأرخص يبدأ من 200 &mdash; يجب عرض كليهما بوضوح</td></tr>
+<tr><td>PC5</td><td><strong>سعر البطاقة قبل الخصم (GAP 60)</strong></td><td>سعر البطاقة يعرض سعر قوائم الأسعار فقط &mdash; <strong>لا يشمل</strong> خصومات الكمية (A3.8). خصم الكمية يُحسب ويُعرض في السلة/Checkout</td></tr>
+</table>
+
+<h3>سيناريوهات العرض</h3>
+
+<h4>سيناريو 1 &mdash; زائر مجهول</h4>
+<div class="flow">المنتج: أنابيب حديد 6م
+القائمة الافتراضية:
+  1&ndash;9 &rarr; 45.00 | 10&ndash;49 &rarr; 42.00 | 50&ndash;199 &rarr; 38.50 | 200&ndash;&infin; &rarr; 35.00
+
+العرض:
+  "يبدأ من 35.00 ريال (عند شراء 200+ وحدة)"
+  "الحد الأدنى: 1 وحدة = 45.00 ريال"</div>
+
+<h4>سيناريو 2 &mdash; تاجر بعلاقة</h4>
+<div class="flow">قائمة الجملة 2025 (مرتبطة بالعلاقة):
+  1&ndash;49 &rarr; 40.00 | 50&ndash;199 &rarr; 36.00 | 200&ndash;&infin; &rarr; 32.00
+
+العرض:
+  "يبدأ من 32.00 ريال (عند شراء 200+ وحدة)"
+  "الحد الأدنى: 1 وحدة = 40.00 ريال"</div>
+
+<h4>سيناريو 3 &mdash; عرض ترويجي نشط</h4>
+<div class="flow">قائمة رمضان 2025:
+  1&ndash;49 &rarr; 38.00 (compare_at: 45.00) | 50&ndash;&infin; &rarr; 33.00 (compare_at: 38.50)
+
+العرض:
+  "يبدأ من 33.00 ريال (عند شراء 50+ وحدة)"   <del>38.50</del>
+  "الحد الأدنى: 1 وحدة = 38.00 ريال"          <del>45.00</del></div>
+
+<h4>سيناريو 4 &mdash; منتج قابل للتفاوض</h4>
+<div class="flow">العرض:
+  "يبدأ من 35.00 ريال (عند شراء 200+ وحدة)"
+  "الحد الأدنى: 1 وحدة = 45.00 ريال"
+  "قابل للتفاوض &mdash; اطلب سعرك الخاص"</div>
+
+<h3>حالة NO_PRICE_FOUND على البطاقة</h3>
+<table>
+<tr><th style="width:40%">الحالة</th><th style="width:60%">العرض</th></tr>
+<tr><td>المنتج ليس له سعر في أي قائمة</td><td>لا يظهر في الكتالوج أصلاً (مُخفي)</td></tr>
+<tr><td>المنتج له سعر = 0 (placeholder)</td><td>لا يظهر في الكتالوج (سعر غير مكتمل)</td></tr>
+<tr><td>المنتج له سعر لكن القائمة معطلة</td><td>لا يظهر في الكتالوج</td></tr>
+</table>
+<div class="note">
+<strong>قاعدة:</strong> المنتج يظهر في الكتالوج <strong>فقط</strong> إذا كان له سعر &gt; 0 في قائمة نشطة وصالحة زمنياً.
+</div>
+
+<h3>التكامل مع الأقسام الأخرى</h3>
+<table>
+<tr><th style="width:12%">القسم</th><th style="width:88%">العلاقة</th></tr>
+<tr><td>A3.2</td><td>النطاقات (Ranges) &mdash; المصدر المباشر لقيم "يبدأ من" و MOQ</td></tr>
+<tr><td>A3.3</td><td>سلم الأولوية &mdash; يحدد أي قائمة يرى المشتري</td></tr>
+<tr><td>A3.4</td><td>العلاقة التجارية &mdash; قد تمنح المشتري قائمة بأسعار مختلفة</td></tr>
+<tr><td>A3.5</td><td>السعر على البطاقة إرشادي فقط &mdash; التجميد عند Checkout</td></tr>
+<tr><td>A1.1</td><td>المنتجات بـ <code>negotiation_enabled</code> تعرض زر "تفاوض"</td></tr>
+<tr><td>A1.2</td><td>السلة تعيد حساب السعر &mdash; قد يختلف عن البطاقة</td></tr>
+</table>
+
+<h3>التوافق مع الكود</h3>
+<table>
+<tr><th style="width:28%">النقطة</th><th style="width:15%">الحالة</th><th style="width:57%">التفصيل</th></tr>
+<tr><td><code>CatalogService.getStartingPrice()</code></td><td>يحتاج تعديل</td><td>&#x26A0; الكود يجلب <code>MIN(price)</code> من كل القوائم النشطة &mdash; لا يأخذ بالاعتبار نوع المشاهد أو العلاقة (PC1)</td></tr>
+<tr><td><code>CatalogService.getMerchantPriceInfo()</code></td><td>متوافق جزئياً</td><td>&#x2713; يتبع سلم الأولوية &mdash; لكنه يُرجع سعراً واحداً لكمية محددة، وليس "يبدأ من" + MOQ</td></tr>
+<tr><td><code>getProductPricesMatrix()</code></td><td>للمُدير فقط</td><td>&#x2713; يُرجع كل القوائم وكل النطاقات &mdash; للوحة التحكم وليس لبطاقة المنتج</td></tr>
+<tr><td><code>compare_at_price</code></td><td>متاح</td><td>&#x2713; حقل موجود على Price entity &mdash; جاهز للعرض</td></tr>
+<tr><td><code>price &gt; 0</code> filter</td><td>غير مُطبَّق بالكامل</td><td>&#x26A0; <code>getStartingPrice</code> يفلتر <code>price &gt; 0</code> لكن <code>applyPriceListsToProduct</code> يُنشئ أسعار بـ <code>price = 0</code> كـ placeholder</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A3.8 ──────────────── -->
+<div class="decided" id="a38">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.8 &mdash; قواعد الخصم بالكمية (Bulk Discount Rules)</h2>
+
+<h3>التعريف</h3>
+<p>
+قاعدة الخصم بالكمية (Bulk Discount Rule) هي خصم إضافي يُطبَّق <strong>بعد</strong> حساب سعر الوحدة من محرك التسعير (A3.3). يُضاف كطبقة أخيرة فوق السعر المحسوب &mdash; سواء كان من القائمة الافتراضية أو العلاقة أو العقد المخصص.
+</p>
+
+<h3>الموقع في سلسلة التسعير</h3>
+<div class="flow">خوارزمية A3.3 (P1&rarr;P2&rarr;P3&rarr;P4)
+         &darr;
+   base_price = سعر الوحدة المحسوب
+         &darr;
+   Bulk Discount Rules (A3.8)    &larr; طبقة إضافية
+         &darr;
+   final_unit_price = base_price - discount</div>
+
+<h3>حقول الكيان</h3>
+<table>
+<tr><th style="width:18%">الحقل</th><th style="width:12%">النوع</th><th style="width:8%">مطلوب</th><th style="width:62%">الوصف</th></tr>
+<tr><td><code>id</code></td><td>Long</td><td>&#x2713;</td><td>معرّف فريد</td></tr>
+<tr><td><code>tenant_id</code></td><td>Long (FK)</td><td>&#x2713;</td><td>المصنع المالك</td></tr>
+<tr><td><code>name</code></td><td>String</td><td>&#x2713;</td><td>اسم وصفي (مثلاً: "خصم الكميات الكبيرة")</td></tr>
+<tr><td><code>description</code></td><td>Text</td><td></td><td>وصف تفصيلي</td></tr>
+<tr><td><code>discount_type</code></td><td>Enum</td><td>&#x2713;</td><td><code>percentage</code> | <code>fixed</code></td></tr>
+<tr><td><code>discount_value</code></td><td>Decimal</td><td>&#x2713;</td><td>قيمة الخصم (نسبة مئوية أو مبلغ ثابت لكل وحدة)</td></tr>
+<tr><td><code>min_quantity</code></td><td>Integer</td><td>&#x2713;</td><td>الحد الأدنى للكمية لتفعيل القاعدة</td></tr>
+<tr><td><code>max_quantity</code></td><td>Integer</td><td></td><td>الحد الأقصى (null = &infin;)</td></tr>
+<tr><td><code>scope</code></td><td>Enum</td><td>&#x2713;</td><td>نطاق التطبيق: <code>all</code> | <code>factory</code> | <code>category</code> | <code>sector</code> | <code>product</code> | <code>variant</code></td></tr>
+<tr><td><code>merchant_mode</code></td><td>Enum</td><td>&#x2713;</td><td>استهداف التجار: <code>ALL</code> | <code>INCLUDE</code> | <code>EXCLUDE</code></td></tr>
+<tr><td><code>valid_from</code></td><td>Timestamp</td><td>&#x2713;</td><td>بداية الصلاحية</td></tr>
+<tr><td><code>valid_until</code></td><td>Timestamp</td><td></td><td>نهاية الصلاحية (null = دائم)</td></tr>
+<tr><td><code>is_active</code></td><td>Boolean</td><td>&#x2713;</td><td>حالة التفعيل</td></tr>
+<tr><td><code>priority</code></td><td>Integer</td><td>&#x2713;</td><td>الأولوية (0 = الأعلى)</td></tr>
+<tr><td><code>stackable</code></td><td>Boolean</td><td>&#x2713;</td><td>هل يمكن دمج هذا الخصم مع خصومات أخرى؟</td></tr>
+</table>
+
+<h3>قواعد التطبيق</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:28%">القاعدة</th><th style="width:67%">التفصيل</th></tr>
+<tr><td>BD1</td><td><strong>أفضل خصم يفوز</strong></td><td>النظام يُقيّم كل القواعد المؤهلة ويختار القاعدة التي تعطي أعلى مبلغ خصم &mdash; قاعدة واحدة فقط تُطبَّق</td></tr>
+<tr><td>BD2</td><td><strong>يُطبَّق بعد سلم الأولوية</strong></td><td>الخصم يُحسب على <code>base_price</code> الناتج من A3.3 &mdash; لا يؤثر على اختيار القائمة</td></tr>
+<tr><td>BD3</td><td><strong>يُطبَّق حتى على CONTRACT</strong></td><td>أسعار العقد المخصص (P1) أيضاً تخضع لخصم الكمية إذا كانت هناك قاعدة مؤهلة</td></tr>
+<tr><td>BD4</td><td><strong>لا سعر سالب</strong></td><td>السعر النهائي بعد الخصم لا يمكن أن يقل عن صفر</td></tr>
+<tr><td>BD5</td><td><strong>التراكم معطّل حالياً</strong></td><td>رغم وجود حقل <code>stackable</code> &mdash; السلوك الحالي: قاعدة واحدة فقط (الأفضل). التراكم = مرحلة مستقبلية</td></tr>
+<tr><td>BD6</td><td><strong>لا يُطبَّق على NEGOTIATED (GAP 59)</strong></td><td>الأسعار المتفاوض عليها (A3.6) لا تمر بمحرك التسعير أصلاً (SN3, NE5) &mdash; لذا خصم الكمية لا يُطبَّق عليها. السعر المتفاوض هو السعر النهائي</td></tr>
+<tr><td>BD7</td><td><strong>لا حماية لسعر التكلفة (GAP 64)</strong></td><td>حقل <code>cost_price</code> (A3.2) لا يُستخدم كأرضية. البائع مسؤول عن ضمان عدم نزول السعر تحت التكلفة. الحماية التلقائية = مرحلة مستقبلية</td></tr>
+</table>
+
+<h3>أنواع الخصم</h3>
+<table>
+<tr><th style="width:15%">النوع</th><th style="width:45%">الحساب</th><th style="width:40%">مثال</th></tr>
+<tr><td><code>percentage</code></td><td><code>base_price &times; qty &times; (value / 100)</code></td><td>خصم 5% على الكميات &gt; 500</td></tr>
+<tr><td><code>fixed</code></td><td><code>value &times; qty</code></td><td>خصم 2.00 ريال/وحدة على الكميات &gt; 1000</td></tr>
+</table>
+
+<h3>نطاقات التطبيق (Scope)</h3>
+<table>
+<tr><th style="width:15%">Scope</th><th style="width:85%">المعنى</th></tr>
+<tr><td><code>all</code></td><td>ينطبق على كل منتجات المصنع</td></tr>
+<tr><td><code>factory</code></td><td>منتجات مصنع محدد</td></tr>
+<tr><td><code>category</code></td><td>منتجات فئة محددة</td></tr>
+<tr><td><code>sector</code></td><td>منتجات قطاع محدد</td></tr>
+<tr><td><code>product</code></td><td>منتج بعينه</td></tr>
+<tr><td><code>variant</code></td><td>variant بعينه</td></tr>
+</table>
+
+<h3>استهداف التجار</h3>
+<table>
+<tr><th style="width:15%">Mode</th><th style="width:85%">المعنى</th></tr>
+<tr><td><code>ALL</code></td><td>ينطبق على كل المشترين</td></tr>
+<tr><td><code>INCLUDE</code></td><td>فقط التجار المحددين في القائمة البيضاء</td></tr>
+<tr><td><code>EXCLUDE</code></td><td>كل التجار ما عدا المحددين في القائمة السوداء</td></tr>
+</table>
+
+<h3>الإعدادات</h3>
+<table>
+<tr><th style="width:35%">الإعداد</th><th style="width:10%">القيمة</th><th style="width:55%">الوصف</th></tr>
+<tr><td><code>S25: max_bulk_rules_per_factory</code></td><td>20</td><td>الحد الأقصى لعدد قواعد الخصم لكل مصنع</td></tr>
+<tr><td><code>S26: allow_stackable_discounts</code></td><td>false</td><td>هل يُسمح بتراكم الخصومات (مرحلة مستقبلية)</td></tr>
+</table>
+
+<h3>التوافق مع الكود</h3>
+<table>
+<tr><th style="width:28%">النقطة</th><th style="width:15%">الحالة</th><th style="width:57%">التفصيل</th></tr>
+<tr><td><code>BulkDiscountRule</code> entity</td><td>&#x2713; موجود</td><td>الكيان كامل مع كل الحقول المذكورة</td></tr>
+<tr><td>Best-discount selection</td><td>&#x2713; متوافق</td><td>الكود يُقيّم كل القواعد ويختار الأفضل</td></tr>
+<tr><td>Stackable logic</td><td>&#x26A0; غير مُفعّل</td><td>الحقل موجود لكن الكود يطبق قاعدة واحدة فقط دائماً</td></tr>
+<tr><td>Merchant targeting</td><td>&#x26A0; جزئي</td><td><code>merchantIsEligible()</code> موجود لكن <code>calculatePrice()</code> لا يفلتر حسب merchant_mode</td></tr>
+<tr><td>Scope filtering</td><td>&#x26A0; غير مُفعّل</td><td><code>scope</code> موجود لكن الكود يجلب كل القواعد بدون فلترة scope</td></tr>
+</table>
+
+<div class="note">&#x2713; <strong>GAP 67 &mdash; تم الحل:</strong> حقول تدقيق الخصم (<code>applied_discount_rule_id</code>, <code>bulk_discount_name</code>, <code>bulk_discount_type</code>, <code>bulk_discount_value</code>, <code>bulk_discount_amount</code>) أُضيفت في جدول A1.4 Line-Level Data Fields لحفظها على <code>order_line</code> عند التجميد.</div>
+</div>
+
+<!-- ──────────────── A3.9 ──────────────── -->
+<div class="decided" id="a39">
+<h2><span class="decided-tag">تم الاعتماد</span> A3.9 &mdash; ملحق التوضيحات (Addendum &mdash; Clarifications)</h2>
+
+<h3>ADD-1: تجاوز يدوي لقائمة الأسعار (Admin Override)</h3>
+<ul>
+<li>PricingService يدعم <code>request.priceListId</code> &mdash; يفرض قائمة محددة متجاوزاً سلم الأولوية</li>
+<li><code>price_source = "ADMIN_OVERRIDE"</code> (أُعيدت تسميته من "manual")</li>
+<li><strong>مقيّد بأدوار المشرف/الدعم فقط</strong> &mdash; RBAC مُطبَّق، لا يُكشف في واجهات المشتري/البائع</li>
+<li>الاستخدام: تصحيح أخطاء التسعير، حل تذاكر الدعم</li>
+<li>يُسجَّل في سجل التدقيق: من استخدم التجاوز، متى، لماذا (يتطلب حقل <code>override_reason</code>)</li>
+</ul>
+
+<h3>ADD-2: سلوك الكمية خارج النطاق (Nearest Range Fallback)</h3>
+<ul>
+<li>عندما تقع كمية المشتري خارج النطاقات المحددة عند حساب السعر:</li>
+</ul>
+<table>
+<tr><th style="width:40%">الحالة</th><th style="width:60%">السلوك</th></tr>
+<tr><td><code>quantity &lt; first_range.min_quantity</code></td><td>يُستخدم سعر أول نطاق، يُعلَّم <code>is_in_range = false</code></td></tr>
+<tr><td><code>quantity &gt; last_range.max_quantity</code></td><td>يُستخدم سعر آخر نطاق، يُعلَّم <code>is_in_range = false</code></td></tr>
+</table>
+<ul>
+<li>الاستجابة تتضمن <code>error_code = "QTY_OUT_OF_RANGE"</code> كتحذير (ليس حاجزاً)</li>
+<li><strong>المبرر:</strong> في B2B، حظر البيع بسبب كمية خارج النطاق بقليل غير عملي &mdash; لكن يجب إعلام الطرفين</li>
+<li>السلة تعرض تحذيراً: "الكمية خارج نطاق السعر المحدد. تم تطبيق أقرب شريحة سعرية."</li>
+<li>يختلف عن NO_PRICE_FOUND (A3.3) الذي يحدث عند عدم وجود سعر أصلاً في القائمة</li>
+</ul>
+</div>
+
+<!-- ──────────────── A3.G ──────────────── -->
+<div class="card" id="a3g">
+<h2>A3.G &mdash; الفجوات المعروفة (Known Gaps: GAP 47&ndash;76)</h2>
+<table>
+<tr><th style="width:7%">GAP</th><th style="width:8%">القسم</th><th style="width:10%">الخطورة</th><th style="width:12%">النوع</th><th style="width:43%">الوصف</th><th style="width:20%">الحالة</th></tr>
+<tr><td>47</td><td>A3.8</td><td>HIGH</td><td>Missing Spec</td><td>BulkDiscountRule في الكود بدون مواصفة أعمال</td><td>&#x2713; تم الحل &mdash; A3.8</td></tr>
+<tr><td>48</td><td>A3.3</td><td>MEDIUM</td><td>Mismatch</td><td><code>price_source</code> enum: الكود يستخدم <code>"custom"/"relationship"/"default"/"manual"</code>، المواصفة تستخدم <code>CONTRACT/RELATIONSHIP/DEFAULT/NEGOTIATED</code></td><td>OPEN &mdash; migration</td></tr>
+<tr><td>49</td><td>A3.9</td><td>LOW-MED</td><td>Missing Spec</td><td>تجاوز يدوي لقائمة الأسعار غير موثق</td><td>&#x2713; تم الحل &mdash; ADD-1</td></tr>
+<tr><td>50</td><td>A3.3</td><td>MEDIUM</td><td>Missing Code</td><td>طبقة P2 PROMOTIONAL غير مطبقة في PricingService</td><td>OPEN &mdash; code change</td></tr>
+<tr><td>51</td><td>A3.1</td><td>HIGH</td><td>Mismatch</td><td>العملة "KWD" مثبتة في الكود، S20 يحدد SAR</td><td>OPEN &mdash; config change</td></tr>
+<tr><td>52</td><td>A3.9</td><td>MEDIUM</td><td>Missing Spec</td><td>سلوك الكمية خارج النطاق غير موثق</td><td>&#x2713; تم الحل &mdash; ADD-2</td></tr>
+<tr><td>53</td><td>A3.1</td><td>LOW</td><td>Missing Code</td><td>S21 <code>max_price_lists=20</code> غير مُطبَّق</td><td>OPEN &mdash; add validation</td></tr>
+<tr><td>54</td><td>A3.1</td><td>MEDIUM</td><td>Missing Code</td><td>S23 منع تداخل تواريخ PROMOTIONAL غير مُطبَّق</td><td>OPEN &mdash; add validation</td></tr>
+<tr><td>55</td><td>A3.2</td><td>LOW</td><td>Missing Code</td><td>S24 <code>max_ranges=10</code> غير مُطبَّق</td><td>OPEN &mdash; add validation</td></tr>
+<tr><td>56</td><td>A3.7</td><td>HIGH</td><td>Mismatch</td><td><code>getStartingPrice()</code> يتجاهل سياق المشاهد &mdash; يعرض MIN من كل القوائم</td><td>OPEN &mdash; refactor</td></tr>
+<tr><td>57</td><td>A3.7</td><td>MEDIUM</td><td>Missing Code</td><td>API بطاقة المنتج يُرجع سعراً واحداً بدل "يبدأ من" + MOQ</td><td>OPEN &mdash; extend API</td></tr>
+<tr style="border-top:2px solid #555"><td colspan="6" style="text-align:center;padding:8px;color:#aaa"><strong>التحليل العميق &mdash; Deep Analysis (GAP 58&ndash;64)</strong></td></tr>
+<tr><td>58</td><td>A3.1/A3.3</td><td>MEDIUM</td><td>Spec Clarity</td><td>طبقة <code>CONTRACT</code> (نوع قائمة أسعار &rarr; P3) تتعارض تسميتها مع <code>CONTRACT</code> كـ <code>price_source</code> (P1 = RelationshipCustomPrice) &mdash; آليتان مختلفتان بنفس الاسم</td><td>&#x2713; تم الحل &mdash; توضيح في A3.1</td></tr>
+<tr><td>59</td><td>A3.8/A3.6</td><td>MEDIUM</td><td>Missing Rule</td><td>خصم الكمية (Bulk Discount) لم يُستثنَ صراحةً من الأسعار المتفاوض عليها (NEGOTIATED)</td><td>&#x2713; تم الحل &mdash; BD6</td></tr>
+<tr><td>60</td><td>A3.7/A3.8</td><td>LOW</td><td>Spec Clarity</td><td>سعر البطاقة لم يحدد هل يشمل خصم الكمية أم لا</td><td>&#x2713; تم الحل &mdash; PC5</td></tr>
+<tr><td>61</td><td>A3.3</td><td>LOW</td><td>Edge Case</td><td>عدة قوائم <code>PROMOTIONAL</code> نشطة لنفس المنتج &mdash; لا قاعدة ترجيح</td><td>&#x2713; تم الحل &mdash; الأحدث تفوز</td></tr>
+<tr><td>62</td><td>A3.5/A1.4</td><td>MEDIUM</td><td>Cross-Doc</td><td><code>price_resolution_source</code> مقترح في A3.5 لكنه غير مُدرج في جدول حقول A1.4</td><td>&#x2713; تم الحل &mdash; أُضيف في A1.4</td></tr>
+<tr><td>63</td><td>A3.4</td><td>LOW</td><td>UX Edge Case</td><td>انتهاء صلاحية <code>RelationshipCustomPrice</code> بدون إشعار للمشتري/السلة</td><td>&#x2713; تم الحل &mdash; قاعدة إشعار في A3.4</td></tr>
+<tr><td>64</td><td>A3.8/A3.2</td><td>LOW</td><td>Business Decision</td><td>لا حماية لـ <code>cost_price</code> كأرضية عند تطبيق خصم الكمية</td><td>&#x2713; تم الحل &mdash; BD7</td></tr>
+<tr style="border-top:2px solid #555"><td colspan="6" style="text-align:center;padding:8px;color:#aaa"><strong>التحليل التقاطعي &mdash; Cross-Document Analysis (GAP 65&ndash;69)</strong></td></tr>
+<tr><td>65</td><td>A3.5 SP1</td><td>MEDIUM</td><td>Spec Clarity</td><td>الكود الزائف SP1 لم يوضح هل <code>locked_price</code> يشمل خصم A3.8 أم لا</td><td>&#x2713; تم الحل &mdash; SP1 مُحدَّث</td></tr>
+<tr><td>66</td><td>A3.5/A1.4</td><td>MEDIUM</td><td>Cross-Doc</td><td>SN5 يفترض حفظ <code>compare_at_price</code> على <code>order_line</code> لكن جدول A1.4 لا يتضمن الحقل</td><td>&#x2713; تم الحل &mdash; أُضيف في A1.4</td></tr>
+<tr><td>67</td><td>A3.8/A1.4</td><td>MEDIUM</td><td>Cross-Doc</td><td>حقول تدقيق الخصم (<code>applied_discount_rule_id</code>, <code>bulk_discount_*</code>) غير مُدرجة في A1.4 رغم إرجاعها من الكود</td><td>&#x2713; تم الحل &mdash; 5 حقول أُضيفت في A1.4</td></tr>
+<tr><td>68</td><td>A3/A1.14</td><td>LOW</td><td>Cross-Doc</td><td>ملخص الإعدادات في A1.14 يغطي S4&ndash;S18 فقط &mdash; لا يُشير إلى S19&ndash;S20 (A2) أو S21&ndash;S26 (A3)</td><td>&#x2713; تم الحل &mdash; أُضيفت في A1.14</td></tr>
+<tr><td>69</td><td>A3.5/A1.7</td><td>MEDIUM</td><td>Cross-Doc</td><td>A1.7 يُعرّف <code>PRICING_ERROR</code> كسبب إلغاء لكن A3.5 لا يوضح مسار التعامل مع فشل محرك التسعير عند Checkout</td><td>&#x2713; تم الحل &mdash; ملاحظة في A3.5</td></tr>
+<tr style="background:#f0f0f0"><td colspan="6"><strong>التحليل التقاطعي A1 ↔ A2 ↔ A3 (GAP 70&ndash;76)</strong></td></tr>
+<tr><td>70</td><td>A1.0</td><td>LOW</td><td>Cross-Doc</td><td>A1.0 Related Documents لم يُشر إلى A3</td><td>&#x2713; تم الحل &mdash; صف A3 أُضيف في A1.0</td></tr>
+<tr><td>71</td><td>A1.2/A3.8</td><td>MEDIUM</td><td>Cross-Doc</td><td>فحص #1 قبل الشراء لم يذكر خصم الكمية (A3.8)</td><td>&#x2713; تم الحل &mdash; أُضيف في فحص #1</td></tr>
+<tr><td>72</td><td>A1.3</td><td>HIGH</td><td>Cross-Doc</td><td>لا يوجد جدول حقول على مستوى الطلب في A1 (A1.4 فيه حقول بند فقط)</td><td>&#x2713; تم الحل &mdash; جدول 16 حقل في A1.3</td></tr>
+<tr><td>73</td><td>A2.2</td><td>LOW</td><td>Cross-Doc</td><td>مرجع نقص المخزون يشير إلى A1.1 بدلا من A1.2</td><td>&#x2713; تم الحل &mdash; A1.1 → A1.2</td></tr>
+<tr><td>74</td><td>A1.4/A3.8</td><td>MEDIUM</td><td>Cross-Doc</td><td>وصف <code>locked_price</code> غامض للمتفاوض (بعد خصم كمية؟ BD6 يمنع ذلك)</td><td>&#x2713; تم الحل &mdash; توضيح LISTED vs NEGOTIATED</td></tr>
+<tr><td>75</td><td>A1.2/A3.3</td><td>MEDIUM</td><td>Cross-Doc</td><td>لا تحذير عند تغيّر السعر بين الإضافة للسلة والشراء</td><td>&#x2713; تم الحل &mdash; فحص #10 أُضيف</td></tr>
+<tr><td>76</td><td>A2.2/A1.9</td><td>LOW</td><td>Cross-Doc</td><td>إعدادات الدفع في A2.2 لا تذكر تخفيض 50% لمهلة المتخلفين عن الدفع</td><td>&#x2713; تم الحل &mdash; ملاحظة أُضيفت في A2.2</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="a2-payment.html">&rarr; A2 نموذج الدفع</a>
+<a href="a4-trust.html">A4 محرك الثقة &larr;</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

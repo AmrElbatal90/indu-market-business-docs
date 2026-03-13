@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0002 - صحة منطق الأعمال (A)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+
+<h1>A) صحة منطق الأعمال &mdash; Business Correctness</h1>
+
+<!-- ==================== A1 ==================== -->
+<h2 style="margin-top:1.5rem;">A1) دورة حياة الطلب &mdash; Order Lifecycle</h2>
+
+<!-- ==================== A1.0 TOC ==================== -->
+<div class="card">
+<h3>A1.0 &mdash; النطاق وخريطة الوثيقة</h3>
+
+<h3>جدول المحتويات</h3>
+<table>
+<tr><th style="width:10%">#</th><th style="width:35%">القسم</th><th style="width:55%">الموضوع</th></tr>
+<tr><td><a href="a1-part1.html">A1.1</a></td><td>دورة حياة الاستفسار والتسعير</td><td>التفاوض قبل السلة</td></tr>
+<tr><td><a href="a1-part2.html">A1.2</a></td><td>إنشاء الطلب وتدفق السلة</td><td>السلة ← الدفع ← الطلبات</td></tr>
+<tr><td><a href="a1-part2.html#a13">A1.3</a></td><td>حالات الطلب والتدفق</td><td>آلة الحالات + مخططات التدفق</td></tr>
+<tr><td><a href="a1-part2.html#a14">A1.4</a></td><td>حالات بنود الطلب</td><td>تتبع الموافقة لكل بند</td></tr>
+<tr><td><a href="a1-part3.html">A1.5</a></td><td>منطق الموافقة على الطلب</td><td>الموافقة التلقائية/اليدوية</td></tr>
+<tr><td><a href="a1-part3.html#a16">A1.6</a></td><td>القبول الجزئي</td><td>نهج الطلب الواحد</td></tr>
+<tr><td><a href="a1-part4.html">A1.7</a></td><td>قواعد الإلغاء وأكواد الأسباب</td><td>من يقدر يلغي ومتى + الأكواد</td></tr>
+<tr><td><a href="a1-part4.html#a18">A1.8</a></td><td>المهل الزمنية والانتهاء</td><td>كل القواعد المبنية على الوقت (T1&ndash;T11)</td></tr>
+<tr><td><a href="a1-part4.html#a19">A1.9</a></td><td>حجز المخزون وحماية من الإساءة</td><td>الحجز/التحرير + سياسة عدم الدفع</td></tr>
+<tr><td><a href="a1-part4.html#a110">A1.10</a></td><td>الشحن والتنفيذ والتوصيل</td><td>التجهيز ← الشحن ← التوصيل</td></tr>
+<tr><td><a href="a1-part4.html#a111">A1.11</a></td><td>مساءلة البائع والإيقاف</td><td>SLA، التصعيد، الإيقاف</td></tr>
+<tr><td><a href="a1-part5.html">A1.12</a></td><td>الحالات النهائية</td><td>حالات الإنهاء + سياسة عدم إعادة الفتح</td></tr>
+<tr><td><a href="a1-part5.html#a113">A1.13</a></td><td>مصفوفة انتقالات الحالة</td><td>مرجع 44 صف</td></tr>
+<tr><td><a href="a1-part5.html#a114">A1.14</a></td><td>ملخص الإعدادات</td><td>كل إعدادات المنتج/البائع/الأدمن</td></tr>
+<tr><td><a href="a1-part6.html">A1.G</a></td><td>فجوات معروفة</td><td>المتتبع (G1&ndash;G62)</td></tr>
+<tr><td><a href="a1-part6.html#a1sc">A1.SC</a></td><td>سيناريوهات توضيحية</td><td>سيناريوهات من الواقع</td></tr>
+</table>
+
+<h3>طبقات الوثيقة</h3>
+<table>
+<tr><th style="width:25%">الطبقة</th><th style="width:25%">الأقسام</th><th style="width:50%">الغرض</th></tr>
+<tr><td><strong>ما قبل الطلب</strong></td><td><a href="a1-part1.html">A1.1</a></td><td>دورة حياة التفاوض والتسعير</td></tr>
+<tr><td><strong>السلة ← الطلب</strong></td><td><a href="a1-part2.html">A1.2 &ndash; A1.4</a></td><td>إنشاء الطلب، الحالات، البنود</td></tr>
+<tr><td><strong>الموافقة</strong></td><td><a href="a1-part3.html">A1.5 &ndash; A1.6</a></td><td>منطق الموافقة والقبول الجزئي</td></tr>
+<tr><td><strong>القواعد والحمايات</strong></td><td><a href="a1-part4.html">A1.7 &ndash; A1.11</a></td><td>الإلغاء، المهل، المخزون، الشحن، SLA البائع</td></tr>
+<tr><td><strong>النهائي والمرجعي</strong></td><td><a href="a1-part5.html">A1.12 &ndash; A1.14</a></td><td>الحالات النهائية، مصفوفة الانتقالات، الإعدادات</td></tr>
+<tr><td><strong>الملاحق</strong></td><td><a href="a1-part6.html">A1.G, A1.SC</a></td><td>متتبع الفجوات، السيناريوهات</td></tr>
+</table>
+</div>
+
+<!-- ==================== A2-A5 ==================== -->
+<div class="card" id="a2-a5">
+<h2>A2 &mdash; نموذج الدفع (Payment Model)</h2>
+<p>نموذج واقعي على مرحلتين:</p>
+<table>
+<tr><th style="width:20%">المرحلة</th><th style="width:80%">الوصف</th></tr>
+<tr><td><span class="highlight">X (الحالية)</span></td><td>تحويل بنكي خارج المنصة &mdash; المنصة تدير: إثبات الدفع + تأكيد/رفض من البائع</td></tr>
+<tr><td>Y (مستقبلية)</td><td>بوابة دفع داخل المنصة &mdash; معطلة افتراضيا بـ Feature Flag</td></tr>
+</table>
+<div class="flow">AWAITING_PAYMENT → PAYMENT_SUBMITTED → PAYMENT_CONFIRMED / PAYMENT_REJECTED / PAYMENT_EXPIRED</div>
+</div>
+
+<div class="card">
+<h2>A3 &mdash; محرك التسعير (Pricing Engine)</h2>
+<table>
+<tr><th style="width:25%">النوع</th><th style="width:15%">الأولوية</th><th style="width:60%">الوصف</th></tr>
+<tr><td>SPECIAL</td><td>1 (الأعلى)</td><td>سعر خاص لعميل محدد</td></tr>
+<tr><td>SEASONAL</td><td>2</td><td>سعر موسمي</td></tr>
+<tr><td>RELATIONSHIP</td><td>3</td><td>سعر حسب العلاقة</td></tr>
+<tr><td>DEFAULT</td><td>4 (الأدنى)</td><td>السعر الافتراضي</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>A4 &mdash; محرك الثقة (Trust Engine)</h2>
+<ul>
+<li>تقييمات متعددة الأبعاد، شكاوى محققة فقط تؤثر</li>
+<li>إيقاف تدريجي: Warning &rarr; Soft Block &rarr; Temp Suspension &rarr; Permanent</li>
+<li>عدالة البائع الجديد (Under Evaluation)</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>A5 &mdash; الحالات الحافة (Edge Cases)</h2>
+<table>
+<tr><th style="width:30%">السيناريو</th><th style="width:70%">ماذا يحصل</th></tr>
+<tr><td>عدم استجابة البائع</td><td>مسار تصعيد بعد SLA</td></tr>
+<tr><td>إلغاء المشتري</td><td>حسب السياسة + منع الإساءة</td></tr>
+<tr><td>نزاع أسعار</td><td>Snapshot + تتبع التفاوض</td></tr>
+<tr><td>نزاع دفع</td><td>إعادة محاولة + سياسات انتهاء</td></tr>
+<tr><td>إساءة استخدام</td><td>بلاغ Trust / سبام تفاوض / طلبات وهمية</td></tr>
+</table>
+</div>
+
+<div class="page-nav">
+  <a href="overview.html">&rarr; السابق: نظرة عامة</a>
+  <a href="a1-part1.html">التالي: A1.1 الاستفسار والتسعير &larr;</a>
+</div>
+
+</div>
+</div>
+<script src="sidebar.js"></script>
+</body>
+</html>

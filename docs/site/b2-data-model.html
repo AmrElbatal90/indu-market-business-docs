@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0003-B2 — سلامة نموذج البيانات</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="b-index.html">B) المتانة التقنية</a> / B2 — سلامة نموذج البيانات
+</div>
+
+<h1>B2) سلامة نموذج البيانات &mdash; Data Model Integrity</h1>
+
+<!-- ──────────────── B2.1 ──────────────── -->
+<div class="decided" id="b21">
+<h2><span class="decided-tag">تم الاعتماد</span> B2.1 &mdash; جداول الطلبات والدفع (Order &amp; Payment Tables)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>Order header + Lines (رأس الطلب + البنود)</td></tr>
+<tr><td>&#x2713;</td><td>Offers / Counter-offers versioning (إصدارات العروض)</td></tr>
+<tr><td>&#x2713;</td><td>Payment entity مستقل</td></tr>
+<tr><td>&#x2713;</td><td>Reason codes محفوظة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B2.2 ──────────────── -->
+<div class="decided" id="b22">
+<h2><span class="decided-tag">تم الاعتماد</span> B2.2 &mdash; جداول التسعير (Pricing Tables)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td><code>price_lists</code> / <code>price_list_products</code> / <code>ranges</code></td></tr>
+<tr><td>&#x2713;</td><td><code>buyer_relationships</code></td></tr>
+<tr><td>&#x2713;</td><td><code>special_prices</code> (اختياري)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B2.3 ──────────────── -->
+<div class="decided" id="b23">
+<h2><span class="decided-tag">تم الاعتماد</span> B2.3 &mdash; جداول الثقة والمخالفات (Trust &amp; Violations Tables)</h2>
+
+<h3>جدول ratings (التقييمات)</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>ملاحظات</th></tr>
+<tr><td><code>rating_id</code></td><td>PK</td><td>معرف فريد</td></tr>
+<tr><td><code>order_id</code></td><td>FK &rarr; orders</td><td>الطلب المرتبط</td></tr>
+<tr><td><code>buyer_id</code>, <code>seller_id</code></td><td>FK &rarr; users</td><td>المشتري والبائع</td></tr>
+<tr><td><code>rd_1</code> &ndash; <code>rd_5</code></td><td>integer 1-5</td><td>الأبعاد الإجبارية</td></tr>
+<tr><td><code>rd_6</code></td><td>integer nullable</td><td>البُعد الاختياري</td></tr>
+<tr><td><code>text_review</code></td><td>text</td><td>المراجعة النصية</td></tr>
+<tr><td><code>text_status</code></td><td>enum</td><td>VISIBLE / HIDDEN / INVALIDATED</td></tr>
+<tr><td><code>seller_reply_text</code>, <code>seller_reply_at</code></td><td>text, timestamp</td><td>رد البائع</td></tr>
+<tr><td><code>admin_action</code>, <code>admin_action_by</code></td><td>enum, FK</td><td>إجراء إداري</td></tr>
+<tr><td><code>created_at</code></td><td>timestamp</td><td>وقت الإنشاء</td></tr>
+</table>
+<p><strong>Unique constraint:</strong> <code>order_id</code> + <code>buyer_id</code> (RE-5, A4.2)</p>
+
+<h3>جدول complaints (الشكاوى)</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>ملاحظات</th></tr>
+<tr><td><code>complaint_id</code></td><td>PK</td><td>معرف فريد</td></tr>
+<tr><td><code>order_id</code></td><td>FK &rarr; orders</td><td>الطلب المرتبط</td></tr>
+<tr><td><code>buyer_id</code></td><td>FK &rarr; users</td><td>مقدم الشكوى</td></tr>
+<tr><td><code>primary_category</code></td><td>enum</td><td>QUALITY / ACCURACY / DELIVERY / COMMUNICATION / PAYMENT</td></tr>
+<tr><td><code>secondary_category</code></td><td>enum nullable</td><td>فئة ثانوية اختيارية</td></tr>
+<tr><td><code>description</code></td><td>text</td><td>الوصف (50&ndash;2000 حرف)</td></tr>
+<tr><td><code>desired_resolution</code></td><td>text nullable</td><td>الحل المطلوب</td></tr>
+<tr><td><code>status</code></td><td>enum</td><td>OPEN / UNDER_REVIEW / VERIFIED / REJECTED / CLOSED_INSUFFICIENT</td></tr>
+<tr><td><code>created_at</code>, <code>updated_at</code></td><td>timestamp</td><td>أوقات الإنشاء والتحديث</td></tr>
+</table>
+
+<h3>جدول complaint_evidence (أدلة الشكوى)</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>ملاحظات</th></tr>
+<tr><td><code>evidence_id</code></td><td>PK</td><td>معرف فريد</td></tr>
+<tr><td><code>complaint_id</code></td><td>FK &rarr; complaints</td><td>الشكوى المرتبطة</td></tr>
+<tr><td><code>file_path</code>, <code>file_type</code>, <code>file_size</code></td><td>varchar, varchar, integer</td><td>بيانات الملف. حد S42 ملفات، حد S43 MB لكل ملف</td></tr>
+<tr><td><code>uploaded_at</code></td><td>timestamp</td><td>وقت الرفع</td></tr>
+</table>
+
+<h3>جدول complaint_decisions (قرارات الشكوى)</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>ملاحظات</th></tr>
+<tr><td><code>decision_id</code></td><td>PK</td><td>معرف فريد</td></tr>
+<tr><td><code>complaint_id</code></td><td>FK &rarr; complaints</td><td>الشكوى</td></tr>
+<tr><td><code>admin_id</code></td><td>FK &rarr; admins</td><td>المدير المُقرر</td></tr>
+<tr><td><code>decision</code></td><td>enum</td><td>VERIFIED / REJECTED / CLOSED_INSUFFICIENT</td></tr>
+<tr><td><code>severity_tag</code></td><td>enum nullable</td><td>MINOR / STANDARD / SEVERE (VERIFIED فقط)</td></tr>
+<tr><td><code>rejection_reason</code></td><td>enum nullable</td><td>سبب الرفض (REJECTED فقط)</td></tr>
+<tr><td><code>resolution_action</code></td><td>enum nullable</td><td>إجراء الحل (VERIFIED فقط)</td></tr>
+<tr><td><code>evidence_reviewed</code></td><td>array</td><td>معرفات الأدلة المُراجعة</td></tr>
+<tr><td><code>admin_notes</code></td><td>text</td><td>ملاحظات داخلية</td></tr>
+<tr><td><code>time_to_pickup_hours</code></td><td>float</td><td>وقت الاستلام (SLA S41)</td></tr>
+<tr><td><code>time_to_decision_hours</code></td><td>float</td><td>إجمالي وقت القرار</td></tr>
+</table>
+
+<h3>جدول violations (المخالفات)</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>ملاحظات</th></tr>
+<tr><td><code>violation_id</code></td><td>UUID</td><td>معرف فريد</td></tr>
+<tr><td><code>user_id</code></td><td>FK &rarr; users</td><td>المستخدم المخالف</td></tr>
+<tr><td><code>user_type</code></td><td>enum</td><td>SELLER / BUYER</td></tr>
+<tr><td><code>violation_type</code></td><td>enum</td><td>V-S1 إلى V-S9 أو V-B1 إلى V-B5</td></tr>
+<tr><td><code>severity</code></td><td>enum</td><td>LOW / MEDIUM / HIGH / SEVERE</td></tr>
+<tr><td><code>related_order_id</code></td><td>FK nullable</td><td>الطلب المرتبط</td></tr>
+<tr><td><code>related_complaint_id</code></td><td>FK nullable</td><td>الشكوى المرتبطة</td></tr>
+<tr><td><code>evidence_ids</code></td><td>array</td><td>روابط الأدلة</td></tr>
+<tr><td><code>admin_id</code></td><td>FK &rarr; admins</td><td>المدير المُنشئ</td></tr>
+<tr><td><code>admin_description</code></td><td>text</td><td>شرح داخلي</td></tr>
+<tr><td><code>user_visible_reason</code></td><td>text</td><td>ما يراه المستخدم</td></tr>
+<tr><td><code>created_at</code></td><td>timestamp</td><td>وقت الإنشاء</td></tr>
+<tr><td><code>suspension_action_taken</code></td><td>enum nullable</td><td>إجراء الإيقاف الناتج (A4.6)</td></tr>
+</table>
+
+<h3>جدول trust_current (الثقة الحالية)</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>ملاحظات</th></tr>
+<tr><td><code>user_id</code>, <code>user_type</code></td><td>PK, enum</td><td>المستخدم ونوعه</td></tr>
+<tr><td><code>overall_score</code></td><td>integer 0-100</td><td>النقاط الإجمالية</td></tr>
+<tr><td><code>reliability_score</code>, <code>responsiveness_score</code>, <code>honesty_score</code>, <code>quality_score</code></td><td>integer</td><td>فئات البائع</td></tr>
+<tr><td><code>payment_reliability_score</code>, <code>commitment_score</code>, <code>buyer_responsiveness_score</code></td><td>integer</td><td>فئات المشتري</td></tr>
+<tr><td><code>confidence_margin</code></td><td>float</td><td>هامش الثقة</td></tr>
+<tr><td><code>order_count</code></td><td>integer</td><td>عدد الطلبات المكتملة</td></tr>
+<tr><td><code>last_updated</code></td><td>timestamp</td><td>آخر تحديث</td></tr>
+</table>
+
+<h3>جدول trust_daily (اللقطة اليومية)</h3>
+<p>نفس حقول <code>trust_current</code> + <code>snapshot_date</code>. سطر واحد لكل مستخدم يومياً. يُستهلك من Search/Ranking (A4.1/B1.5).</p>
+
+<h3>جدول user_account_status (حالة الحساب)</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>ملاحظات</th></tr>
+<tr><td><code>user_id</code></td><td>PK</td><td>المستخدم</td></tr>
+<tr><td><code>current_level</code></td><td>enum</td><td>ACTIVE / WARNING / SOFT_BLOCK / TEMP_SUSPENDED / PERMANENTLY_SUSPENDED</td></tr>
+<tr><td><code>level_set_at</code></td><td>timestamp</td><td>متى تم التعيين</td></tr>
+<tr><td><code>level_expires_at</code></td><td>timestamp nullable</td><td>متى ينتهي (S49/S50/S51)</td></tr>
+<tr><td><code>set_by_admin_id</code></td><td>FK</td><td>المدير</td></tr>
+<tr><td><code>triggering_violation_id</code></td><td>FK</td><td>المخالفة المُفعِّلة</td></tr>
+</table>
+
+<h3>جدول suspension_history (تاريخ الإيقاف)</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>ملاحظات</th></tr>
+<tr><td><code>id</code></td><td>PK</td><td>معرف</td></tr>
+<tr><td><code>user_id</code></td><td>FK</td><td>المستخدم</td></tr>
+<tr><td><code>from_level</code>, <code>to_level</code></td><td>enum</td><td>من مستوى &rarr; إلى مستوى</td></tr>
+<tr><td><code>changed_at</code></td><td>timestamp</td><td>وقت التغيير</td></tr>
+<tr><td><code>reason</code></td><td>text</td><td>السبب</td></tr>
+<tr><td><code>admin_id</code>, <code>violation_id</code></td><td>FK</td><td>المدير والمخالفة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B2.4 ──────────────── -->
+<div class="decided" id="b24">
+<h2><span class="decided-tag">تم الاعتماد</span> B2.4 &mdash; سلامة المراجع (Referential Integrity)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>FK صحيح + سياسة ON DELETE واضحة</td></tr>
+<tr><td>&#x2713;</td><td>Unique constraints تمنع التكرار</td></tr>
+<tr><td>&#x2713;</td><td>أعمدة Tenant scoping موجودة في كل جدول</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── B2.5 ──────────────── -->
+<div class="decided" id="b25">
+<h2><span class="decided-tag">تم الاعتماد</span> B2.5 &mdash; اللقطات والإصدارات (Snapshot &amp; Versioning)</h2>
+<table>
+<tr><th style="width:5%"></th><th style="width:95%">البند</th></tr>
+<tr><td>&#x2713;</td><td>Pricing snapshot محفوظ على <code>order_line</code></td></tr>
+<tr><td>&#x2713;</td><td>Offer versions محفوظة</td></tr>
+<tr><td>&#x2713;</td><td><code>trust_current</code>: يُحدَّث بالزمن الحقيقي من أحداث الإشارات (عداد داخلي)</td></tr>
+<tr><td>&#x2713;</td><td><code>trust_daily</code>: نفس المخطط + <code>snapshot_date</code>، يُعاد حسابه ليلاً. المصدر الرسمي للبحث/الترتيب</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="b1-architecture.html">&rarr; B1 البنية</a>
+<a href="b3-audit.html">B3 التتبع &larr;</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

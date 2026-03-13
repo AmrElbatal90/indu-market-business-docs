@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0001 - نظرة عامة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+
+<h1>نظرة عامة على شجرة الاستلام</h1>
+
+<div class="card">
+<h2>ما هذه الملفات؟</h2>
+<p>
+هذه الملفات هي <span class="highlight">شجرة استلام واعتماد</span> شاملة للمنصة، مستوحاة من نموذج علي بابا (Alibaba).
+</p>
+<p>
+الهدف: قبل ما تطلق المنصة، لازم تمر على كل بند وتقيّمه:
+</p>
+<ul>
+<li>Pass &mdash; تم بنجاح</li>
+<li>Needs Work &mdash; يحتاج تعديل</li>
+<li>Fail &mdash; فاشل</li>
+</ul>
+<p>أي موضوع لا يقع تحت هذه الشجرة يُعتبر <strong>خارج نطاق الاستلام</strong>.</p>
+</div>
+
+<h2>الهيكل العام &mdash; 5 أقسام</h2>
+
+<table>
+<tr>
+  <th style="width:10%">الرمز</th>
+  <th style="width:25%">القسم</th>
+  <th style="width:45%">الوصف</th>
+  <th style="width:20%">الملف</th>
+</tr>
+<tr>
+  <td><span class="tag">A0</span></td>
+  <td>القرارات التأسيسية</td>
+  <td>الأدوار، اتجاهات التجارة، نموذج إعادة البيع، إعدادات Super Admin</td>
+  <td>a0-foundations.html</td>
+</tr>
+<tr>
+  <td><span class="tag">A</span></td>
+  <td>صحة منطق الأعمال</td>
+  <td>الطلبات، الدفع، التسعير، الثقة، الحالات الحافة</td>
+  <td>a-index.html</td>
+</tr>
+<tr>
+  <td><span class="tag">B</span></td>
+  <td>المتانة التقنية</td>
+  <td>البنية، نموذج البيانات، التتبع، جودة الكود، الأمان</td>
+  <td>b-index.html</td>
+</tr>
+<tr>
+  <td><span class="tag">C</span></td>
+  <td>الواجهة وتجربة المستخدم</td>
+  <td>واجهة الطلبات، شفافية التسعير، واجهة الثقة، الأخطاء</td>
+  <td>c-index.html</td>
+</tr>
+<tr>
+  <td><span class="tag">D</span></td>
+  <td>الجاهزية التشغيلية</td>
+  <td>المراقبة، أدوات الإدارة، Feature Flags، الطوارئ</td>
+  <td>d-index.html</td>
+</tr>
+</table>
+
+<div class="card">
+<h3>القاعدة الذهبية</h3>
+<p>لو القسم <span class="highlight">A (منطق الأعمال)</span> فشل، لا معنى لفحص الكود أو الواجهة &mdash; لأن الأساس التجاري نفسه غلط.</p>
+</div>
+
+<div class="page-nav">
+  <a href="a0-foundations.html">&rarr; السابق: القرارات التأسيسية</a>
+  <a href="a-index.html">التالي: صحة منطق الأعمال (A) &larr;</a>
+</div>
+
+</div>
+</div>
+<script src="sidebar.js"></script>
+</body>
+</html>

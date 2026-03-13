@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0002-A4 — محرك الثقة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="a-index.html">A) صحة منطق الأعمال</a> / A4 — محرك الثقة
+</div>
+
+<h1>A4) محرك الثقة &mdash; Trust Engine</h1>
+
+<!-- ──────────────── A4.0 ──────────────── -->
+<div class="card" id="a40">
+<h2>A4.0 &mdash; النطاق وخريطة الوثيقة (Scope &amp; Document Map)</h2>
+
+<h3>ماذا يغطي A4</h3>
+<ul>
+<li>نقاط الثقة العلنية (Trust Score) &mdash; مقياس 0&ndash;100 مع تفصيل الفئات</li>
+<li>التقييمات متعددة الأبعاد (Ratings) &mdash; RD-1 إلى RD-6، مقياس 1&ndash;5 نجوم</li>
+<li>الشكاوى مقابل الدعم &mdash; مرتبطة بالطلب مقابل عامة</li>
+<li>الشكاوى المحققة فقط تؤثر على نقاط الثقة</li>
+<li>المخالفات والإيقاف التدريجي &mdash; سلم من 4 مستويات</li>
+<li>عدالة البائع الجديد &mdash; حماية البداية الباردة</li>
+</ul>
+
+<h3>القاعدة المعمارية الأساسية (من B1)</h3>
+<blockquote>
+محرك الثقة <strong>يقرأ</strong> الأحداث من المحركات الأخرى. <strong>لا يغيّر</strong> حالة الطلب مباشرة أبداً.
+يُنفّذ العواقب عبر <strong>طبقة السياسات</strong> (Policy Layer) &mdash; تقليل صلاحيات، شارات، توصيات إيقاف.
+هذا يضمن أن آلة حالات الطلب (A1) تبقى حتمية وقابلة للتدقيق.
+</blockquote>
+
+<h3>فهرس المحتويات</h3>
+<table>
+<tr><th style="width:10%">#</th><th style="width:30%">القسم</th><th style="width:60%">الموضوع</th></tr>
+<tr><td><a href="#a40">A4.0</a></td><td>النطاق</td><td>هذه الخريطة</td></tr>
+<tr><td><a href="#a41">A4.1</a></td><td>تعريف إشارات الثقة</td><td>إشارات البائع (ST-1&ndash;ST-15)، إشارات المشتري (BT-1&ndash;BT-8)، الإيجابية (SP/BP)، الشدة، الاضمحلال، مكافحة التلاعب، التشديد، الإعدادات S27&ndash;S35</td></tr>
+<tr><td><a href="#a42">A4.2</a></td><td>نموذج التقييمات</td><td>من يُقيّم (مشتري&rarr;بائع فقط)، متى (COMPLETED + نافذة)، 6 أبعاد، المراجعة النصية، رد البائع، كشف الاحتيال، الإعدادات S36&ndash;S38</td></tr>
+<tr><td><a href="#a43">A4.3</a></td><td>الشكاوى مقابل الدعم</td><td>قناتان (دعم/شكوى)، الأهلية (CE-1&ndash;CE-4)، دورة الحياة، التوجيه التلقائي، الإشعارات، الإعدادات S39&ndash;S44</td></tr>
+<tr><td><a href="#a44">A4.4</a></td><td>التحقق من الشكاوى</td><td>تحقيق بشري، معايير الأدلة، الشدة (MINOR/STANDARD/SEVERE)، كشف الأنماط، الاستئناف، الإعدادات S45&ndash;S47</td></tr>
+<tr><td><a href="#a45">A4.5</a></td><td>نموذج المخالفات</td><td>مخالفات البائع (V-S1&ndash;V-S9)، مخالفات المشتري (V-B1&ndash;V-B5)، مستويات الشدة، عملية الإنشاء، الإعدادات S48</td></tr>
+<tr><td><a href="#a46">A4.6</a></td><td>الإيقاف التدريجي</td><td>سياسة عدم الغرامات، سلم 4 مستويات (WARNING&rarr;SOFT_BLOCK&rarr;TEMP_SUSPENDED&rarr;PERMANENT)، المسار السريع، التأثير على الطلبات، الإعدادات S49&ndash;S52</td></tr>
+<tr><td><a href="#a47">A4.7</a></td><td>عدالة البائع الجديد</td><td>مشكلة البداية الباردة، فترة التقييم (S33)، حماية الترتيب (S53/S54)، المشتري الجديد (S55/S56)</td></tr>
+<tr><td><a href="#a4g">A4.G</a></td><td>الفجوات المعروفة</td><td>20 HIGH + 87 MEDIUM + ~55 LOW محلولة</td></tr>
+</table>
+
+<h3>الوثائق المرتبطة</h3>
+<table>
+<tr><th style="width:20%">الوثيقة</th><th style="width:35%">ماذا تغطي</th><th style="width:45%">المراجع التقاطعية</th></tr>
+<tr><td><strong>A1 &mdash; دورة حياة الطلب</strong></td><td>حالات الطلب، البنود، الإلغاء، SLA، سياسة عدم الدفع</td><td>إشارات A4.1 (ST-1&ndash;ST-7, ST-13, ST-14, BT-1&ndash;BT-5)، التشديد</td></tr>
+<tr><td><strong>A2 &mdash; نموذج الدفع</strong></td><td>إثبات الدفع، الرفض، التصعيد، قرار الإداري</td><td>إشارات A4.1 (ST-8, ST-9, BT-6, BT-7, BP-1)، مخالفات (V-S3, V-B3)</td></tr>
+<tr><td><strong>A3 &mdash; محرك التسعير</strong></td><td>أولوية التسعير، خصم الكمية، PRICING_ERROR</td><td>إشارة أمانة ST-15</td></tr>
+<tr><td><strong>A0 &mdash; الأساسيات</strong></td><td>تعريف دور إداري الثقة/الإشراف</td><td>A4.4, A4.5, A4.6 إجراءات الإداري</td></tr>
+<tr><td><strong>A5 &mdash; الحالات الحافة</strong></td><td>سيناريوهات الإساءة، نزاعات الأسعار</td><td>قواعد AG، إشارات ST-12/SP-4 (نزاعات مستقبلية)</td></tr>
+<tr><td><strong>B1 &mdash; العمارة</strong></td><td>اتجاه التبعيات، حدود الأحداث</td><td>قاعدة B1.2، استهلاك trust_daily في B1.5</td></tr>
+<tr><td><strong>B2 &mdash; نموذج البيانات</strong></td><td>مخططات قواعد البيانات</td><td>B2.3 جداول الثقة (التقييمات، الشكاوى، المخالفات، trust_current، trust_daily)</td></tr>
+<tr><td><strong>B3 &mdash; التدقيق</strong></td><td>قابلية التفسير، تتبع القرارات</td><td>B3.3 تتبع حساب نقاط الثقة</td></tr>
+<tr><td><strong>C3 &mdash; واجهة الثقة</strong></td><td>عرض بيانات الثقة في الواجهة</td><td>C3.1&ndash;C3.5 ملف البائع، التقييمات، الشكاوى</td></tr>
+<tr><td><strong>D &mdash; العمليات</strong></td><td>المراقبة، أدوات الإدارة</td><td>D1 مراقبة الثقة، D2 أدوات الإشراف</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A4.1 ──────────────── -->
+<div class="decided" id="a41">
+<h2><span class="decided-tag">تم الاعتماد</span> A4.1 &mdash; تعريف إشارات الثقة (Trust Signals Definition)</h2>
+
+<h3>المبدأ الأساسي</h3>
+<p>كلا الطرفين &mdash; <strong>المشتري والبائع</strong> &mdash; لديهما نقاط ثقة. الثقة <strong>ثنائية الاتجاه</strong>. كل إشارة تعتمد على <strong>الأحداث</strong>: محرك الثقة يقرأ الأحداث من آلة حالات الطلب (A1)، نموذج الدفع (A2)، ومحرك التسعير (A3) &mdash; <strong>ولا يغيّر حالة الطلب مباشرة أبداً</strong>.</p>
+
+<h3>من لديه نقاط ثقة</h3>
+<table>
+<tr><th style="width:25%">الطرف</th><th style="width:30%">مرئي لمن</th><th style="width:45%">الغرض</th></tr>
+<tr><td>البائع (مصنع/تاجر)</td><td><strong>عام</strong> &mdash; أي مشتري يراه</td><td>يساعد المشترين في اختيار بائعين موثوقين. يؤثر على ترتيب البحث</td></tr>
+<tr><td>المشتري</td><td><strong>مرئي للبائع فقط</strong></td><td>يساعد البائعين في تقييم موثوقية الدفع. ليس عاماً</td></tr>
+</table>
+
+<h3>فئات نقاط ثقة البائع</h3>
+<table>
+<tr><th>الفئة</th><th>ماذا تقيس</th><th>الوزن</th></tr>
+<tr><td><strong>الموثوقية</strong> (Reliability)</td><td>معدل إكمال الطلبات، معدل الإلغاء بعد الاعتماد (<code>APPROVED</code>)، دقة المخزون</td><td>أساسي</td></tr>
+<tr><td><strong>سرعة الاستجابة</strong> (Responsiveness)</td><td>التزام SLA لكل خطوة (A1.11)</td><td>أساسي</td></tr>
+<tr><td><strong>الأمانة</strong> (Honesty)</td><td>معدل احترام الموافقة التلقائية، دقة التسعير</td><td>ثانوي</td></tr>
+<tr><td><strong>الجودة</strong> (Quality)</td><td>معدل الشكاوى المحققة، نتائج النزاعات</td><td>ثانوي</td></tr>
+</table>
+
+<h3>فئات نقاط ثقة المشتري</h3>
+<table>
+<tr><th>الفئة</th><th>ماذا تقيس</th><th>الوزن</th></tr>
+<tr><td><strong>موثوقية الدفع</strong></td><td>معدل إتمام الدفع، حوادث عدم الدفع (S15&ndash;S17)</td><td>أساسي</td></tr>
+<tr><td><strong>الالتزام</strong> (Commitment)</td><td>معدل الإلغاء بعد الاعتماد (<code>APPROVED</code>)، هجر التفاوض</td><td>ثانوي</td></tr>
+<tr><td><strong>سرعة الاستجابة</strong></td><td>وقت الرد على الموافقة الجزئية</td><td>ثالثي</td></tr>
+</table>
+
+<h3>إشارات ثقة البائع (ST-1 إلى ST-15)</h3>
+<table>
+<tr><th>#</th><th>الإشارة</th><th>المصدر</th><th>الشدة</th><th>المبرر</th></tr>
+<tr><td>ST-1</td><td>رفض بند مُوافَق تلقائياً</td><td>A1.5/A1.4</td><td><strong>SEVERE</strong></td><td>أسوأ إشارة أمانة</td></tr>
+<tr><td>ST-2</td><td>سحب بند مُوافَق عليه</td><td>A1.7/A1.6</td><td><strong>HIGH</strong></td><td>يضيع وقت المشتري</td></tr>
+<tr><td>ST-3</td><td>إلغاء الطلب بعد الاعتماد (<code>APPROVED</code>)</td><td>A1.7</td><td><strong>HIGH</strong></td><td>نقض الاتفاق</td></tr>
+<tr><td>ST-4</td><td>رفض جميع البنود</td><td>A1.7</td><td><strong>LOW</strong></td><td>قرار مشروع، إشارة عند التكرار</td></tr>
+<tr><td>ST-5</td><td>خرق SLA لكل خطوة</td><td>A1.11</td><td><strong>MEDIUM</strong></td><td>بائع بطيء</td></tr>
+<tr><td>ST-6</td><td>مهلة التنفيذ</td><td>A1.10</td><td><strong>CONTEXT</strong></td><td>الإداري يحدد الخطأ</td></tr>
+<tr><td>ST-7</td><td>معدل رفض البنود</td><td>A1.4</td><td><strong>MEDIUM</strong></td><td>عدم دقة مخزون</td></tr>
+<tr><td>ST-8</td><td>رفض إثبات دفع صحيح</td><td>A2.5 (T-30a)</td><td><strong>SEVERE</strong></td><td>خداع مؤكد من الإداري</td></tr>
+<tr><td>ST-9</td><td>تأخر التحقق من الدفع</td><td>A2.3/A1.11</td><td><strong>MEDIUM</strong></td><td>يؤخر طلب المشتري</td></tr>
+<tr><td>ST-10</td><td>تقييم مُستلَم</td><td>A4.2</td><td><strong>PROPORTIONAL</strong></td><td>يُحدّث المتوسط</td></tr>
+<tr><td>ST-11</td><td>شكوى محققة</td><td>A4.4</td><td><strong>HIGH</strong></td><td>مشكلة مؤكدة من الإداري</td></tr>
+<tr><td>ST-12</td><td>خسارة نزاع (مستقبلي)</td><td>A5</td><td><strong>HIGH</strong></td><td>دليل على خطأ البائع</td></tr>
+<tr><td>ST-13</td><td>عدم الرد في التفاوض</td><td>A1.1</td><td><strong>LOW</strong></td><td>نمط تجاهل</td></tr>
+<tr><td>ST-14</td><td>إلغاء بأمر الإداري (خطأ البائع)</td><td>A1.7/A2.5</td><td><strong>HIGH</strong></td><td>خطأ البائع المؤكد</td></tr>
+<tr><td>ST-15</td><td>خطأ تسعير عند الدفع (<code>Checkout</code>)</td><td>A3.5/A1.7</td><td><strong>MEDIUM</strong></td><td>خطأ تكوين الأسعار</td></tr>
+</table>
+
+<h3>إشارات ثقة المشتري (BT-1 إلى BT-8)</h3>
+<table>
+<tr><th>#</th><th>الإشارة</th><th>المصدر</th><th>الشدة</th><th>المبرر</th></tr>
+<tr><td>BT-1</td><td>عدم الدفع عند انتهاء مهلة انتظار الدفع (<code>AWAITING_PAYMENT</code>)</td><td>A1.9</td><td><strong>HIGH</strong></td><td>المخزون كان محجوزاً</td></tr>
+<tr><td>BT-2</td><td>إلغاء بعد الاعتماد (<code>APPROVED</code>)</td><td>A1.7</td><td><strong>MEDIUM</strong></td><td>مكلف للبائع</td></tr>
+<tr><td>BT-3</td><td>هجر التفاوض</td><td>A1.2</td><td><strong>LOW</strong></td><td>وافق ثم انسحب</td></tr>
+<tr><td>BT-4</td><td>بطء الرد على الموافقة الجزئية</td><td>A1.6</td><td><strong>LOW</strong></td><td>يحتجز المخزون</td></tr>
+<tr><td>BT-5</td><td>انتهاء مهلة قرار المشتري</td><td>A1.6</td><td><strong>MEDIUM</strong></td><td>تجاهل تام</td></tr>
+<tr><td>BT-6</td><td>معدل رفض إثبات الدفع</td><td>A2.2</td><td><strong>MEDIUM</strong></td><td>النمط أهم</td></tr>
+<tr><td>BT-7</td><td>تجاوز الحد الأقصى لمحاولات الدفع</td><td>A2.5</td><td><strong>CONTEXT</strong></td><td>الإداري يحدد</td></tr>
+<tr><td>BT-8</td><td>إساءة استخدام الشكاوى (AG-4)</td><td>A4.3/A4.4</td><td><strong>HIGH</strong></td><td>سلاح الشكاوى</td></tr>
+</table>
+
+<h3>الإشارات الإيجابية</h3>
+<table>
+<tr><th>#</th><th>الإشارة</th><th>الشرط</th><th>التأثير</th></tr>
+<tr><td>SP-1</td><td>طلب مثالي</td><td>مكتمل بدون مشاكل</td><td>تعزيز النقاط</td></tr>
+<tr><td>SP-2</td><td>استجابة سريعة</td><td>ضمن SLA</td><td>تعزيز الموثوقية</td></tr>
+<tr><td>SP-3</td><td>تقييم عالٍ (RD-5 &ge; 4)</td><td>تقييم 4+ نجوم</td><td>تحسين الجودة</td></tr>
+<tr><td>SP-4</td><td>كسب نزاع</td><td>حُلّ لصالح البائع</td><td>ثقة في الجودة</td></tr>
+<tr><td>BP-1</td><td>دفع منتظم</td><td>من المحاولة الأولى</td><td>تعزيز الدفع</td></tr>
+<tr><td>BP-2</td><td>قرار سريع</td><td>خلال 25% من المهلة</td><td>تعزيز الاستجابة</td></tr>
+<tr><td>BP-3</td><td>حجم طلبات عالٍ</td><td>طلبات ناجحة كثيرة</td><td>ثقة بالحجم</td></tr>
+</table>
+
+<h3>تسلسل الشدة</h3>
+<table>
+<tr><th>المستوى</th><th>المعنى</th><th>مثال</th></tr>
+<tr><td><strong>SEVERE</strong></td><td>خرق متعمد أو إهمال جسيم</td><td>ST-1, ST-8</td></tr>
+<tr><td><strong>HIGH</strong></td><td>فشل موثوقية كبير</td><td>ST-3, BT-1</td></tr>
+<tr><td><strong>MEDIUM</strong></td><td>يعتمد على النمط</td><td>ST-5, BT-2</td></tr>
+<tr><td><strong>LOW</strong></td><td>إشارة طفيفة</td><td>BT-3, ST-4</td></tr>
+<tr><td><strong>PROPORTIONAL</strong></td><td>يتناسب مع الحجم</td><td>ST-10</td></tr>
+<tr><td><strong>CONTEXT</strong></td><td>يعتمد على قرار إداري</td><td>BT-7</td></tr>
+</table>
+
+<h3>النوافذ الزمنية والاضمحلال</h3>
+<table>
+<tr><th>النافذة</th><th>الاستخدام</th></tr>
+<tr><td>30 يوم</td><td>عداد عدم الدفع (S15&ndash;S17)</td></tr>
+<tr><td>90 يوم</td><td>مقاييس تشغيلية (SLA، إكمال)</td></tr>
+<tr><td>180 يوم</td><td>سجل المخالفات (A4.5)</td></tr>
+<tr><td>365 يوم</td><td>مساهمات التقييم الفردية</td></tr>
+<tr><td>مدى الحياة</td><td>إجمالي الطلبات والتقييمات</td></tr>
+</table>
+<p><strong>ربط الشدة بالنافذة:</strong> SEVERE/HIGH &rarr; 180 يوم. MEDIUM/LOW &rarr; 90 يوم. PROPORTIONAL &rarr; 365 يوم.</p>
+<p><strong>قاعدة الاضمحلال:</strong> الإشارات الأقدم من نافذتها تُساهم بوزن 25% (S34) لفترة إضافية تساوي النافذة الأصلية. هذا يمنع القفزات المفاجئة.</p>
+
+<h3>مكافحة التلاعب (AG-1 إلى AG-6)</h3>
+<table>
+<tr><th>القاعدة</th><th>تمنع</th><th>الآلية</th></tr>
+<tr><td>AG-1</td><td>التقييم الذاتي</td><td>نفس المنظمة لا تُقيّم + مراقبة IP</td></tr>
+<tr><td>AG-2</td><td>قصف التقييمات</td><td>فقط الطلبات المكتملة (<code>COMPLETED</code>) + حد أدنى (<code>S35</code>)</td></tr>
+<tr><td>AG-3</td><td>التداول الوهمي</td><td>أنماط مُعلَّمة للمراجعة</td></tr>
+<tr><td>AG-4</td><td>إساءة الشكاوى</td><td>فقط المحققة تؤثر</td></tr>
+<tr><td>AG-5</td><td>التلاعب عبر الإلغاء</td><td>الإلغاءات تُولّد إشارات</td></tr>
+<tr><td>AG-6</td><td>التلاعب بتوقيت التقييم</td><td>مقفلة بعد الإرسال</td></tr>
+</table>
+
+<h3>التشديد التلقائي</h3>
+<h4>تشديد المشتري</h4>
+<table>
+<tr><th>المحفز</th><th>الإجراء</th><th>قابل للعكس؟</th></tr>
+<tr><td>عداد عدم الدفع &ge; الحد (<code>S15</code>)</td><td>تقليص نافذة الدفع بالنصف</td><td>نعم</td></tr>
+<tr><td>عداد عدم الدفع &ge; الحد (<code>S16</code>)</td><td>تقييد الحساب (<code>RESTRICTED</code>) &mdash; حظر شراء</td><td>نعم &mdash; مراجعة إدارية</td></tr>
+<tr><td>نقاط الثقة &lt; حد الثقة المنخفض (<code>S27</code> = 40)</td><td>تقليص الحد الأقصى للطلبات المفتوحة (<code>max_open_orders</code>) إلى 2</td><td>نعم</td></tr>
+<tr><td>نقاط الثقة &lt; حد الثقة الحرج (<code>S28</code> = 20)</td><td>موافقة إدارية مسبقة</td><td>نعم</td></tr>
+</table>
+<h4>تشديد البائع</h4>
+<table>
+<tr><th>المحفز</th><th>الإجراء</th><th>قابل للعكس؟</th></tr>
+<tr><td>نقاط الثقة &lt; حد الثقة المنخفض (<code>S29</code> = 50)</td><td>عقوبة ترتيب بحث</td><td>نعم</td></tr>
+<tr><td>نقاط الثقة &lt; حد التحذير (<code>S30</code> = 35)</td><td>شارة "ثقة منخفضة" على الملف</td><td>نعم</td></tr>
+<tr><td>خرق قاعدة الأمانة (<code>S6</code>)</td><td>تحقيق إداري &rarr; قد يؤدي لإيقاف (A4.6)</td><td>حسب القرار</td></tr>
+<tr><td>نقاط الثقة &lt; حد الثقة الحرج (<code>S31</code> = 20)</td><td>موافقة إدارية على المنتجات الجديدة</td><td>نعم</td></tr>
+</table>
+<p><em>التشديد &#8800; الإيقاف. التشديد يعكس تلقائياً عند تعافي النقاط. الإيقاف (A4.6) عملية إدارية بمُدد دنيا.</em></p>
+
+<h3>إعدادات A4.1 (Super Admin)</h3>
+<table>
+<tr><th>#</th><th>الإعداد</th><th>الافتراضي</th><th>الوصف</th></tr>
+<tr><td>S27</td><td>buyer_low_trust_threshold</td><td>40</td><td>حد تقليص طلبات المشتري</td></tr>
+<tr><td>S28</td><td>buyer_critical_trust_threshold</td><td>20</td><td>حد موافقة إدارية مسبقة</td></tr>
+<tr><td>S29</td><td>seller_low_trust_threshold</td><td>50</td><td>حد عقوبة ترتيب البحث</td></tr>
+<tr><td>S30</td><td>seller_warning_trust_threshold</td><td>35</td><td>حد شارة "ثقة منخفضة"</td></tr>
+<tr><td>S31</td><td>seller_critical_trust_threshold</td><td>20</td><td>حد موافقة على المنتجات</td></tr>
+<tr><td>S32</td><td>trust_score_category_weights</td><td>JSON</td><td>أوزان الفئات</td></tr>
+<tr><td>S33</td><td>min_orders_for_stable_score</td><td>5</td><td>حد استقرار النقاط (A4.7)</td></tr>
+<tr><td>S34</td><td>signal_decay_grace_percent</td><td>25</td><td>وزن الاضمحلال</td></tr>
+<tr><td>S35</td><td>min_order_value_for_rating</td><td>100</td><td>حد أدنى لقيمة الطلب للتقييم</td></tr>
+</table>
+<p><em>S27&ndash;S35 تستمر من S1&ndash;S26 (A0, A1, A2, A3). الكل Super Admin.</em></p>
+</div>
+<!-- ──────────────── A4.2 ──────────────── -->
+<div class="decided" id="a42">
+<h2><span class="decided-tag">تم الاعتماد</span> A4.2 &mdash; نموذج التقييمات (Ratings Model)</h2>
+
+<h3>المبدأ الأساسي</h3>
+<p>التقييمات هي <strong>آلية التغذية الراجعة الأساسية</strong> من المشتري. تغذي مباشرة نقاط ثقة البائع (ST-10, SP-3) وتظهر على ملفه الشخصي.</p>
+
+<h3>من يُقيّم من</h3>
+<table>
+<tr><th>الاتجاه</th><th>مسموح؟</th><th>المبرر</th></tr>
+<tr><td><strong>مشتري &rarr; بائع</strong></td><td>&#x2713; نعم</td><td>قناة التغذية الراجعة الأساسية</td></tr>
+<tr><td><strong>بائع &rarr; مشتري</strong></td><td>&#x2717; لا</td><td>ثقة المشتري مُشتقة من إشارات تلقائية (BT-1&ndash;BT-8). التقييم المتبادل يخلق انتقاماً</td></tr>
+</table>
+
+<h3>متى يستطيع المشتري التقييم</h3>
+<table>
+<tr><th>الشرط</th><th>القاعدة</th></tr>
+<tr><td>المحفز</td><td>الطلب يصل لحالة <strong>COMPLETED</strong></td></tr>
+<tr><td>تفتح النافذة</td><td>فوراً عند COMPLETED</td></tr>
+<tr><td>تغلق النافذة</td><td>بعد rating_window_days (S36، افتراضي: 30 يوم)</td></tr>
+<tr><td>قبل COMPLETED</td><td>&#x2717; لا تقييم. DELIVERED, CANCELLED, REJECTED, EXPIRED ليست قابلة للتقييم</td></tr>
+<tr><td>AUTO_COMPLETED</td><td>&#x2713; قابل للتقييم</td></tr>
+<tr><td>التذكيرات</td><td>عند 50% و80% من نافذة التقييم</td></tr>
+<tr><td>بعد انتهاء النافذة</td><td>&#x2717; لا تقييمات متأخرة</td></tr>
+</table>
+
+<h3>دقة التقييم: لكل طلب (وليس لكل بند)</h3>
+<p>التقييم <strong>لكل طلب</strong> وليس لكل بند &mdash; واجهة بسيطة، معدل إكمال أعلى.</p>
+
+<h3>أبعاد التقييم</h3>
+<h4>دائماً تظهر (مطلوبة)</h4>
+<table>
+<tr><th>#</th><th>البُعد</th><th>ماذا يقيس</th><th>يُغذي فئة</th></tr>
+<tr><td>RD-1</td><td><strong>جودة المنتج</strong></td><td>هل المنتجات مطابقة للمواصفات؟</td><td>الجودة</td></tr>
+<tr><td>RD-2</td><td><strong>دقة الطلب</strong></td><td>هل الكميات والأصناف صحيحة؟</td><td>الأمانة</td></tr>
+<tr><td>RD-3</td><td><strong>التسليم والتوقيت</strong></td><td>هل التسليم في الوقت المحدد؟</td><td>الموثوقية</td></tr>
+<tr><td>RD-4</td><td><strong>التواصل</strong></td><td>هل البائع متجاوب ومحترف؟</td><td>سرعة الاستجابة</td></tr>
+<tr><td>RD-5</td><td><strong>الرضا العام</strong></td><td>التجربة الإجمالية &mdash; هل ستطلب مرة أخرى؟</td><td>الكل (مركب)</td></tr>
+</table>
+<h4>تظهر عند الحاجة</h4>
+<table>
+<tr><th>#</th><th>البُعد</th><th>الشرط</th><th>يُغذي فئة</th></tr>
+<tr><td>RD-6</td><td><strong>حل النزاع</strong></td><td>يظهر فقط إذا كان للطلب نزاع (A5) وصل للحل</td><td>الجودة</td></tr>
+</table>
+
+<h3>مقياس التقييم</h3>
+<table>
+<tr><th>الخاصية</th><th>القيمة</th></tr>
+<tr><td>المقياس</td><td>1&ndash;5 نجوم (أعداد صحيحة)</td></tr>
+<tr><td>نصف نجمة</td><td>&#x2717; لا</td></tr>
+<tr><td>الأبعاد المطلوبة</td><td>RD-1 إلى RD-5 (كلها). لا تقييم جزئي &mdash; الكل أو لا شيء</td></tr>
+<tr><td>خيار محايد</td><td>لا "غير متاح". إذا لم يستطع المشتري تقييم كل الأبعاد، يتخطى التقييم بالكامل</td></tr>
+</table>
+
+<h3>المراجعة النصية</h3>
+<table>
+<tr><th>الخاصية</th><th>القاعدة</th></tr>
+<tr><td>مطلوبة؟</td><td>اختيارية &mdash; يمكن إرسال نجوم فقط</td></tr>
+<tr><td>حد الأحرف</td><td>0&ndash;rating_text_max_chars (S37، افتراضي: 500)</td></tr>
+<tr><td>الظهور</td><td>عام &mdash; على ملف البائع</td></tr>
+<tr><td>الإشراف</td><td>مُعلَّمة تلقائياً لـ: ألفاظ، معلومات شخصية، روابط ترويجية. المُعلَّمة تدخل طابور مراجعة الإداري</td></tr>
+</table>
+
+<h3>رد البائع على التقييمات</h3>
+<table>
+<tr><th>الخاصية</th><th>القاعدة</th></tr>
+<tr><td>هل يستطيع الرد؟</td><td>&#x2713; نعم &mdash; رد <strong>واحد</strong> عام لكل تقييم</td></tr>
+<tr><td>نافذة الرد</td><td>seller_reply_window_days (S38، افتراضي: 30 يوم)</td></tr>
+<tr><td>التعديل</td><td>&#x2717; لا تعديل بعد الإرسال</td></tr>
+</table>
+
+<h3>سياسة التعديل والحذف</h3>
+<table>
+<tr><th>الإجراء</th><th>من</th><th>مسموح؟</th><th>التفاصيل</th></tr>
+<tr><td>تعديل التقييم</td><td>المشتري</td><td>&#x2717;</td><td>AG-6: مقفل بعد الإرسال</td></tr>
+<tr><td>حذف التقييم</td><td>المشتري</td><td>&#x2717;</td><td>يمنع الحذف الانتقائي</td></tr>
+<tr><td>إخفاء النص</td><td>الإداري</td><td>&#x2713; HIDE_TEXT</td><td>يخفي النص فقط. <strong>النجوم تبقى</strong> في التجميع</td></tr>
+<tr><td>إبطال التقييم</td><td>الإداري</td><td>&#x2713; INVALIDATE</td><td><strong>التقييم بالكامل</strong> يُستبعد من الحساب</td></tr>
+<tr><td>إعادة</td><td>الإداري</td><td>&#x2713; REINSTATE</td><td>يعكس HIDE_TEXT أو INVALIDATE</td></tr>
+</table>
+
+<h3>شروط أهلية التقييم</h3>
+<table>
+<tr><th>#</th><th>الشرط</th><th>المصدر</th></tr>
+<tr><td>RE-1</td><td>حالة الطلب = COMPLETED</td><td>A1.3/A1.12</td></tr>
+<tr><td>RE-2</td><td>ضمن نافذة rating_window_days (S36)</td><td>هذا القسم</td></tr>
+<tr><td>RE-3</td><td>قيمة الطلب &ge; min_order_value_for_rating (S35)</td><td>AG-2 مكافحة التقييمات الوهمية</td></tr>
+<tr><td>RE-4</td><td>المشتري هو buyer_id الفعلي على الطلب</td><td>تحقق الهوية</td></tr>
+<tr><td>RE-5</td><td>لا تقييم سابق لهذا الطلب من هذا المشتري</td><td>تقييم واحد لكل طلب</td></tr>
+<tr><td>RE-6</td><td>المشتري والبائع ليسا نفس المنظمة</td><td>AG-1 منع التقييم الذاتي</td></tr>
+</table>
+
+<h3>كشف احتيال التقييمات</h3>
+<table>
+<tr><th>الفحص</th><th>متى</th><th>الإجراء</th></tr>
+<tr><td>كشف نفس المنظمة (AG-1)</td><td>عند إرسال التقييم (RE-6)</td><td><strong>محظور</strong></td></tr>
+<tr><td>كشف أنماط غير عادية (AG-3)</td><td>تحليل خلفي</td><td>نفس الزوج > 3 طلبات في 30 يوم + كلها 5 نجوم &rarr; مُعلَّمة</td></tr>
+<tr><td>كشف الإرسال السريع</td><td>عند الإرسال</td><td>أكثر من 5 تقييمات في ساعة &rarr; تحديد معدل</td></tr>
+<tr><td>تشابه النص</td><td>تحليل خلفي</td><td>تقييمات من مشترين مختلفين بتشابه > 80% &rarr; مُعلَّمة (كشف بوت)</td></tr>
+</table>
+
+<h3>إعدادات A4.2</h3>
+<table>
+<tr><th>#</th><th>الإعداد</th><th>الافتراضي</th><th>الوصف</th></tr>
+<tr><td>S36</td><td>rating_window_days</td><td>30</td><td>أيام بعد COMPLETED للتقييم</td></tr>
+<tr><td>S37</td><td>rating_text_max_chars</td><td>500</td><td>حد أحرف المراجعة النصية</td></tr>
+<tr><td>S38</td><td>seller_reply_window_days</td><td>30</td><td>أيام لرد البائع بعد التقييم</td></tr>
+</table>
+</div>
+<!-- ──────────────── A4.3 ──────────────── -->
+<div class="decided" id="a43">
+<h2><span class="decided-tag">تم الاعتماد</span> A4.3 &mdash; الشكاوى مقابل الدعم (Complaints vs Support)</h2>
+
+<h3>المبدأ الأساسي</h3>
+<p>InduMarket يفصل <strong>مشكلات الدعم</strong> (مساعدة عامة) عن <strong>الشكاوى</strong> (مشاكل مرتبطة بطلب). فقط الشكاوى يمكن أن تؤثر على نقاط الثقة &mdash; وفقط بعد التحقق (A4.4).</p>
+
+<h3>القناتان</h3>
+<table>
+<tr><th>القناة</th><th>ماذا</th><th>مرتبطة بطلب؟</th><th>تأثير على الثقة؟</th><th>يتعامل معها</th></tr>
+<tr><td><strong>مشكلة دعم</strong></td><td>مساعدة عامة &mdash; حساب، تقنية، استفسارات</td><td>&#x2717; لا order_id</td><td><strong>لا شيء</strong></td><td>إداري الدعم (A0)</td></tr>
+<tr><td><strong>شكوى</strong></td><td>بلاغ رسمي عن مشكلة في طلب مُستلَم</td><td>&#x2713; مطلوب order_id</td><td><strong>نعم</strong> &mdash; فقط إذا VERIFIED</td><td>إداري الثقة/الإشراف (A0)</td></tr>
+</table>
+
+<h3>فئات الشكاوى</h3>
+<table>
+<tr><th>الفئة</th><th>ماذا تغطي</th><th>مثال</th></tr>
+<tr><td>QUALITY</td><td>منتجات لا تطابق المواصفات</td><td>"صفائح الفولاذ درجة B بدل A"</td></tr>
+<tr><td>ACCURACY</td><td>كميات خاطئة، أصناف ناقصة</td><td>"طلبت 500 وحدة، وصلني 420"</td></tr>
+<tr><td>DELIVERY</td><td>تأخر، تلف أثناء النقل</td><td>"الشحنة وصلت تالفة"</td></tr>
+<tr><td>COMMUNICATION</td><td>بائع لا يستجيب</td><td>"البائع وعد بالاستبدال منذ 10 أيام"</td></tr>
+<tr><td>PAYMENT</td><td>بائع يدّعي عدم استلام الدفع</td><td>"أرسلت المال، البائع رفض الإثبات"</td></tr>
+</table>
+
+<h3>من يستطيع تقديم شكوى</h3>
+<table>
+<tr><th>الطرف</th><th>يستطيع؟</th><th>الشروط</th></tr>
+<tr><td><strong>المشتري</strong></td><td>&#x2713; نعم</td><td>يجب أن يكون buyer_id على الطلب</td></tr>
+<tr><td><strong>البائع</strong></td><td>&#x2717; لا شكوى رسمية</td><td>يبلّغ عبر مشكلة دعم. الإشارات التلقائية (BT-1&ndash;BT-8) تلتقط مشاكل المشتري</td></tr>
+<tr><td><strong>الإداري</strong></td><td>&#x2713; نيابةً عن المشتري</td><td>عندما الشكوى تأتي عبر هاتف/بريد</td></tr>
+</table>
+
+<h3>أهلية الشكوى</h3>
+<table>
+<tr><th>#</th><th>الشرط</th><th>المبرر</th></tr>
+<tr><td>CE-1</td><td>حالة الطلب: SHIPPED أو DELIVERED أو COMPLETED</td><td>المشتري يجب أن يكون استلم (أو يتوقع استلام) البضاعة</td></tr>
+<tr><td>CE-2</td><td>ضمن complaint_window_days (S39) من COMPLETED</td><td>نافذة محدودة. تفتح عند SHIPPED (لمشاكل التسليم). الحد الأقصى الفعلي: 66 يوم من SHIPPED</td></tr>
+<tr><td>CE-3</td><td>لا شكوى نشطة حالياً لهذا الطلب</td><td>شكوى واحدة نشطة لكل طلب</td></tr>
+<tr><td>CE-4</td><td>المشتري هو buyer_id على الطلب</td><td>تحقق الهوية</td></tr>
+</table>
+
+<h3>قاعدة شكوى واحدة لكل طلب</h3>
+<ul>
+<li>شكوى <strong>نشطة واحدة</strong> لكل طلب في أي وقت</li>
+<li>إذا شكوى سابقة REJECTED أو VERIFIED أو CLOSED_INSUFFICIENT، يمكن تقديم <strong>جديدة</strong> (ضمن النافذة والحد S40)</li>
+<li>الحد الأقصى الكلي للشكاوى لكل طلب: max_complaints_per_order (S40، افتراضي: 3)</li>
+</ul>
+
+<h3>حالات الشكوى</h3>
+<table>
+<tr><th>الحالة</th><th>المعنى</th><th>من يُعيّنها</th></tr>
+<tr><td>OPEN</td><td>مُقدَّمة، بانتظار التقاط الإداري</td><td>النظام</td></tr>
+<tr><td>UNDER_REVIEW</td><td>الإداري يحقق</td><td>إداري الثقة</td></tr>
+<tr><td>VERIFIED</td><td>المشكلة مؤكدة</td><td>إداري الثقة (A4.4)</td></tr>
+<tr><td>REJECTED</td><td>المشكلة غير مؤكدة أو ملفقة</td><td>إداري الثقة (A4.4)</td></tr>
+<tr><td>CLOSED_INSUFFICIENT</td><td>أدلة غير كافية للحكم</td><td>إداري الثقة</td></tr>
+</table>
+
+<h3>إجراءات الحل (بعد VERIFIED)</h3>
+<table>
+<tr><th>الحل</th><th>الوصف</th><th>متى</th></tr>
+<tr><td>WARNING_ISSUED</td><td>إنشاء مخالفة LOW (A4.5) على البائع &rarr; يُحرّك سلم A4.6</td><td>أول مخالفة أو مشكلة طفيفة</td></tr>
+<tr><td>SELLER_CONTACTED</td><td>الإداري تواصل مع البائع ووافق على الإصلاح</td><td>البائع متعاون</td></tr>
+<tr><td>VIOLATION_RECORDED</td><td>يفتح نموذج إنشاء مخالفة A4.5 مُعبأ مسبقاً</td><td>جدي أو متكرر</td></tr>
+<tr><td>NO_ACTION_NEEDED</td><td>المشكلة مؤكدة لكن البائع أصلحها قبل تدخل الإداري</td><td>إصلاح ذاتي</td></tr>
+</table>
+
+<h3>إشعارات الشكاوى</h3>
+<table>
+<tr><th>الحدث</th><th>إلى</th><th>القالب</th></tr>
+<tr><td>شكوى مُقدَّمة</td><td>البائع</td><td>"تم تقديم شكوى على الطلب #X (فئة: QUALITY). فريقنا سيراجع."</td></tr>
+<tr><td>شكوى مُقدَّمة</td><td>المشتري</td><td>"شكواك على الطلب #X استُلمت. المرجع: CMP-XXXX."</td></tr>
+<tr><td>VERIFIED</td><td>البائع</td><td>"الشكوى CMP-XXXX محققة. الحل: [نوع الحل]. سُجِّلت."</td></tr>
+<tr><td>VERIFIED</td><td>المشتري</td><td>"شكواك CMP-XXXX محققة. الحل: [نوع الحل]."</td></tr>
+<tr><td>REJECTED</td><td>المشتري</td><td>"شكواك CMP-XXXX لم تُؤكَّد. السبب: [السبب]."</td></tr>
+<tr><td>REJECTED</td><td>البائع</td><td>لا إشعار &mdash; لا تأثير على حسابه</td></tr>
+<tr><td>CLOSED_INSUFFICIENT</td><td>المشتري</td><td>"لم نتمكن من الحكم. يمكنك إعادة التقديم بأدلة إضافية."</td></tr>
+<tr><td>CLOSED_INSUFFICIENT</td><td>البائع</td><td>"الشكوى CMP-XXXX أُغلقت &mdash; أدلة غير كافية. لا تأثير."</td></tr>
+</table>
+
+<h3>إعدادات A4.3</h3>
+<table>
+<tr><th>#</th><th>الإعداد</th><th>الافتراضي</th><th>الوصف</th></tr>
+<tr><td>S39</td><td>complaint_window_days</td><td>45</td><td>أيام بعد COMPLETED لتقديم شكوى</td></tr>
+<tr><td>S40</td><td>max_complaints_per_order</td><td>3</td><td>الحد الأقصى للشكاوى لكل طلب</td></tr>
+<tr><td>S41</td><td>complaint_review_sla_hours</td><td>48</td><td>هدف ساعات التقاط الشكوى</td></tr>
+<tr><td>S42</td><td>complaint_evidence_max_files</td><td>10</td><td>الحد الأقصى لملفات الأدلة</td></tr>
+<tr><td>S43</td><td>complaint_evidence_max_size_mb</td><td>5</td><td>الحد الأقصى لحجم كل ملف</td></tr>
+<tr><td>S44</td><td>ag4_rejected_complaint_threshold</td><td>3</td><td>عدد الشكاوى المرفوضة قبل عقوبة AG-4</td></tr>
+</table>
+</div>
+<!-- ──────────────── A4.4 ──────────────── -->
+<div class="decided" id="a44">
+<h2><span class="decided-tag">تم الاعتماد</span> A4.4 &mdash; منطق التحقق من الشكاوى (Verified Complaints Logic)</h2>
+
+<h3>المبدأ الأساسي (التحقق)</h3>
+<p><strong>فقط الشكاوى المُحقّقة (VERIFIED) تؤثر على نقاط الثقة.</strong> تقديم شكوى وحده لا يؤثر على نقاط البائع &mdash; هذا يمنع التسليح. عملية التحقق هي <strong>تحقيق بشري إداري</strong> (لا تحقق آلي في المرحلة X) مع معايير أدلة واضحة ونتائج منظمة ومسار تدقيق.</p>
+
+<h3>لماذا التحقق البشري (وليس الآلي)</h3>
+<table>
+<tr><th>النهج</th><th>الإيجابيات</th><th>السلبيات</th><th>القرار</th></tr>
+<tr><td><strong>تحقق آلي</strong> (قواعد)</td><td>سريع، متسق، قابل للتوسع</td><td>النتائج الإيجابية الخاطئة تضر البائعين. شكاوى B2B دقيقة</td><td>&#x2717; ليس المرحلة X</td></tr>
+<tr><td><strong>تحقق بشري</strong></td><td>حكم للحالات الدقيقة، وزن الأدلة، العدالة</td><td>أبطأ، يتطلب توظيف مديرين</td><td>&#x2713; المرحلة X</td></tr>
+<tr><td><strong>هجين</strong></td><td>توازن بين السرعة والحكم</td><td>يتطلب بيانات تدريب</td><td>مرحلة مستقبلية</td></tr>
+</table>
+
+<h3>سير عمل التحقيق</h3>
+<pre>
+شكوى OPEN تصل لقائمة انتظار مدير الثقة/الإشراف
+    ↓
+المدير يستلم الشكوى → UNDER_REVIEW
+    ↓
+الخطوة 1: مراجعة أدلة المشتري
+    - صور، وثائق، وصف
+    - مقارنة مع تفاصيل الطلب
+    ↓
+الخطوة 2: التواصل مع البائع (إذا لزم)
+    - المدير يرسل استفسار: "يرجى الرد خلال 48 ساعة مع أدلتك"
+    - البائع يقدم: صور التسليم، سجلات الشحن
+    ↓
+الخطوة 3: وزن الأدلة
+    - مقارنة أدلة المشتري مع أدلة البائع
+    - فحص تاريخ الطلبات (هل هذا نمط؟)
+    ↓
+الخطوة 4: القرار
+    ├─ VERIFIED — الأدلة تدعم ادعاء المشتري
+    ├─ REJECTED — الأدلة لا تدعم الادعاء
+    └─ CLOSED_INSUFFICIENT — لا أدلة كافية
+</pre>
+
+<h3>معايير الأدلة</h3>
+<table>
+<tr><th>نوع الدليل</th><th>قوي (يدعم VERIFIED)</th><th>ضعيف (غير كافٍ وحده)</th><th>علامة تحذير (يشير لتلفيق)</th></tr>
+<tr><td><strong>صور</strong></td><td>صور واضحة للبضائع تظهر العيب مع ملصق الطلب</td><td>ضبابية، بدون تاريخ</td><td>صور من الإنترنت، تناقضات في البيانات الوصفية</td></tr>
+<tr><td><strong>وثائق</strong></td><td>شهادات اختبار مواد، إيصالات تسليم، كشوفات بنكية</td><td>وثائق غير موقعة</td><td>وثائق معدّلة، تواريخ خاطئة</td></tr>
+<tr><td><strong>تواصل</strong></td><td>لقطات شاشة لوعود البائع مع طوابع زمنية</td><td>ادعاءات شفوية بدون إثبات</td><td>لقطات معدّلة، اقتباسات خارج السياق</td></tr>
+<tr><td><strong>طرف ثالث</strong></td><td>تقرير فحص مستقل، تقرير تلف من شركة الشحن</td><td>تقييم المشتري الذاتي فقط</td><td>&mdash;</td></tr>
+<tr><td><strong>تاريخ الطلبات</strong></td><td>أول شكوى، تاريخ مشتري نظيف</td><td>المشتري لديه 1-2 شكاوى سابقة</td><td>شكاوى مرفوضة متعددة (نمط AG-4)</td></tr>
+</table>
+
+<blockquote><strong>معيار الإثبات:</strong> يجب أن يكون المدير <strong>مقتنعاً بشكل معقول</strong> &mdash; ليس بما لا يدع مجالاً للشك (هذه ليست محكمة)، لكن أكثر من "المشتري يقول كذا". إذا كانت الأدلة غامضة، CLOSED_INSUFFICIENT هي النتيجة الصحيحة.</blockquote>
+
+<h3>عملية رد البائع</h3>
+<table>
+<tr><th>الخطوة</th><th>التفاصيل</th></tr>
+<tr><td><strong>الإشعار</strong></td><td>"شكوى مقدمة على الطلب #X. يرجى تقديم ردك وأدلتك خلال seller_complaint_response_hours (S45)"</td></tr>
+<tr><td><strong>نافذة الرد</strong></td><td>S45 افتراضي: 48 ساعة. البائع يرفع أدلة ويقدم تفسيراً</td></tr>
+<tr><td><strong>عدم الرد</strong></td><td>إذا لم يرد البائع خلال النافذة → المدير يتابع بالأدلة المتاحة. عدم الرد يُسجَّل لكنه <strong>ليس</strong> تحققاً تلقائياً</td></tr>
+<tr><td><strong>أدلة البائع</strong></td><td>نفس أنواع أدلة المشتري &mdash; صور، وثائق، سجلات شحن</td></tr>
+</table>
+
+<blockquote><strong>عدم الرد ليس ذنباً.</strong> المدير يجب أن يقيّم أدلة المشتري بجدارتها. ومع ذلك، نمط عدم الرد على الشكاوى (عبر شكاوى متعددة) هو إشارة سلبية لفئة استجابة البائع.</blockquote>
+
+<h3>نتائج القرار</h3>
+
+<h4>VERIFIED (مُحقَّق)</h4>
+<table>
+<tr><th>الجانب</th><th>التفاصيل</th></tr>
+<tr><td><strong>المعنى</strong></td><td>المدير يؤكد أن شكوى المشتري صحيحة &mdash; المشكلة موجودة كما وُصفت</td></tr>
+<tr><td><strong>تأثير الثقة</strong></td><td>ST-11 يُسجَّل على البائع (شدة HIGH، A4.1). يغذي فئة الجودة</td></tr>
+<tr><td><strong>الحل</strong></td><td>المدير يختار: WARNING_ISSUED, SELLER_CONTACTED, VIOLATION_RECORDED, أو NO_ACTION_NEEDED</td></tr>
+<tr><td><strong>حق البائع</strong></td><td>استئناف عبر تذكرة دعم خلال 14 يوم (S46). يذهب لمدير <strong>مختلف</strong></td></tr>
+</table>
+
+<h4>REJECTED (مرفوض)</h4>
+<table>
+<tr><th>الجانب</th><th>التفاصيل</th></tr>
+<tr><td><strong>المعنى</strong></td><td>المدير يحدد أن الشكوى غير صحيحة</td></tr>
+<tr><td><strong>تأثير على البائع</strong></td><td>لا شيء &mdash; نقاط البائع لا تتأثر</td></tr>
+<tr><td><strong>تأثير على المشتري</strong></td><td>إذا تراكم ≥ S44 (3) شكاوى مرفوضة في 180 يوم → عقوبة AG-4</td></tr>
+<tr><td><strong>أسباب الرفض</strong></td><td>INSUFFICIENT_EVIDENCE, CONTRADICTED_BY_EVIDENCE, FABRICATED, MISUNDERSTANDING, ALREADY_RESOLVED</td></tr>
+<tr><td><strong>إذا FABRICATED</strong></td><td>عقوبة AG-4 فورية + قد يُصعّد لمخالفة (A4.5)</td></tr>
+</table>
+
+<h4>CLOSED_INSUFFICIENT (مغلقة لعدم كفاية الأدلة)</h4>
+<table>
+<tr><th>الجانب</th><th>التفاصيل</th></tr>
+<tr><td><strong>المعنى</strong></td><td>أدلة غير كافية من أي طرف</td></tr>
+<tr><td><strong>تأثير الثقة</strong></td><td>لا شيء على أي طرف</td></tr>
+<tr><td><strong>إجراء المشتري</strong></td><td>يمكن تقديم شكوى جديدة بأدلة أفضل (ضمن نافذة S39 وحد S40)</td></tr>
+</table>
+
+<h3>مضاعفات شدة الشكوى</h3>
+<table>
+<tr><th>علامة الشدة</th><th>متى تُطبَّق</th><th>مضاعف تأثير الثقة</th></tr>
+<tr><td><code>MINOR</code></td><td>مشكلة بتأثير منخفض (تغليف مخدوش، فرق كمية &lt;5%)</td><td>0.5× تأثير ST-11 الأساسي</td></tr>
+<tr><td><code>STANDARD</code></td><td>الافتراضي &mdash; مشكلة حقيقية ومهمة (درجة خاطئة، نقص 10%+)</td><td>1× تأثير ST-11 الأساسي</td></tr>
+<tr><td><code>SEVERE</code></td><td>مشكلة كبيرة مع إهمال أو خداع (شهادات مزورة)</td><td>2× تأثير ST-11 الأساسي</td></tr>
+</table>
+
+<blockquote><strong>ربط شدة الشكوى → شدة المخالفة:</strong> MINOR→LOW, STANDARD→MEDIUM أو HIGH, SEVERE→HIGH أو SEVERE. المدير قد يتجاوز حسب السياق.</blockquote>
+
+<h3>كشف الأنماط (تحليل عبر الشكاوى)</h3>
+<table>
+<tr><th>النمط</th><th>الكشف</th><th>الإجراء</th></tr>
+<tr><td><strong>شكاوى متسلسلة ضد نفس البائع</strong></td><td>≥3 شكاوى محققة من مشترين مختلفين في 90 يوم</td><td>تنبيه إداري لمراجعة مخالفة محتملة (A4.5)</td></tr>
+<tr><td><strong>مشتكي متسلسل</strong></td><td>نفس المشتري يشتكي ضد ≥3 بائعين بمعدل رفض عالي</td><td>تقييم AG-4. احتمال إساءة استخدام</td></tr>
+<tr><td><strong>تركز الفئة</strong></td><td>≥5 شكاوى محققة في نفس الفئة في 180 يوم</td><td>تدخل مستهدف حول المشكلة المنهجية</td></tr>
+<tr><td><strong>شكوى بعد التقييم</strong></td><td>شكوى فوراً بعد تقييم منخفض</td><td>ليست مشبوهة بذاتها، تُعلَّم للمدير</td></tr>
+</table>
+
+<h3>تأثير الشكوى على نقاط الثقة</h3>
+<pre>
+التأثير = base_complaint_impact_points × مضاعف_الشدة × وزن_الحداثة
+
+حيث:
+- base_complaint_impact_points: S47 (افتراضي: -5 نقاط على فئة الجودة)
+- مضاعف_الشدة: MINOR=0.5, STANDARD=1.0, SEVERE=2.0
+- وزن_الحداثة: 100% داخل النافذة، 25% خلال فترة الاضمحلال
+</pre>
+
+<h3>عملية الاستئناف</h3>
+<table>
+<tr><th>الخطوة</th><th>التفاصيل</th></tr>
+<tr><td><strong>من يستأنف</strong></td><td>البائع (ضد VERIFIED) أو المشتري (ضد REJECTED)</td></tr>
+<tr><td><strong>النافذة</strong></td><td>خلال complaint_appeal_days (S46، افتراضي: 14 يوم)</td></tr>
+<tr><td><strong>المراجعة</strong></td><td>مدير ثقة/إشراف <strong>مختلف</strong> (ليس المراجع الأصلي)</td></tr>
+<tr><td><strong>النتائج</strong></td><td>تأييد القرار أو قلبه (VERIFIED↔REJECTED). إذا قُلب → محرك الثقة يعيد الحساب</td></tr>
+<tr><td><strong>الحد</strong></td><td>استئناف واحد لكل شكوى. القرار نهائي</td></tr>
+</table>
+
+<h3>متطلبات مسار التدقيق (B3)</h3>
+<table>
+<tr><th>الحقل</th><th>الغرض</th></tr>
+<tr><td><code>complaint_id</code></td><td>المرجع الفريد</td></tr>
+<tr><td><code>order_id</code></td><td>الطلب المرتبط</td></tr>
+<tr><td><code>admin_id</code></td><td>المدير الذي اتخذ القرار</td></tr>
+<tr><td><code>decision</code></td><td>VERIFIED / REJECTED / CLOSED_INSUFFICIENT</td></tr>
+<tr><td><code>severity_tag</code></td><td>MINOR / STANDARD / SEVERE (لـ VERIFIED فقط)</td></tr>
+<tr><td><code>rejection_reason</code></td><td>رمز السبب (لـ REJECTED فقط)</td></tr>
+<tr><td><code>resolution_action</code></td><td>ما تم (لـ VERIFIED فقط)</td></tr>
+<tr><td><code>evidence_reviewed</code></td><td>قائمة معرفات الأدلة المُقيّمة</td></tr>
+<tr><td><code>admin_notes</code></td><td>تبرير المدير (داخلي)</td></tr>
+<tr><td><code>decision_timestamp</code></td><td>متى اتُخذ القرار</td></tr>
+<tr><td><code>time_to_pickup_hours</code></td><td>OPEN → UNDER_REVIEW (لتتبع SLA S41)</td></tr>
+<tr><td><code>time_to_decision_hours</code></td><td>OPEN → القرار (إجمالي وقت الحل)</td></tr>
+</table>
+
+<h3>إعدادات A4.4 (المدير الأعلى)</h3>
+<table>
+<tr><th>#</th><th>الإعداد</th><th>الافتراضي</th><th>الوصف</th></tr>
+<tr><td>S45</td><td><code>seller_complaint_response_hours</code></td><td>48</td><td>الساعات المتاحة للبائع للرد على استفسار المدير</td></tr>
+<tr><td>S46</td><td><code>complaint_appeal_days</code></td><td>14</td><td>الأيام بعد القرار لتقديم استئناف</td></tr>
+<tr><td>S47</td><td><code>base_complaint_impact_points</code></td><td>5</td><td>خصم نقاط الثقة الأساسي لشكوى محققة STANDARD</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A4.5 ──────────────── -->
+<div class="decided" id="a45">
+<h2><span class="decided-tag">تم الاعتماد</span> A4.5 &mdash; نموذج المخالفات (Violations Model)</h2>
+
+<h3>المبدأ الأساسي (المخالفات)</h3>
+<p>المخالفات هي <strong>سجلات رسمية لسلوك مخالف للقواعد</strong> مستقلة عن إشارات الثقة والشكاوى. إشارات الثقة (A4.1) تعدل النقاط تلقائياً، المخالفات هي <strong>سجلات إدارية</strong> تغذي نظام الإيقاف التدريجي (A4.6).</p>
+<p>فكّر فيها هكذا: إشارات الثقة = ميزان الحرارة، المخالفات = التشخيص، الإيقاف = العلاج.</p>
+
+<h3>مخالفة مقابل إشارة مقابل شكوى</h3>
+<table>
+<tr><th>المفهوم</th><th>يُنشأ بواسطة</th><th>الغرض</th><th>مثال</th></tr>
+<tr><td><strong>إشارة ثقة</strong> (A4.1)</td><td>النظام (تلقائي)</td><td>تعديل نقاط الثقة باستمرار</td><td>ST-3: بائع ألغى بعد APPROVED</td></tr>
+<tr><td><strong>شكوى</strong> (A4.3/A4.4)</td><td>مشتري (يحققها مدير)</td><td>إبلاغ عن مشكلة محددة في طلب</td><td>"البضائع معيبة" → VERIFIED</td></tr>
+<tr><td><strong>مخالفة</strong></td><td>مدير (إنشاء يدوي)</td><td>سجل رسمي لسلم الإيقاف</td><td>V-FRAUD: بائع شحن مواد مزيفة</td></tr>
+</table>
+
+<h3>أنواع مخالفات البائع</h3>
+<table>
+<tr><th>الرمز</th><th>النوع</th><th>الشدة</th><th>كيف يُكشف</th></tr>
+<tr><td>V-S1</td><td><strong>خرق SLA مستمر</strong></td><td>MEDIUM</td><td>حد S6 &mdash; 3+ إنذارات SLA في 30 يوم (A1.11)</td></tr>
+<tr><td>V-S2</td><td><strong>خداع الموافقة التلقائية</strong></td><td>HIGH</td><td>مراجعة إدارية لنمط ST-1 (&gt;2 رفض بعد موافقة تلقائية في 90 يوم)</td></tr>
+<tr><td>V-S3</td><td><strong>احتيال التحقق من الدفع</strong></td><td>SEVERE</td><td>المدير يؤكد عبر T-30a (A2.5) &mdash; بائع رفض إثبات دفع صحيح</td></tr>
+<tr><td>V-S4</td><td><strong>تضليل في المنتج</strong></td><td>HIGH</td><td>شكوى محققة بعلامة SEVERE + تصعيد إداري</td></tr>
+<tr><td>V-S5</td><td><strong>نمط شكاوى متكرر</strong></td><td>MEDIUM</td><td>3+ شكاوى محققة في 90 يوم من مشترين مختلفين</td></tr>
+<tr><td>V-S6</td><td><strong>محتوى محظور</strong></td><td>HIGH</td><td>منتج أو تواصل يحتوي مواد محظورة (A0)</td></tr>
+<tr><td>V-S7</td><td><strong>مخالفة مكافحة التلاعب</strong></td><td>SEVERE</td><td>AG-1 إلى AG-6 مؤكدة من المدير</td></tr>
+<tr><td>V-S8</td><td><strong>هجر التنفيذ</strong></td><td>HIGH</td><td>الطلب تجاوز fulfillment_days (T9) + بائع غير مستجيب</td></tr>
+<tr><td>V-S9</td><td><strong>مخالفة شروط الخدمة</strong></td><td>متغير</td><td>المدير يحدد الشدة حسب الحالة</td></tr>
+</table>
+
+<h3>أنواع مخالفات المشتري</h3>
+<table>
+<tr><th>الرمز</th><th>النوع</th><th>الشدة</th><th>كيف يُكشف</th></tr>
+<tr><td>V-B1</td><td><strong>عدم الدفع المتسلسل</strong></td><td>HIGH</td><td>خرق حد S16 (A1.9) &mdash; مشتري محظور من الدفع</td></tr>
+<tr><td>V-B2</td><td><strong>إساءة استخدام الشكاوى</strong></td><td>MEDIUM</td><td>محفز AG-4 &mdash; ≥ S44 شكاوى مرفوضة في 180 يوم</td></tr>
+<tr><td>V-B3</td><td><strong>احتيال الدفع</strong></td><td>SEVERE</td><td>مشتري قدم إثبات دفع مفبرك</td></tr>
+<tr><td>V-B4</td><td><strong>تلاعب التقييمات</strong></td><td>HIGH</td><td>AG-1 إلى AG-3 مؤكدة من المدير</td></tr>
+<tr><td>V-B5</td><td><strong>مخالفة شروط الخدمة</strong></td><td>متغير</td><td>المدير يحدد الشدة حسب الحالة</td></tr>
+</table>
+
+<h3>مستويات الشدة</h3>
+<table>
+<tr><th>المستوى</th><th>المعنى</th><th>تأثير الإيقاف (A4.6)</th><th>مخالفات مثالية</th></tr>
+<tr><td><strong>LOW</strong></td><td>مخالفة بسيطة، أول مرة</td><td>تحذير رسمي فقط</td><td>مخالفة من WARNING_ISSUED (A4.3)</td></tr>
+<tr><td><strong>MEDIUM</strong></td><td>مخالفة مهمة أو نمط بسيط</td><td>تحذير → حظر مرن (إذا تكرر)</td><td>V-S1, V-S5, V-B2</td></tr>
+<tr><td><strong>HIGH</strong></td><td>مخالفة خطيرة تظهر إهمال أو سوء نية</td><td>حظر مرن → إيقاف مؤقت (إذا تكرر)</td><td>V-S2, V-S4, V-S6, V-S8, V-B1, V-B4</td></tr>
+<tr><td><strong>SEVERE</strong></td><td>احتيال أو خداع أو ضرر متعمد</td><td>إيقاف مؤقت → دائم (مسار سريع)</td><td>V-S3, V-S7, V-B3</td></tr>
+</table>
+
+<h3>عملية إنشاء المخالفة</h3>
+<p>المخالفات <strong>لا تُنشأ تلقائياً أبداً.</strong> دائماً تتطلب إجراء إداري:</p>
+<table>
+<tr><th>الخطوة</th><th>التفاصيل</th></tr>
+<tr><td>1. <strong>المحفز</strong></td><td>المدير يحدد مخالفة عبر: قائمة التصعيد، تحقيق شكوى (A4.4)، تنبيه كشف أنماط، تقرير مستخدم</td></tr>
+<tr><td>2. <strong>المراجعة</strong></td><td>المدير يراجع الأدلة والتاريخ والسياق</td></tr>
+<tr><td>3. <strong>إنشاء المخالفة</strong></td><td>المدير ينشئ سجل: النوع (V-S1 إلى V-S9 أو V-B1 إلى V-B5)، الشدة، روابط الأدلة، الوصف</td></tr>
+<tr><td>4. <strong>إشعار المستخدم</strong></td><td>النظام يُشعر المستخدم المخالف</td></tr>
+<tr><td>5. <strong>فحص الإيقاف</strong></td><td>النظام يفحص إذا كانت المخالفة تفعّل الخطوة التالية في سلم الإيقاف (A4.6)</td></tr>
+</table>
+
+<h3>نوافذ تجميع المخالفات</h3>
+<table>
+<tr><th>النافذة</th><th>الغرض</th><th>ما يُحسب</th></tr>
+<tr><td><strong>30 يوم</strong></td><td>كشف النمط النشط</td><td>كم مخالفة في آخر 30 يوم؟</td></tr>
+<tr><td><strong>90 يوم</strong></td><td>النمط المتوسط</td><td>السلوك المتكرر عبر 3 أشهر</td></tr>
+<tr><td><strong>180 يوم</strong></td><td>السجل طويل المدى</td><td>سياق كامل لقرارات الإيقاف</td></tr>
+<tr><td><strong>مدى الحياة</strong></td><td>سجل دائم</td><td>إجمالي المخالفات &mdash; لا تنتهي أبداً. لقرارات الإيقاف الدائم</td></tr>
+</table>
+
+<blockquote><strong>المخالفات لا تضمحل.</strong> على عكس إشارات الثقة (التي تضمحل بعد نافذتها)، المخالفات سجلات دائمة. فقط المخالفات ضمن <strong>النافذة النشطة</strong> تُحسب في تقدم سلم الإيقاف.</blockquote>
+
+<h3>حقول سجل المخالفة</h3>
+<table>
+<tr><th>الحقل</th><th>النوع</th><th>الوصف</th></tr>
+<tr><td><code>violation_id</code></td><td>UUID</td><td>معرف فريد</td></tr>
+<tr><td><code>user_id</code></td><td>FK</td><td>المستخدم المخالف</td></tr>
+<tr><td><code>user_type</code></td><td>enum</td><td>SELLER أو BUYER</td></tr>
+<tr><td><code>violation_type</code></td><td>enum</td><td>V-S1 إلى V-S9 أو V-B1 إلى V-B5</td></tr>
+<tr><td><code>severity</code></td><td>enum</td><td>LOW / MEDIUM / HIGH / SEVERE</td></tr>
+<tr><td><code>related_order_id</code></td><td>FK (nullable)</td><td>الطلب المرتبط</td></tr>
+<tr><td><code>related_complaint_id</code></td><td>FK (nullable)</td><td>الشكوى المرتبطة</td></tr>
+<tr><td><code>evidence_ids</code></td><td>array</td><td>روابط ملفات الأدلة</td></tr>
+<tr><td><code>admin_id</code></td><td>FK</td><td>المدير الذي أنشأ المخالفة</td></tr>
+<tr><td><code>admin_description</code></td><td>text</td><td>شرح المدير (داخلي)</td></tr>
+<tr><td><code>user_visible_reason</code></td><td>text</td><td>ما يراه المستخدم</td></tr>
+<tr><td><code>created_at</code></td><td>timestamp</td><td>متى أُنشئت</td></tr>
+<tr><td><code>suspension_action_taken</code></td><td>enum (nullable)</td><td>إجراء الإيقاف الناتج (A4.6)</td></tr>
+</table>
+
+<h3>من الإشارة/الشكوى إلى المخالفة</h3>
+<p>ليس كل إشارة أو شكوى تؤدي لمخالفة. المدير ينشئ مخالفة عندما:</p>
+<table>
+<tr><th>المصدر</th><th>تلقائي؟</th><th>المدير ينشئ مخالفة عندما...</th></tr>
+<tr><td>إشارة ثقة (ST-1 إلى ST-15)</td><td>&#x2717; لا</td><td>الإشارة تظهر <strong>نمطاً</strong> (ST-1 تكرر 3 مرات في 90 يوم = V-S2)</td></tr>
+<tr><td>شكوى محققة + VIOLATION_RECORDED</td><td>&#x2717; لا (إداري)</td><td>يفتح نموذج إنشاء مخالفة معبأ بتفاصيل الشكوى</td></tr>
+<tr><td>شكوى محققة + WARNING_ISSUED</td><td>&#x2717; لا (إداري)</td><td>يُنشئ مخالفة LOW مرتبطة بالشكوى</td></tr>
+<tr><td>تصعيد A1.11 (حد S6)</td><td>&#x2717; لا</td><td>المدير يؤكد خرق SLA منهجي (→ V-S1)</td></tr>
+<tr><td>تصعيد A2.5 (حد محاولات الدفع)</td><td>&#x2717; لا</td><td>المدير يحدد احتيال أو سوء نية (→ V-S3 أو V-B3)</td></tr>
+<tr><td>كشف AG-1 إلى AG-6</td><td>&#x2717; لا</td><td>المدير يؤكد محاولة تلاعب (→ V-S7 أو V-B4)</td></tr>
+</table>
+
+<blockquote><strong>نقطة رئيسية:</strong> المخالفات تتطلب <strong>حكم إداري + أدلة</strong>. النظام يقدم التنبيهات والبيانات؛ البشر يتخذون القرار.</blockquote>
+
+<h3>إعدادات A4.5 (المدير الأعلى)</h3>
+<table>
+<tr><th>#</th><th>الإعداد</th><th>الافتراضي</th><th>الوصف</th></tr>
+<tr><td>S48</td><td><code>violation_active_window_days</code></td><td>180</td><td>الأيام التي تُحسب فيها المخالفات في تقدم سلم الإيقاف (A4.6). الأقدم للسياق فقط</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A4.6 ──────────────── -->
+<div class="decided" id="a46">
+<h2><span class="decided-tag">تم الاعتماد</span> A4.6 &mdash; قواعد الإيقاف التدريجي (Progressive Suspension Rules)</h2>
+
+<h3>المبدأ الأساسي (الإيقاف)</h3>
+<p>الإيقاف <strong>تدريجي، قابل للتفسير، وليس مالياً أبداً.</strong> المنصة لا تفرض غرامات &mdash; تقيّد الصلاحيات فقط. الهدف <strong>تصحيح السلوك</strong>، ليس العقاب.</p>
+
+<h3>سياسة عدم الغرامات</h3>
+<p>حسب اتفاق المشروع: <strong>InduMarket لا تفرض غرامات مالية.</strong> كل الإنفاذ عبر: تخفيض نقاط الثقة، تقييد الصلاحيات، تغيير حالة الحساب، أو الإزالة من المنصة.</p>
+
+<h3>سلم الإيقاف (4 مستويات)</h3>
+<pre>
+Level 0: ACTIVE (طبيعي)
+    ↓ (مخالفة)
+Level 1: WARNING
+    ↓ (مخالفة أخرى خلال النافذة)
+Level 2: SOFT_BLOCK
+    ↓ (مخالفة أخرى)
+Level 3: TEMP_SUSPENDED
+    ↓ (مخالفة أخرى أو SEVERE)
+Level 4: PERMANENTLY_SUSPENDED
+</pre>
+
+<h4>Level 0: ACTIVE</h4>
+<p>حساب طبيعي، وصول كامل. الحالة الافتراضية أو بعد التعافي.</p>
+
+<h4>Level 1: WARNING</h4>
+<table>
+<tr><th>الجانب</th><th>التفاصيل</th></tr>
+<tr><td><strong>المحفز</strong></td><td>أول مخالفة LOW أو MEDIUM أو HIGH خلال نافذة S48. منفصل عن شارة "Low Trust" (A4.1)</td></tr>
+<tr><td><strong>تأثير البائع</strong></td><td>حالة WARNING على الحساب. إشعار. لا قيود تشغيلية</td></tr>
+<tr><td><strong>تأثير المشتري</strong></td><td>إشعار. البائع يرى "المشتري لديه تحذير نشط"</td></tr>
+<tr><td><strong>المدة</strong></td><td>warning_duration_days (S49، افتراضي: 90 يوم)</td></tr>
+<tr><td><strong>التعافي</strong></td><td>ينتهي تلقائياً بعد S49 إذا لم تحدث مخالفات جديدة → يعود لـ ACTIVE</td></tr>
+<tr><td><strong>التصعيد</strong></td><td>مخالفة جديدة أثناء WARNING → Level 2 (SOFT_BLOCK)</td></tr>
+</table>
+
+<h4>Level 2: SOFT_BLOCK</h4>
+<table>
+<tr><th>الجانب</th><th>التفاصيل</th></tr>
+<tr><td><strong>المحفز</strong></td><td>مخالفة أثناء WARNING. أو أول مخالفة SEVERE (يتخطى WARNING). أو 2+ HIGH خلال S48</td></tr>
+<tr><td><strong>تأثير البائع</strong></td><td>لا يمكن إنشاء إعلانات جديدة. الإعلانات الحالية معلَّمة "بائع تحت المراجعة". الطلبات النشطة تستمر</td></tr>
+<tr><td><strong>تأثير المشتري</strong></td><td>لا يمكن تقديم طلبات جديدة (الدفع محظور). الطلبات النشطة تستمر</td></tr>
+<tr><td><strong>المدة</strong></td><td>soft_block_duration_days (S50، افتراضي: 30 يوم)</td></tr>
+<tr><td><strong>التعافي</strong></td><td>بعد S50، المدير يراجع ويوافق → يعود لـ WARNING (ليس ACTIVE مباشرة). S49 يبدأ من تاريخ التخفيض</td></tr>
+<tr><td><strong>التصعيد</strong></td><td>مخالفة جديدة أثناء SOFT_BLOCK → Level 3</td></tr>
+</table>
+
+<blockquote><strong>لماذا الطلبات النشطة تستمر:</strong> معاقبة الطرف الآخر (مشتري أو بائع) بسبب مخالفة شخص آخر ليس عدلاً.</blockquote>
+
+<h4>Level 3: TEMP_SUSPENDED</h4>
+<table>
+<tr><th>الجانب</th><th>التفاصيل</th></tr>
+<tr><td><strong>المحفز</strong></td><td>مخالفة أثناء SOFT_BLOCK. أو SEVERE أثناء WARNING. أو 2+ SEVERE في S48 من أي مستوى</td></tr>
+<tr><td><strong>تأثير البائع</strong></td><td>حساب معلَّق. الإعلانات مخفية. لا تسجيل دخول. الطلبات النشطة: المدير يراجع كل حالة</td></tr>
+<tr><td><strong>تأثير المشتري</strong></td><td>حساب معلَّق. لا تسجيل دخول. المدير يتواصل مع البائعين</td></tr>
+<tr><td><strong>المدة</strong></td><td>temp_suspension_days (S51، افتراضي: 90 يوم)</td></tr>
+<tr><td><strong>التعافي</strong></td><td>بعد المدة: مراجعة إعادة التفعيل من المدير. قد يتطلب خطة تصحيحية → يعود لـ WARNING</td></tr>
+<tr><td><strong>التصعيد</strong></td><td>المدير يحدد أن النمط غير قابل للإصلاح → Level 4</td></tr>
+</table>
+
+<h4>Level 4: PERMANENTLY_SUSPENDED</h4>
+<table>
+<tr><th>الجانب</th><th>التفاصيل</th></tr>
+<tr><td><strong>المحفز</strong></td><td>قرار إداري بعد مراجعة TEMP_SUSPENDED. أو فعل فادح (V-S3 + V-S7 معاً). يتطلب موافقة <strong>المدير الأعلى</strong></td></tr>
+<tr><td><strong>التأثير</strong></td><td>حساب معطَّل دائماً. كل الإعلانات محذوفة. "هذا البائع لم يعد نشطاً"</td></tr>
+<tr><td><strong>التعافي</strong></td><td><strong>لا تعافي تلقائي.</strong> يمكن تقديم استئناف للمدير الأعلى بعد 12 شهر (S52)</td></tr>
+</table>
+
+<h3>جدول ملخص سلم الإيقاف</h3>
+<table>
+<tr><th>المستوى</th><th>الحالة</th><th>التأثير التشغيلي</th><th>المدة</th><th>التعافي</th></tr>
+<tr><td>0</td><td>ACTIVE</td><td>لا شيء</td><td>&mdash;</td><td>&mdash;</td></tr>
+<tr><td>1</td><td>WARNING</td><td>شارة فقط</td><td>S49 (90ي)</td><td>تلقائي إذا نظيف</td></tr>
+<tr><td>2</td><td>SOFT_BLOCK</td><td>لا نشاط جديد، الحالي يستمر</td><td>S50 (30ي)</td><td>موافقة إدارية</td></tr>
+<tr><td>3</td><td>TEMP_SUSPENDED</td><td>حساب معلَّق</td><td>S51 (90ي)</td><td>مراجعة إعادة تفعيل</td></tr>
+<tr><td>4</td><td>PERMANENTLY_SUSPENDED</td><td>حساب معطَّل</td><td>دائم</td><td>استئناف للمدير الأعلى بعد 12 شهر</td></tr>
+</table>
+
+<h3>قواعد المسار السريع (تخطي المستويات)</h3>
+<table>
+<tr><th>السيناريو</th><th>من</th><th>يقفز إلى</th><th>المبرر</th></tr>
+<tr><td>أول مخالفة SEVERE</td><td>ACTIVE (0)</td><td>SOFT_BLOCK (2)</td><td>الاحتيال/الخداع يستحق تقييداً فورياً</td></tr>
+<tr><td>SEVERE أثناء WARNING</td><td>WARNING (1)</td><td>TEMP_SUSPENDED (3)</td><td>محذَّر سابقاً + خطير = إيقاف فوري</td></tr>
+<tr><td>2+ SEVERE في S48</td><td>أي مستوى</td><td>TEMP_SUSPENDED (3)</td><td>مخالفات خطيرة متعددة = نمط إساءة خطيرة</td></tr>
+<tr><td>فعل فادح (قرار المدير الأعلى)</td><td>أي</td><td>PERMANENTLY_SUSPENDED (4)</td><td>احتيال مؤكد + مكافحة تلاعب</td></tr>
+</table>
+
+<h3>التأثير على الطلبات النشطة عند الإيقاف</h3>
+
+<h4>عند إيقاف البائع (Level 3 أو 4)</h4>
+<table>
+<tr><th>حالة الطلب</th><th>إجراء المدير</th></tr>
+<tr><td>SUBMITTED / UNDER_REVIEW</td><td>إلغاء بسبب SELLER_SUSPENDED. إشعار المشتري</td></tr>
+<tr><td>APPROVED / AWAITING_PAYMENT</td><td>إلغاء. إشعار: "لا تحوّل أموالاً" (A2, N9)</td></tr>
+<tr><td>PAYMENT_SUBMITTED / CONFIRMED</td><td>المدير يراجع حالة بحالة. إذا دُفع → تسهيل الحل</td></tr>
+<tr><td>SHIPPED / DELIVERED</td><td>يستمر إلى COMPLETED. المشتري يمكنه التقييم والشكوى</td></tr>
+</table>
+
+<h4>عند إيقاف المشتري (Level 3 أو 4)</h4>
+<table>
+<tr><th>حالة الطلب</th><th>إجراء المدير</th></tr>
+<tr><td>DRAFT / SUBMITTED</td><td>إلغاء بسبب BUYER_SUSPENDED. إشعار البائع: المخزون مُحرَّر</td></tr>
+<tr><td>APPROVED / AWAITING_PAYMENT</td><td>إلغاء. إشعار البائع</td></tr>
+<tr><td>PAYMENT_SUBMITTED / CONFIRMED</td><td>المدير يراجع. إذا تأكد الدفع → يستمر</td></tr>
+<tr><td>SHIPPED / DELIVERED</td><td>يستمر. البائع لا يجب أن يتضرر</td></tr>
+</table>
+
+<blockquote>للتعامل المفصَّل لكل حالة بما فيها نصوص الإشعارات، انظر A1.11.</blockquote>
+
+<h3>متطلب التفسير (B3.3)</h3>
+<p>كل إجراء إيقاف يجب أن يكون قابلاً للتفسير للمستخدم:</p>
+<table>
+<tr><th>ما يراه المستخدم</th><th>مثال</th></tr>
+<tr><td><strong>الحالة الحالية</strong></td><td>"حالة حسابك: SOFT_BLOCK"</td></tr>
+<tr><td><strong>السبب</strong></td><td>"مخالفة V-S5 بتاريخ [X]: شكاوى محققة متكررة"</td></tr>
+<tr><td><strong>ما المقيَّد</strong></td><td>"لا يمكنك إنشاء إعلانات جديدة أو قبول طلبات"</td></tr>
+<tr><td><strong>كيف التعافي</strong></td><td>"التقييد ينتهي في [X]. عالج مشاكل الجودة المبلغ عنها"</td></tr>
+<tr><td><strong>ماذا بعد</strong></td><td>"مخالفة إضافية ستؤدي لإيقاف مؤقت"</td></tr>
+</table>
+
+<h3>إعدادات A4.6 (المدير الأعلى)</h3>
+<table>
+<tr><th>#</th><th>الإعداد</th><th>الافتراضي</th><th>الوصف</th></tr>
+<tr><td>S49</td><td><code>warning_duration_days</code></td><td>90</td><td>مدة حالة WARNING قبل الانتهاء التلقائي</td></tr>
+<tr><td>S50</td><td><code>soft_block_duration_days</code></td><td>30</td><td>مدة SOFT_BLOCK قبل أهلية مراجعة المدير</td></tr>
+<tr><td>S51</td><td><code>temp_suspension_days</code></td><td>90</td><td>المدة الافتراضية لـ TEMP_SUSPENDED</td></tr>
+<tr><td>S52</td><td><code>permanent_appeal_months</code></td><td>12</td><td>الأشهر بعد الإيقاف الدائم قبل تقديم استئناف</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A4.7 ──────────────── -->
+<div class="decided" id="a47">
+<h2><span class="decided-tag">تم الاعتماد</span> A4.7 &mdash; قواعد عدالة البائع الجديد (New Seller Fairness Rules)</h2>
+
+<h3>المبدأ الأساسي (عدالة البائع الجديد)</h3>
+<p>البائعون الجدد يبدؤون <strong>بدون تاريخ</strong> &mdash; صفر تقييمات، صفر إشارات، صفر مخالفات. يجب ألا يعاقبهم النظام لكونهم جدداً ("مشكلة البداية الباردة").</p>
+
+<h3>مشكلة البداية الباردة</h3>
+<pre>
+بائع جديد → لا نقاط ثقة → لا تقييمات → المشترون يتجنبونه
+    → لا طلبات → لا بيانات لبناء الثقة → عالق للأبد
+</pre>
+<p><strong>الحل:</strong> مزيج من التدابير الوقائية خلال فترة "تحت التقييم".</p>
+
+<h3>فترة "تحت التقييم"</h3>
+<table>
+<tr><th>الجانب</th><th>القاعدة</th></tr>
+<tr><td><strong>متى تبدأ</strong></td><td>عند اعتماد أول منتج وإدراجه</td></tr>
+<tr><td><strong>متى تنتهي</strong></td><td>عند وصول البائع لـ min_orders_for_stable_score (S33، افتراضي: 5) طلبات COMPLETED</td></tr>
+<tr><td><strong>ما يراه المشتري</strong></td><td>شارة "تحت التقييم" بدلاً من رقم نقاط الثقة</td></tr>
+<tr><td><strong>حد زمني</strong></td><td>لا حد زمني &mdash; يعتمد على الطلبات فقط</td></tr>
+</table>
+
+<h3>ماذا يعني "تحت التقييم"</h3>
+<h4>للبائع</h4>
+<table>
+<tr><th>المجال</th><th>خلال التقييم</th><th>بعد التقييم</th></tr>
+<tr><td><strong>نقاط الثقة</strong></td><td>تُحسب داخلياً لكن <strong>لا تظهر علنياً</strong>. البائع يراها "مؤقتة &mdash; بناءً على [N] طلبات"</td><td>تظهر علنياً</td></tr>
+<tr><td><strong>التقييمات</strong></td><td>تُجمع وتظهر على الملف مع سياق "تحت التقييم"</td><td>تظهر طبيعياً</td></tr>
+<tr><td><strong>التشديد</strong></td><td>قواعد التشديد بالنقاط (A4.1) <strong>لا تنطبق</strong>. المخالفات تنطبق دائماً</td><td>كل قواعد التشديد تنطبق</td></tr>
+</table>
+
+<h4>للمشتري</h4>
+<table>
+<tr><th>ما يراه</th><th>المعنى</th></tr>
+<tr><td>شارة "تحت التقييم"</td><td>بائع جديد بدون تاريخ كافٍ</td></tr>
+<tr><td>التقييمات (إن وجدت)</td><td>تقييمات الطلبات الأولى مرئية</td></tr>
+<tr><td>بدل الرقم</td><td>"تحت التقييم (2 طلبات مكتملة)"</td></tr>
+</table>
+
+<h3>حماية الترتيب في البحث</h3>
+<table>
+<tr><th>القاعدة</th><th>التفاصيل</th></tr>
+<tr><td><strong>موقع الترتيب الافتراضي</strong></td><td>البائعون "تحت التقييم" في <strong>الشريحة الوسطى</strong> &mdash; ليس الأعلى (غير مستحق)، ليس الأسفل (غير عادل)</td></tr>
+<tr><td><strong>دعم البائع الجديد</strong></td><td>لأول new_seller_boost_days (S53، افتراضي: 30 يوم) بعد أول إدراج، دعم ترتيب بسيط (معادل لنقاط S54)</td></tr>
+<tr><td><strong>اضمحلال الدعم</strong></td><td>بعد S53 يوم، يضمحل خطياً خلال فترة S53 أخرى. بحلول اليوم 60 = صفر</td></tr>
+<tr><td><strong>إذا لا طلبات</strong></td><td>بعد 2× S53 يوم بدون طلبات = لا دعم، يُرتَّب حسب المنتج فقط</td></tr>
+</table>
+
+<h3>عدالة المشتري الجديد</h3>
+<table>
+<tr><th>الجانب</th><th>القاعدة</th></tr>
+<tr><td><strong>نقاط افتراضية</strong></td><td>new_buyer_default_score (S55، افتراضي: 70/100) &mdash; محايدة</td></tr>
+<tr><td><strong>ما يراه البائع</strong></td><td>"مشتري جديد (بدون تاريخ)" خلال أول S56 (5) طلبات</td></tr>
+<tr><td><strong>التشديد</strong></td><td>عداد عدم الدفع (S15-S17) ينطبق من الطلب الأول. لا حماية لإساءة الدفع</td></tr>
+</table>
+
+<blockquote><strong>تصنيف المشترين (A2.1):</strong> New = أول S56 طلبات، Regular = نقاط 40–79، Trusted = نقاط 80+.</blockquote>
+
+<h3>حالات حافية</h3>
+<table>
+<tr><th>السيناريو</th><th>القاعدة</th></tr>
+<tr><td>5 طلبات كلها من نفس المشتري</td><td>تُحسب. AG-3 (غسيل التداول) يكشف الإساءة منفصلاً</td></tr>
+<tr><td>5 طلبات لكن 3 ملغاة</td><td>فقط COMPLETED تُحسب لـ S33. الملغاة لا تُحسب</td></tr>
+<tr><td>مخالفة SEVERE أثناء التقييم</td><td>المخالفة والإيقاف ينطبقان طبيعياً. "تحت التقييم" لا تحمي من العواقب</td></tr>
+<tr><td>حساب جديد (محاولة بداية جديدة)</td><td>كشف نفس المنظمة (AG-1). إذا تأكد → إيقاف الحساب الجديد</td></tr>
+<tr><td>S33 طلبات بدون تقييمات</td><td>النقاط تعتمد على الإشارات فقط. "لا تقييمات بعد"</td></tr>
+</table>
+
+<h3>إعدادات A4.7 (المدير الأعلى)</h3>
+<table>
+<tr><th>#</th><th>الإعداد</th><th>الافتراضي</th><th>الوصف</th></tr>
+<tr><td>S53</td><td><code>new_seller_boost_days</code></td><td>30</td><td>أيام دعم الترتيب للبائع الجديد بعد أول إدراج</td></tr>
+<tr><td>S54</td><td><code>new_seller_default_score</code></td><td>65</td><td>نقاط داخلية افتراضية لأغراض الترتيب</td></tr>
+<tr><td>S55</td><td><code>new_buyer_default_score</code></td><td>70</td><td>نقاط ثقة افتراضية للمشتري الجديد (0–100)</td></tr>
+<tr><td>S56</td><td><code>min_orders_for_buyer_stable_score</code></td><td>5</td><td>الحد الأدنى للطلبات قبل عرض نقاط المشتري رقمياً</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A4.G ──────────────── -->
+<div class="decided" id="a4g">
+<h2><span class="decided-tag">تم الاعتماد</span> A4.G &mdash; متتبع الفجوات المعروفة (Known Gaps Tracker)</h2>
+
+<p>تم إجراء تدقيق الفجوات. <strong>20 HIGH + 87 MEDIUM + ~55 LOW</strong> فجوة تم تحديدها وحلها جميعاً.</p>
+
+<h3>HIGH Priority &mdash; محلولة (20 فجوة)</h3>
+<table>
+<tr><th>#</th><th>GAP ID</th><th>الفئة</th><th>الوصف</th><th>الحل</th></tr>
+<tr><td>1</td><td>GAP-A4-67</td><td>A4 داخلي</td><td>S30 يفعّل شارة "Warning" وWARNING رسمي &mdash; تعارض</td><td>فصل التشديد (نقاط) عن الإيقاف (مخالفات). الشارة = "Low Trust"</td></tr>
+<tr><td>2</td><td>GAP-A4-77</td><td>A4 داخلي</td><td>A4.6 Level 1 مفعَّل من S30 بدل مخالفة</td><td>WARNING الآن مدفوع بالمخالفات فقط</td></tr>
+<tr><td>3</td><td>GAP-A4-82</td><td>A4 داخلي</td><td>عتبات بأسماء ALL_CAPS بدل إعدادات فعلية</td><td>استُبدلت بأسماء الإعدادات الفعلية</td></tr>
+<tr><td>4</td><td>GAP-A4-65</td><td>A4 داخلي</td><td>VIOLATION_RECORDED قال "إنشاء تلقائي" لكن A4.5 تقول إداري فقط</td><td>غُيّر ل "يفتح نموذج إنشاء مخالفة معبأ"</td></tr>
+<tr><td>5</td><td>GAP-A4-66</td><td>A4 داخلي</td><td>WARNING_ISSUED بدون آلية محددة</td><td>يُنشئ مخالفة LOW مرتبطة بالشكوى</td></tr>
+<tr><td>6</td><td>GAP-A4-3</td><td>A4↔A1</td><td>ST-1 مصدره "A1.5" لكن AUTO_APPROVED في A1.4</td><td>حُدّث المصدر ل "A1.5 / A1.4"</td></tr>
+<tr><td>7</td><td>GAP-A4-5</td><td>A4↔A1</td><td>ST-6 بشدة HIGH لكن A1.10 لا يلغي تلقائياً</td><td>غُيّر ل CONTEXT (المدير يحدد)</td></tr>
+<tr><td>8</td><td>GAP-A4-14</td><td>A4↔A1</td><td>لا إشارة لعدم استجابة البائع في التفاوض</td><td>أُضيف ST-13 (A1.1, LOW)</td></tr>
+<tr><td>9</td><td>GAP-A4-17</td><td>A4↔A1</td><td>لا إشارة لإلغاء إداري بخطأ البائع</td><td>أُضيف ST-14 (A1.7/A2.5, HIGH)</td></tr>
+<tr><td>10</td><td>GAP-A4-20</td><td>A4↔A2</td><td>BT-3 مصدره "A1.1" لكن الدفع في A1.2</td><td>حُدّث ل "A1.2 — Option B"</td></tr>
+<tr><td>11</td><td>GAP-A4-23</td><td>A4↔A2</td><td>ST-8 وBT-7 مصدرهما "A2.2" لكن التصعيد في A2.5</td><td>حُدّث + أُضيف ربط T-30a/b/c</td></tr>
+<tr><td>12</td><td>GAP-A4-1</td><td>A4↔A1</td><td>A1.0 بدون سطر A4 في جدول الوثائق</td><td>أُضيف سطر A4</td></tr>
+<tr><td>13</td><td>GAP-A4-6</td><td>A4↔A1</td><td>A1.7 بدون رمز BUYER_SUSPENDED</td><td>أُضيف BUYER_SUSPENDED لـ A1.7</td></tr>
+<tr><td>14</td><td>GAP-A4-7</td><td>A4↔A1</td><td>A1.11 بدون قسم إيقاف المشتري</td><td>أُضيف قسم كامل لإيقاف المشتري</td></tr>
+<tr><td>15</td><td>GAP-A4-25</td><td>A4↔A2</td><td>A2.0 بدون جدول وثائق مرتبطة</td><td>أُضيف جدول وثائق لـ A2.0</td></tr>
+<tr><td>16</td><td>GAP-A4-29</td><td>A4↔A2</td><td>A2.5 "سجّل مخالفة" غامض</td><td>رموز محددة: V-S3 SEVERE, V-S1 MEDIUM, V-B3 SEVERE</td></tr>
+<tr><td>17</td><td>GAP-A4-37</td><td>A4↔A2</td><td>A2.5 "مخالفة تلقائية" تناقض A4.5</td><td>غُيّر ل "مخالفة أُنشئت" + T-30a = حكم إداري</td></tr>
+<tr><td>18</td><td>GAP-A4-46</td><td>A4↔B1</td><td>A4 يشير ل B1.2 لكن B1 قائمة مختصرة</td><td>أُضيف ملاحظة مرجعية لـ B1.2</td></tr>
+<tr><td>19</td><td>GAP-A4-48</td><td>A4↔B3</td><td>B3.3 قائمة من 3 عناصر فقط</td><td>أُضيف متطلبات تدقيق مفصَّلة</td></tr>
+<tr><td>20</td><td>GAP-A4-50</td><td>A4↔B5.P</td><td>B5.P بدون ذكر موافقة المدير الأعلى للإيقاف الدائم</td><td>أُضيف 3 قواعد صلاحيات</td></tr>
+</table>
+
+<h3>MEDIUM Priority &mdash; محلولة (87 فجوة)</h3>
+<p>87 فجوة MEDIUM عبر 4 فئات تحليل:</p>
+<table>
+<tr><th>الفئة</th><th>العدد</th><th>أمثلة رئيسية</th></tr>
+<tr><td><strong>A4 داخلي</strong></td><td>25</td><td>S30 "تحذير"→"Low Trust"، مقياس 0-100، ربط إشارة→نافذة، BT-8 لإساءة الشكاوى</td></tr>
+<tr><td><strong>A4↔A1</strong></td><td>25</td><td>ST-2/ST-4 مصادر غير دقيقة، تحقق SOFT_BLOCK قبل الدفع، BT-1→BT-2 لإلغاء المشتري</td></tr>
+<tr><td><strong>A4↔A2</strong></td><td>15</td><td>ملكية تقليص نافذة الدفع، BP-1 غير موثق، مسار رفض الاسترداد</td></tr>
+<tr><td><strong>A4↔أخرى</strong></td><td>22</td><td>B2.3 بدون مخططات، A0.S ينقصه S27-S56، C3 واجهة غير مكتملة</td></tr>
+</table>
+
+<h3>LOW Priority &mdash; محلولة (~55 فجوة)</h3>
+<p>77 فجوة LOW عبر 3 فئات (28 داخلي، 21 A4↔A1، 28 A4↔أخرى). بعد إزالة التكرار، ~55 إصلاح فريد.</p>
+<table>
+<tr><th>الموضوع</th><th>العدد</th></tr>
+<tr><td>بقايا مصطلحات ("trust mark", "flag buyer")</td><td>8</td></tr>
+<tr><td>مراجع تبادلية قديمة</td><td>6</td></tr>
+<tr><td>تنسيق العناوين والمبادئ</td><td>7</td></tr>
+<tr><td>إزالة قاعدة اتجاه مكررة</td><td>2</td></tr>
+<tr><td>توحيد "مرحلة مستقبلية"</td><td>4</td></tr>
+<tr><td>C3 UI + B2/B3 + D1 + أخرى</td><td>~28</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="a3-pricing.html">← A3 التسعير</a>
+<a href="a-index.html">الفهرس</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

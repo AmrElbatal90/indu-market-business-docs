@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>0002-A5 — الحالات الحافة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-layout">
+<div class="main-content">
+<div class="breadcrumb">
+<a href="a-index.html">A) صحة منطق الأعمال</a> / A5 — الحالات الحافة
+</div>
+
+<h1>A5) تغطية الحالات الحافة &mdash; Business Edge Cases</h1>
+
+<!-- ──────────────── A5.0 ──────────────── -->
+<div class="card" id="a50">
+<h2>A5.0 &mdash; الهدف (Objective)</h2>
+<p>التأكد أن السيناريوهات الواقعية <strong>"المنتشرة"</strong> لا تكسر النظام. كل حالة حافة أدناه تم التحقق منها مقابل المواصفات المعتمدة (A1&ndash;A4).</p>
+
+<h3>فهرس المحتويات</h3>
+<table>
+<tr><th style="width:10%">#</th><th style="width:30%">القسم</th><th style="width:60%">الموضوع</th></tr>
+<tr><td><a href="#a50">A5.0</a></td><td>الهدف</td><td>هذه الخريطة</td></tr>
+<tr><td><a href="#a51">A5.1</a></td><td>عدم استجابة البائع</td><td>SLA، تصعيد، مسار إداري</td></tr>
+<tr><td><a href="#a52">A5.2</a></td><td>إلغاء المشتري</td><td>قبل/بعد الموافقة، منع الإساءة</td></tr>
+<tr><td><a href="#a53">A5.3</a></td><td>نزاعات الأسعار</td><td>Snapshot، تتبع التفاوض</td></tr>
+<tr><td><a href="#a54">A5.4</a></td><td>نزاعات الدفع</td><td>إثبات غير صالح، رفض، إعادة محاولة</td></tr>
+<tr><td><a href="#a55">A5.5</a></td><td>التنفيذ الجزئي</td><td>موافقة جزئية، شحن جزئي (مستقبلي)</td></tr>
+<tr><td><a href="#a56">A5.6</a></td><td>الإساءة والتلاعب</td><td>بلاغات، سبام، طلبات وهمية، حسابات جديدة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A5.1 ──────────────── -->
+<div class="decided" id="a51">
+<h2><span class="decided-tag">تم الاعتماد</span> A5.1 &mdash; عدم استجابة البائع (Seller Non-response)</h2>
+
+<table>
+<tr><th style="width:5%"></th><th style="width:40%">السيناريو</th><th style="width:55%">التغطية</th></tr>
+<tr><td>&#x2713;</td><td>عدم الرد على طلب مقدم ضمن SLA</td><td>A1.11 (سلسلة تصعيد S11/S6)، A2.3 (SLA التحقق من البائع)</td></tr>
+<tr><td>&#x2713;</td><td>عدم الرد على تأكيد الدفع ضمن SLA</td><td>A2.3، A2.5 (T-30a فرض التأكيد كملاذ أخير)</td></tr>
+<tr><td>&#x2713;</td><td>مسار التصعيد موجود</td><td>A2.5 (عملية تحقيق إداري، إجراءات T-30a/b/c)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A5.2 ──────────────── -->
+<div class="decided" id="a52">
+<h2><span class="decided-tag">تم الاعتماد</span> A5.2 &mdash; سيناريوهات إلغاء المشتري (Buyer Cancellation)</h2>
+
+<table>
+<tr><th style="width:5%"></th><th style="width:40%">السيناريو</th><th style="width:55%">التغطية</th></tr>
+<tr><td>&#x2713;</td><td>إلغاء قبل المراجعة</td><td>A1.7 قواعد إلغاء المشتري (إلغاء حر عند SUBMITTED/UNDER_REVIEW)</td></tr>
+<tr><td>&#x2713;</td><td>إلغاء بعد الموافقة (سياسة)</td><td>A1.7 (إشارة ثقة BT-2، A4.1)، A1.9 عداد عدم الدفع</td></tr>
+<tr><td>&#x2713;</td><td>منع الإساءة</td><td>A1.9 سياسة S15/S16 عدم الدفع + A4.1 تشديد المشتري</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A5.3 ──────────────── -->
+<div class="decided" id="a53">
+<h2><span class="decided-tag">تم الاعتماد</span> A5.3 &mdash; نزاعات الأسعار (Price Disputes)</h2>
+
+<table>
+<tr><th style="width:5%"></th><th style="width:40%">السيناريو</th><th style="width:55%">التغطية</th></tr>
+<tr><td>&#x2713;</td><td>عدم تطابق بين السعر المعروض والمحفوظ</td><td>A3.5 قواعد Snapshot (السعر يُجمَّد عند الدفع) + A1.2 إعادة التحقق مع تحذير المشتري (فحص #10). إذا شعر المشتري بالتضليل &rarr; شكوى ACCURACY أو COMMUNICATION في A4.3</td></tr>
+<tr><td>&#x2713;</td><td>تتبع تجاوز التفاوض</td><td>A3.5 Snapshot يحفظ المصدر (CONTRACT/NEGOTIATED/DEFAULT). A1.1 يسجل تاريخ التفاوض</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A5.4 ──────────────── -->
+<div class="decided" id="a54">
+<h2><span class="decided-tag">تم الاعتماد</span> A5.4 &mdash; نزاعات الدفع (Payment Disputes)</h2>
+
+<table>
+<tr><th style="width:5%"></th><th style="width:40%">السيناريو</th><th style="width:55%">التغطية</th></tr>
+<tr><td>&#x2713;</td><td>إثبات دفع غير صالح</td><td>A2.2 (قيود الرفع: JPG/PNG/PDF، 5MB، 1-3 ملفات)</td></tr>
+<tr><td>&#x2713;</td><td>البائع يرفض مع سبب</td><td>A2.2 (6 رموز رفض: WRONG_AMOUNT, WRONG_ACCOUNT, UNREADABLE_PROOF, DUPLICATE_RECEIPT, EXPIRED_RECEIPT, OTHER)</td></tr>
+<tr><td>&#x2713;</td><td>سياسات إعادة المحاولة والانتهاء</td><td>A2.2 (payment_attempts، إعادة ضبط المؤقت بالكامل، حد المحاولات &rarr; تصعيد T-34 &rarr; A2.5 إجراءات T-30a/b/c)</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A5.5 ──────────────── -->
+<div class="decided" id="a55">
+<h2><span class="decided-tag">تم الاعتماد</span> A5.5 &mdash; التنفيذ الجزئي (Partial Fulfillment)</h2>
+
+<table>
+<tr><th style="width:5%"></th><th style="width:40%">السيناريو</th><th style="width:55%">التغطية</th></tr>
+<tr><td>&#x2713;</td><td>موافقة جزئية &rarr; قواعد الطلب الفرعي</td><td>A1.6 (نهج الطلب الواحد)، A4.1 إشارات BT-4/BT-5</td></tr>
+<tr><td>&mdash;</td><td>سياسة الشحن الجزئي (مستقبلي)</td><td>مؤجل لمرحلة مستقبلية &mdash; لا يكسر النموذج الحالي</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── A5.6 ──────────────── -->
+<div class="decided" id="a56">
+<h2><span class="decided-tag">تم الاعتماد</span> A5.6 &mdash; الإساءة والتلاعب (Abuse &amp; Gaming)</h2>
+
+<table>
+<tr><th style="width:5%"></th><th style="width:40%">السيناريو</th><th style="width:55%">التغطية</th></tr>
+<tr><td>&#x2713;</td><td>بلاغ إساءة (ثقة)</td><td>A4.1 AG-1 إلى AG-6 (تقييم ذاتي، قصف تقييمات، غسيل تداول، إساءة شكاوى، تلاعب نقاط، توقيت تقييم) + A4.5 مخالفات V-S7/V-B4</td></tr>
+<tr><td>&#x2713;</td><td>سبام التفاوض</td><td>A4.1 ST-13 (عدم استجابة التفاوض) + A1.1 حدود (<code>max_active_negotiations</code>، <code>negotiation_cooldown_days</code>)</td></tr>
+<tr><td>&mdash;</td><td>طلبات وهمية (علامات مستقبلية)</td><td>مغطى جزئياً بـ AG-3 (كشف غسيل التداول). العناصر المتبقية مؤجلة</td></tr>
+<tr><td>&#x2713;</td><td>بائع حالي ينشئ حساب جديد</td><td>A4.7 حالة حافية + AG-1 كشف نفس المنظمة</td></tr>
+</table>
+</div>
+
+<!-- ──────────────── Page Nav ──────────────── -->
+<div class="page-nav">
+<a href="a4-trust.html">&rarr; A4 محرك الثقة</a>
+<a href="a-index.html">الفهرس</a>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /page-layout -->
+<script src="sidebar.js"></script>
+</body>
+</html>

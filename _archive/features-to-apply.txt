@@ -1,0 +1,24 @@
+1- Multi lanugages... basic,second and another tables for all other lanugages
+    - button on page use tool or plugin to tranlate to other lanugages.
+    - on data table or form , i icon or tooltipe shows the other lanugages based on system settings.
+2- Dynamic menu reorder.
+3- Create New Screen.on the fly.
+4- approval may be auto , may be on level of (product,variant) even on which changed attribute.
+5- make product sellabe should be from (Inventory  & product details ) Both.
+6- I want solution for queueing  badges like discount , and cart . all  in setting colors adn order. and I need to move position of favourites &   
+  share & find similar to based on teh badge positeion    
+  7- عندى حل لمشكلة ان المشترى اثناء التفاوض يطلب انه يتعامل خارج النظام و هى ان رقم واحد 
+  بم ان التفاوض هيتم على مستوى السعر و الكمية ان يكون دا الرسايل المتبادلة من خلال فورم و انبت تكست
+     8-  بالنسبة للدفع
+     ممكن كل مصنع يدينا حساب اييداع فقط بيتم من خلالة ايداع  المعاملة و بكدا نبقى عندنا  تاريخ للدفع و مخرجش برانا
+     و لزيادة الامان نبعته على بوابة دفع العميل و يرجعلنا بالنتيجة فقط
+9- Partial Shipping (Future Feature)
+     - At launch: no partial shipping — seller ships the entire order at once (one tracking number)
+     - Future: allow seller to ship approved lines in batches
+     - Before partial shipping: ASK the buyer first ("Do you accept receiving your order in multiple shipments?")
+     - If buyer says no → seller must wait and ship all at once
+     - If buyer says yes → seller can ship in batches, each batch gets its own tracking number
+     - Latency credit (like Temu model): if partial shipping causes delay for remaining items, give buyer credit/discount as compensation for the wait
+     - Per-line shipment tracking needed (line_id → shipment_id → tracking_number)
+     - Each batch triggers its own SHIPPED → DELIVERED → COMPLETED chain per batch (or per line group)
+     - Add as Feature Flag — disabled by default at launch
